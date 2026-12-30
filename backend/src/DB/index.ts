@@ -1,36 +1,65 @@
-/* eslint-disable no-console */
-import chalk from 'chalk';
-import config from '../config';
-import { USER_ROLES } from '../enums/user';
-import { logger } from '../shared/logger';
-import { EGender, Prisma, prisma } from '@/util/db';
+import argon2 from 'argon2';
+import { AdminRole, prisma } from '@/util/db';
 
-const superUser = {
-  name: 'Super Admin',
-  role: USER_ROLES.ADMIN,
-  email: config.admin.email,
-  password: config.admin.password as string,
-  is_verified: true,
-  gender: EGender.MALE,
-} satisfies Prisma.UserCreateArgs['data'];
+const CITIES: { name: string; nameBn: string; areas?: [string, string][] }[] = [
+  {
+    name: 'Dhaka',
+    nameBn: 'ঢাকা',
+    areas: [
+      ['Dhanmondi', 'ধানমন্ডি'],
+      ['Gulshan', 'গুলশান'],
+      ['Banani', 'বনানী'],
+      ['Uttara', 'উত্তরা'],
+      ['Mirpur', 'মিরপুর'],
+      ['Mohammadpur', 'মোহাম্মদপুর'],
+      ['Bashundhara', 'বসুন্ধরা'],
+      ['Motijheel', 'মতিঝিল'],
+    ],
+  },
+  { name: 'Chattogram', nameBn: 'চট্টগ্রাম' },
+  { name: 'Sylhet', nameBn: 'সিলেট' },
+  { name: 'Khulna', nameBn: 'খুলনা' },
+  { name: 'Rajshahi', nameBn: 'রাজশাহী' },
+];
 
-const seedAdmin = async () => {
-  try {
-    const isExistSuperAdmin = await prisma.user.findFirst({
-      where: { role: USER_ROLES.ADMIN },
+export const seedPlaces = async () => {
+  for (const { name, nameBn, areas = [] } of CITIES) {
+    const city = await prisma.city.upsert({
+      where: { name },
+      create: { name, nameBn },
+      update: { nameBn },
     });
-
-    if (!isExistSuperAdmin) {
-      await prisma.user.create({
-        data: superUser,
+    for (const [area, areaBn] of areas) {
+      await prisma.area.upsert({
+        where: { cityId_name: { cityId: city.id, name: area } },
+        create: { cityId: city.id, name: area, nameBn: areaBn },
+        update: { nameBn: areaBn },
       });
-      logger.info(chalk.green('✔ admin created successfully!'));
-    } else {
-      console.log('Admin already exists.');
     }
-  } catch (error) {
-    console.error('Error creating admin:', error);
   }
 };
 
-export default seedAdmin;
+/** Creates missing admins only; it never changes an existing password. */
+export const seedAdmins = async (input: {
+  email: string;
+  password: string;
+  allRoles: boolean;
+}) => {
+  const [local, domain] = input.email.toLowerCase().split('@');
+  const accounts = [
+    { email: `${local}@${domain}`, role: AdminRole.SUPER_ADMIN, name: 'Super Admin' },
+    ...(input.allRoles
+      ? [
+          { email: `moderator@${domain}`, role: AdminRole.MODERATOR, name: 'Moderator' },
+          { email: `support@${domain}`, role: AdminRole.SUPPORT, name: 'Support' },
+          { email: `finance@${domain}`, role: AdminRole.FINANCE, name: 'Finance' },
+        ]
+      : []),
+  ];
+  const passwordHash = await argon2.hash(input.password, { type: argon2.argon2id });
+  const { count } = await prisma.adminUser.createMany({
+    data: accounts.map(a => ({ ...a, passwordHash })),
+    skipDuplicates: true,
+  });
+  return count;
+};

@@ -1,61 +1,30 @@
-/* eslint-disable @typescript-eslint/no-var-requires */
-/* eslint-disable no-undef */
-import path from 'path';
-import DailyRotateFile from 'winston-daily-rotate-file';
-import winston from 'winston';
+import pino from 'pino';
+import config from '../config';
 
-const { createLogger, format, transports } = winston;
+const pretty = config.node_env === 'development';
 
-const { combine, timestamp, label, printf } = format;
-
-const myFormat = printf(info => {
-  const { level, message, label, timestamp } = info;
-
-  // Ensure timestamp is a Date object before formatting
-  const date = new Date(timestamp);
-  const hour = date.getHours();
-  const minutes = date.getMinutes();
-  const seconds = date.getSeconds();
-
-  return `${date.toDateString()} ${hour}:${minutes}:${seconds} [${label}] ${level}: ${message}`;
+export const logger = pino({
+  level: config.log_level,
+  // Tokens, codes and passwords must never reach the logs.
+  redact: {
+    paths: [
+      'req.headers.authorization',
+      'req.headers.cookie',
+      'res.headers["set-cookie"]',
+      '*.password',
+      '*.passwordHash',
+      '*.token',
+      '*.code',
+    ],
+    censor: '[redacted]',
+  },
+  ...(pretty && {
+    transport: {
+      target: 'pino-pretty',
+      options: { translateTime: 'HH:MM:ss', ignore: 'pid,hostname' },
+    },
+  }),
 });
 
-const logger = createLogger({
-  level: 'info',
-  format: combine(label({ label: 'abdul-satter' }), timestamp(), myFormat),
-  transports: [
-    new transports.Console(),
-    new DailyRotateFile({
-      filename: path.join(
-        process.cwd(),
-        'winston',
-        'success',
-        '%DATE%-success.log',
-      ),
-      datePattern: 'DD-MM-YYYY-HH',
-      maxSize: '20m',
-      maxFiles: '1d',
-    }),
-  ],
-});
-
-const errorLogger = createLogger({
-  level: 'error',
-  format: combine(label({ label: 'abdul-satter' }), timestamp(), myFormat),
-  transports: [
-    new transports.Console(),
-    new DailyRotateFile({
-      filename: path.join(
-        process.cwd(),
-        'winston',
-        'error',
-        '%DATE%-error.log',
-      ),
-      datePattern: 'DD-MM-YYYY-HH',
-      maxSize: '20m',
-      maxFiles: '1d',
-    }),
-  ],
-});
-
-export { errorLogger, logger };
+/** Kept for existing callers; both names write to the same logger. */
+export const errorLogger = logger;

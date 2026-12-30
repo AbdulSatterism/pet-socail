@@ -1,6 +1,20 @@
 {
-  "include": ["src", "prisma", "test"],
-  "exclude": ["node_modules"],
+  "include": [
+    "src",
+    "tests",
+    "prisma.config.ts",
+    "vitest.config.ts",
+    "esbuild.mts"
+  ],
+  "exclude": [
+    "node_modules",
+    "src/app/modules/auth",
+    "src/app/modules/user",
+    "src/app/modules/resetToken",
+    "src/app/middlewares/auth.ts",
+    "src/app/middlewares/fileUploadHandler.ts",
+    "src/helpers/getDistanceHelper.ts"
+  ],
   "compilerOptions": {
     "target": "ES2023",
     "module": "ESNext",
@@ -14,8 +28,9 @@
     "experimentalDecorators": true,
     "baseUrl": ".",
     "paths": {
-      "@/*": ["src/*"],
-      "@db": ["src/utils/db"]
+      "@/*": [
+        "src/*"
+      ]
     }
   }
 }

@@ -1,39 +1,26 @@
-/* eslint-disable no-undef */
-import dotenv from 'dotenv';
-import path from 'path';
-dotenv.config({ path: path.join(process.cwd(), '.env') });
+import { env } from './env';
 
-export default {
-  ip_address: process.env.IP_ADDRESS,
-  database_url: process.env.DATABASE_URL,
-  node_env: process.env.NODE_ENV,
-  port: process.env.PORT,
-  bcrypt_salt_rounds: process.env.BCRYPT_SALT_ROUNDS,
-  stripe_api_secret: process.env.STRIPE_SECRET_KEY,
-  google_maps: process.env.GOOGLE_MAPS,
+const config = {
+  node_env: env.NODE_ENV,
+  is_production: env.NODE_ENV === 'production',
+  host: env.HOST,
+  port: env.PORT,
+  log_level: env.LOG_LEVEL,
+  database_url: env.DATABASE_URL,
+  redis_url: env.REDIS_URL,
+  cors_origins: env.CORS_ORIGINS,
+  trust_proxy: env.TRUST_PROXY,
   jwt: {
-    jwt_secret: process.env.JWT_SECRET,
-    jwt_expire_in: process.env.JWT_EXPIRE_IN,
-    jwtRefreshSecret: process.env.JWT_REFRESH_SECRET,
-    jwtRefreshExpiresIn: process.env.JWT_REFRESH_EXPIRES_IN,
-  },
-  payment: {
-    stripe_secret_key: process.env.STRIPE_SECRET_KEY,
-    stripe_webhook_secret: process.env.STRIPE_WEBHOOK_SECRET,
+    access_secret: env.JWT_ACCESS_SECRET,
+    admin_secret: env.JWT_ADMIN_SECRET,
   },
   email: {
-    from: process.env.EMAIL_FROM,
-    user: process.env.EMAIL_USER,
-    port: process.env.EMAIL_PORT,
-    host: process.env.EMAIL_HOST,
-    pass: process.env.EMAIL_PASS,
-  },
-  admin: {
-    email: process.env.ADMIN_EMAIL,
-    password: process.env.ADMIN_PASSWORD,
-  },
-  gpt: {
-    key: process.env.GPT_API,
-    gpt_model_url: process.env.GPT_MODEL_URL,
+    from: env.EMAIL_FROM,
+    user: env.SMTP_USER,
+    pass: env.SMTP_PASS,
+    host: env.SMTP_HOST,
+    port: env.SMTP_PORT,
   },
 };
+
+export default config;

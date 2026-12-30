@@ -1,45 +1,39 @@
+import cookieParser from 'cookie-parser';
 import cors from 'cors';
-import express, { Request, Response } from 'express';
+import express from 'express';
+import helmet from 'helmet';
+import swaggerUi from 'swagger-ui-express';
 import globalErrorHandler from './app/middlewares/globalErrorHandler';
-import router from './routes';
-import { Morgan } from './shared/morgen';
 import notFoundRoute from './app/middlewares/notFoundRoute';
+import { HealthRoutes } from './app/modules/system/system.route';
+import config from './config';
+import { buildOpenApi } from './openapi/registry';
+import router from './routes';
+import { requestLogger } from './shared/morgen';
 
 const app = express();
 
-//morgan
-app.use(Morgan.successHandler);
-app.use(Morgan.errorHandler);
+app.set('trust proxy', config.trust_proxy);
+app.disable('x-powered-by');
 
-//body parser
-app.use(
-  cors({
-    origin: '*',
-    credentials: true,
-  }),
-);
+app.use(requestLogger);
+app.use(helmet());
+app.use(cors({ origin: config.cors_origins, credentials: true }));
+app.use(express.json({ limit: '200kb' }));
+app.use(cookieParser());
 
-app.use(express.json());
-app.use(express.urlencoded({ extended: true }));
-
-//file retrieve
-app.use(express.static('uploads'));
-
-//router
+app.use(HealthRoutes);
 app.use('/api/v1', router);
 
-//live response
-app.get('/', (req: Request, res: Response) => {
-  res.send(
-    '<h1 style="text-align:center; color:#A55FEF; font-family:Verdana;">Hay Ozzy how can i assist you</h1>',
-  );
-});
-
-//global error handle
-app.use(globalErrorHandler);
-
-//*handle not found route;
+if (!config.is_production) {
+  const document = buildOpenApi();
+  app.get('/openapi.json', (_req, res) => {
+    res.json(document);
+  });
+  app.use('/docs', swaggerUi.serve, swaggerUi.setup(document));
+}
 
 app.use(notFoundRoute);
+app.use(globalErrorHandler);
 
 export default app;

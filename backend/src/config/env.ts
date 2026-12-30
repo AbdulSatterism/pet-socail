@@ -1,0 +1,56 @@
+import 'dotenv/config';
+import { z } from 'zod';
+
+const secret = z.string().min(32, 'must have at least 32 characters');
+
+export const envSchema = z
+  .object({
+    NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
+    HOST: z.string().default('127.0.0.1'),
+    PORT: z.coerce.number().int().min(0).max(65535).default(4000),
+    LOG_LEVEL: z
+      .enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent'])
+      .default('info'),
+    DATABASE_URL: z.string().regex(/^postgres(ql)?:\/\//, 'must be a PostgreSQL URL'),
+    REDIS_URL: z.string().regex(/^rediss?:\/\//, 'must be a Redis URL'),
+    CORS_ORIGINS: z
+      .string()
+      .default('')
+      .transform(v => v.split(',').map(s => s.trim()).filter(Boolean)),
+    // Number of proxies in front of the API; needed for correct client IPs
+    TRUST_PROXY: z.coerce.number().int().min(0).default(0),
+    JWT_ACCESS_SECRET: secret,
+    JWT_ADMIN_SECRET: secret,
+    SMTP_HOST: z.string().min(1),
+    SMTP_PORT: z.coerce.number().int().positive(),
+    SMTP_USER: z.string().default(''),
+    SMTP_PASS: z.string().default(''),
+    EMAIL_FROM: z.string().min(1),
+  })
+  .superRefine((env, ctx) => {
+    if (env.NODE_ENV !== 'production') return;
+    for (const key of ['JWT_ACCESS_SECRET', 'JWT_ADMIN_SECRET'] as const) {
+      if (env[key].startsWith('change-me')) {
+        ctx.addIssue({
+          code: 'custom',
+          path: [key],
+          message: 'still has the sample value',
+        });
+      }
+    }
+  });
+
+export type Env = z.infer<typeof envSchema>;
+
+const parsed = envSchema.safeParse(process.env);
+
+if (!parsed.success) {
+  // Names and reasons only; never print the values.
+  const lines = parsed.error.issues.map(i => `  ${i.path.join('.')}: ${i.message}`);
+  process.stderr.write(
+    `Invalid environment. Compare .env with .env.example:\n${lines.join('\n')}\n`,
+  );
+  process.exit(1);
+}
+
+export const env: Env = parsed.data;

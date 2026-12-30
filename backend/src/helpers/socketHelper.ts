@@ -1,55 +1,64 @@
-/* eslint-disable no-console */
-import chalk from 'chalk';
+import type { Server as HttpServer } from 'node:http';
+import { createAdapter } from '@socket.io/redis-adapter';
 import { Server } from 'socket.io';
+import config from '../config';
+import {
+  type ClientToServerEvents,
+  type ServerToClientEvents,
+  SYSTEM_ROOM,
+  userRoom,
+} from '../realtime/events';
 import { logger } from '../shared/logger';
+import { createRedis } from '../util/redis';
+import { jwtHelper } from './jwtHelper';
 
-const socket = (io: Server) => {
-  io.on('connection', socket => {
-    console.log('A user connected:', socket.id);
+type SocketData = { userId?: string };
 
-    // Join a chat room
-    socket.on('join', roomId => {
-      socket.join(roomId);
-      console.log(`User joined room: ${roomId}`);
-    });
+/** Clients never choose rooms; the server joins them after checking the token. */
+const start = (httpServer: HttpServer) => {
+  const pub = createRedis('socket-pub');
+  const sub = createRedis('socket-sub');
 
-    // socket.on('send-message', async ({ roomId, senderId, message }) => {
-    //   try {
-    //     // Save the message to the database
-    //     const newMessage = await Message.create({
-    //       roomId,
-    //       senderId,
-    //       message,
-    //     });
-
-    //     // Populate the senderId field
-    //     const populatedMessage = await newMessage.populate(
-    //       'senderId',
-    //       'name email image',
-    //     );
-
-    //     // Emit the message to all users in the specified chat room
-    //     io.emit(`receive-message:${populatedMessage.roomId}`, populatedMessage);
-    //   } catch (error) {
-    //     console.error('Error sending message:', error);
-    //   }
-    // });
-
-    // // Listen for the chat-started event and emit to the specific room
-    // socket.on('chat-started', ({ chatRoom }) => {
-    //   io.to(chatRoom).emit(`chat-started:${chatRoom}`, {
-    //     chatRoom,
-    //     message: 'Chat started between the groups.',
-    //   });
-    // });
-
-    // Handle disconnection
-    socket.on('disconnect', () => {
-      logger.info(chalk.red('A user disconnect'));
-    });
+  const io = new Server<
+    ClientToServerEvents,
+    ServerToClientEvents,
+    Record<string, never>,
+    SocketData
+  >(httpServer, {
+    adapter: createAdapter(pub, sub),
+    cors: { origin: config.cors_origins, credentials: true },
+    maxHttpBufferSize: 100_000,
   });
+
+  io.use((socket, next) => {
+    const token = socket.handshake.auth?.token;
+    if (typeof token === 'string' && token) {
+      try {
+        const claims = jwtHelper.verifyToken(token, config.jwt.access_secret);
+        if (typeof claims.sub !== 'string') throw new Error('no subject');
+        socket.data.userId = claims.sub;
+        return next();
+      } catch {
+        return next(new Error('UNAUTHENTICATED'));
+      }
+    }
+    // Guests may connect in development only, to run the connection check.
+    return next(config.is_production ? new Error('UNAUTHENTICATED') : undefined);
+  });
+
+  io.on('connection', async socket => {
+    const { userId } = socket.data;
+    if (userId) await socket.join(userRoom(userId));
+    if (!config.is_production) await socket.join(SYSTEM_ROOM);
+    logger.debug({ socketId: socket.id }, 'socket connected');
+  });
+
+  const close = async () => {
+    await io.close();
+    pub.disconnect();
+    sub.disconnect();
+  };
+  return { io, close };
 };
 
-export default socket;
-
-export const socketHelper = { socket };
+export const socketHelper = { start };

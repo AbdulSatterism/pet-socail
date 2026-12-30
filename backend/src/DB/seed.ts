@@ -1,0 +1,27 @@
+import { z } from 'zod';
+import config from '@/config';
+import { logger } from '@/shared/logger';
+import { prisma } from '@/util/db';
+import { seedAdmins, seedPlaces } from '.';
+
+const input = z
+  .object({
+    SEED_ADMIN_EMAIL: z.email(),
+    SEED_ADMIN_PASSWORD: z
+      .string()
+      .min(12)
+      .refine(v => !config.is_production || !v.startsWith('ChangeMe'), {
+        message: 'still has the sample value',
+      }),
+  })
+  .parse(process.env);
+
+await seedPlaces();
+const created = await seedAdmins({
+  email: input.SEED_ADMIN_EMAIL,
+  password: input.SEED_ADMIN_PASSWORD,
+  // Test accounts for the other roles belong on a developer's computer only.
+  allRoles: !config.is_production,
+});
+logger.info({ adminsCreated: created }, 'seed finished');
+await prisma.$disconnect();

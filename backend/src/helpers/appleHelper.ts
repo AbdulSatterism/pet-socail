@@ -19,7 +19,7 @@ const getAppleSigningKey = async (kid: string): Promise<string> => {
     const signingKey = key.getPublicKey();
     if (!signingKey) throw new Error('Unable to retrieve Apple signing key');
     return signingKey;
-  } catch (err) {
+  } catch {
     throw new AppError(StatusCodes.BAD_REQUEST, 'Failed to load Apple key');
   }
 };

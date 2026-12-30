@@ -6,17 +6,15 @@ import { nodeExternalsPlugin } from 'esbuild-node-externals';
 const startTime = performance.now();
 
 await build({
-  entryPoints: ['src/server.ts'],
+  entryPoints: ['src/server.ts', 'src/worker.ts'],
   bundle: true,
   platform: 'node',
-  target: ['node24'],
+  target: ['node22'],
   format: 'esm',
-  outfile: 'dist/server.js',
-  sourcemap: false,
-  minify: true,
+  outdir: 'dist',
+  sourcemap: true,
   alias: {
     '@': 'src',
-    '@db': 'src/utils/db',
   },
   plugins: [nodeExternalsPlugin()],
 });

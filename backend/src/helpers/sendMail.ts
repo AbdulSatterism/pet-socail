@@ -118,7 +118,7 @@ export async function sendEmail(email: string, subject: string, text: string) {
     });
 
     return info;
-  } catch (error) {
+  } catch {
     throw new AppError(
       StatusCodes.INTERNAL_SERVER_ERROR,
       'Error sending email',

@@ -1,74 +1,24 @@
-/* eslint-disable @typescript-eslint/ban-ts-comment */
-/* eslint-disable @typescript-eslint/no-explicit-any */
-/* eslint-disable no-undef */
-import chalk from 'chalk';
-import { Server } from 'socket.io';
+import { createServer } from 'node:http';
 import app from './app';
 import config from './config';
 import { socketHelper } from './helpers/socketHelper';
-import { errorLogger, logger } from './shared/logger';
-import seedAdmin from './DB';
-import { prisma } from '@/util/db';
+import { closeQueues } from './queues';
+import { logger } from './shared/logger';
+import { prisma } from './util/db';
+import { redis } from './util/redis';
+import { onShutdown } from './util/shutdown';
 
-//uncaught exception
-process.on('uncaughtException', error => {
-  errorLogger.error('UnhandleException Detected', error);
-  process.exit(1);
+const server = createServer(app);
+const sockets = socketHelper.start(server);
+
+onShutdown(async () => {
+  await sockets.close(); // also closes the HTTP server
+  await closeQueues();
+  redis.disconnect();
+  await prisma.$disconnect();
 });
 
-let server: any;
-async function main() {
-  try {
-    // Test database connection
-    await prisma.$connect();
-    logger.info(chalk.green('🚀 Database connected successfully'));
-
-    const port =
-      typeof config.port === 'number' ? config.port : Number(config.port);
-
-    server = app.listen(port, config.ip_address as string, () => {
-      logger.info(
-        chalk.yellow(`♻️  Application listening on port:${config.port}`),
-      );
-    });
-
-    await seedAdmin();
-
-    //socket
-    const io = new Server(server, {
-      pingTimeout: 60000,
-      cors: {
-        origin: '*',
-      },
-    });
-    socketHelper.socket(io);
-    //@ts-ignore
-    global.io = io;
-  } catch (error) {
-    errorLogger.error(chalk.red('🤢 Failed to connect Database'));
-  }
-
-  //handle unhandleRejection
-  process.on('unhandledRejection', error => {
-    if (server) {
-      server.close(async () => {
-        errorLogger.error('UnhandleRejection Detected', error);
-        await prisma.$disconnect();
-        process.exit(1);
-      });
-    } else {
-      process.exit(1);
-    }
-  });
-}
-
-main();
-
-//SIGTERM
-process.on('SIGTERM', async () => {
-  logger.info('SIGTERM IS RECEIVE');
-  if (server) {
-    server.close();
-  }
-  await prisma.$disconnect();
+server.listen(config.port, config.host, () => {
+  logger.info(`API ready on http://localhost:${config.port}`);
+  if (!config.is_production) logger.info(`Docs on http://localhost:${config.port}/docs`);
 });

@@ -1,79 +1,50 @@
-/* eslint-disable no-console */
-/* eslint-disable @typescript-eslint/no-unused-vars */
-/* eslint-disable no-unused-vars */
-/* eslint-disable no-unused-expressions */
-import { ErrorRequestHandler } from 'express';
-import config from '../../config';
+import type { ErrorRequestHandler } from 'express';
 import { ZodError } from 'zod';
-import { TErrorSource } from '../interface';
-import handleZodError from '../errors/handleZodError';
-import handlePrismaValidationError from '../errors/handleValidationError';
-import handlePrismaKnownError from '../errors/handleCastError';
-import AppError from '../errors/AppError';
-import { errorLogger } from '../../shared/logger';
-import chalk from 'chalk';
 import { Prisma } from '@/util/db';
+import { logger } from '../../shared/logger';
+import AppError, { defaultCode } from '../errors/AppError';
 
-const globalErrorHandler: ErrorRequestHandler = (
-  err,
-  req,
-  res,
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  next,
-) => {
-  config.node_env === 'development'
-    ? errorLogger.error(chalk.red('🚨 globalErrorHandler ~~ ', err))
-    : errorLogger.error(chalk.red('🚨 globalErrorHandler ~~ ', err));
+type HttpError = Error & { status?: number; expose?: boolean };
 
-  let statusCode = 500;
-  let message = 'something went wrong';
-
-  let errorSources: TErrorSource = [
-    {
-      path: '',
-      message: 'something went wrong!!',
-    },
-  ];
+const toAppError = (err: unknown): AppError | null => {
+  if (err instanceof AppError) return err;
 
   if (err instanceof ZodError) {
-    const simplifiedError = handleZodError(err);
-    statusCode = simplifiedError?.statusCode;
-    message = simplifiedError?.message;
-    errorSources = simplifiedError?.errorSources;
-  } else if (err instanceof Prisma.PrismaClientValidationError) {
-    const simplifiedError = handlePrismaValidationError(err);
-    statusCode = simplifiedError?.statusCode;
-    message = simplifiedError?.message;
-    errorSources = simplifiedError?.errorSources;
-  } else if (err instanceof Prisma.PrismaClientKnownRequestError) {
-    const simplifiedError = handlePrismaKnownError(err);
-    statusCode = simplifiedError?.statusCode;
-    message = simplifiedError?.message;
-    errorSources = simplifiedError?.errorSources;
-  } else if (err instanceof AppError) {
-    statusCode = err?.statusCode;
-    message = err?.message;
-    errorSources = [
-      {
-        path: '',
-        message: err?.message,
-      },
-    ];
-  } else if (err instanceof Error) {
-    message = err?.message;
-    errorSources = [
-      {
-        path: '',
-        message: err?.message,
-      },
-    ];
+    return new AppError(
+      400,
+      'Some fields are not valid',
+      'VALIDATION_ERROR',
+      err.issues.map(i => ({ path: i.path.join('.'), message: i.message })),
+    );
   }
 
-  return res.status(statusCode).json({
-    success: false,
-    message,
-    errorSources,
-    stack: config.node_env === 'development' ? err?.stack : null,
+  if (err instanceof Prisma.PrismaClientKnownRequestError) {
+    if (err.code === 'P2002') return new AppError(409, 'This already exists');
+    if (err.code === 'P2025') return new AppError(404, 'Not found');
+    return null;
+  }
+
+  // Errors from Express itself: broken JSON, body too large
+  const http = err as HttpError;
+  if (http?.expose && http.status && http.status < 500) {
+    return new AppError(http.status, 'The request could not be read', defaultCode(http.status));
+  }
+  return null;
+};
+
+const globalErrorHandler: ErrorRequestHandler = (err, req, res, next) => {
+  if (res.headersSent) return next(err);
+
+  const known = toAppError(err);
+  if (!known || known.statusCode >= 500) {
+    (req.log ?? logger).error({ err }, 'request failed');
+  }
+
+  // Unknown errors stay in the log. The client never sees their text or stack.
+  const { statusCode, code, message, details } =
+    known ?? new AppError(500, 'Something went wrong');
+  res.status(statusCode).json({
+    error: { code, message, ...(details !== undefined && { details }) },
   });
 };
 

@@ -1,2 +1,10 @@
 node_modules
 dist
+src/generated
+# Starter code on the old user table; not mounted, rebuilt in Phase 1
+src/app/modules/auth
+src/app/modules/user
+src/app/modules/resetToken
+src/app/middlewares/auth.ts
+src/app/middlewares/fileUploadHandler.ts
+src/helpers/getDistanceHelper.ts

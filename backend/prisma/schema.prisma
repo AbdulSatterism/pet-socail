@@ -1,0 +1,1109 @@
+// BarkSocial - target data model (Prisma ORM 7, PostgreSQL)
+// Copied from docs/schema.prisma. Change both files in the same commit.
+//
+// Two rules drive the whole model:
+//  1. User is the human account (login, money, bans). Profile is the social actor.
+//     Everything social (post, follow, comment, message) belongs to a Profile, not a User.
+//  2. Money is an integer in the smallest unit plus a currency code (USD 2.99 = 299). Never use floats.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ───────────── Accounts ─────────────
+
+enum UserStatus {
+  ACTIVE
+  SUSPENDED
+  BANNED
+  PENDING_DELETION
+  DELETED
+}
+
+enum OtpPurpose {
+  VERIFY_EMAIL
+  RESET_PASSWORD
+  CHANGE_EMAIL
+}
+
+enum DevicePlatform {
+  ANDROID
+  IOS
+}
+
+model User {
+  id              String     @id @default(uuid(7)) @db.Uuid
+  email           String     @unique
+  emailVerifiedAt DateTime?
+  phone           String?    @unique // reserved: phone login comes later
+  passwordHash    String?
+  googleId        String?    @unique
+  appleId         String?    @unique
+  fullName        String?
+  avatarKey       String?
+  bio             String?    @db.VarChar(300)
+  cityId          Int?
+  areaId          Int?
+  status          UserStatus @default(ACTIVE)
+  suspendedUntil  DateTime?
+  ageConfirmedAt  DateTime? // user confirmed 13+
+  termsAcceptedAt DateTime?
+  activeProfileId String?    @db.Uuid
+  deleteAfter     DateTime?
+  createdAt       DateTime   @default(now())
+  updatedAt       DateTime   @updatedAt
+
+  city           City?                 @relation(fields: [cityId], references: [id])
+  area           Area?                 @relation(fields: [areaId], references: [id])
+  profiles       Profile[]
+  sessions       Session[]
+  devices        DeviceToken[]
+  blocksMade     Block[]               @relation("blocker")
+  blocksReceived Block[]               @relation("blocked")
+  notifications  Notification[]
+  subscriptions  Subscription[]
+  payments       PaymentTransaction[]
+  verifications  VerificationRequest[]
+  reportsMade    Report[]
+  boosts         Boost[]
+  sanctions      ModerationAction[]
+
+  @@index([status])
+}
+
+model Session {
+  id               String    @id @default(uuid(7)) @db.Uuid
+  userId           String    @db.Uuid
+  refreshTokenHash String    @unique
+  familyId         String    @db.Uuid // reuse of an old token revokes the whole family
+  userAgent        String?
+  ip               String?
+  expiresAt        DateTime
+  revokedAt        DateTime?
+  createdAt        DateTime  @default(now())
+  user             User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([familyId])
+}
+
+model OtpCode {
+  id         String     @id @default(uuid(7)) @db.Uuid
+  email      String
+  purpose    OtpPurpose
+  codeHash   String
+  attempts   Int        @default(0)
+  expiresAt  DateTime
+  consumedAt DateTime?
+  createdAt  DateTime   @default(now())
+
+  @@index([email, purpose, createdAt])
+}
+
+model DeviceToken {
+  id        String         @id @default(uuid(7)) @db.Uuid
+  userId    String         @db.Uuid
+  token     String         @unique
+  platform  DevicePlatform
+  updatedAt DateTime       @updatedAt
+  user      User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model City {
+  id       Int       @id @default(autoincrement())
+  name     String    @unique
+  nameBn   String?
+  areas    Area[]
+  users    User[]
+  listings Listing[]
+  events   Event[]
+}
+
+model Area {
+  id       Int       @id @default(autoincrement())
+  cityId   Int
+  name     String
+  nameBn   String?
+  city     City      @relation(fields: [cityId], references: [id])
+  users    User[]
+  listings Listing[]
+  events   Event[]
+
+  @@unique([cityId, name])
+}
+
+// ───────────── Profiles and social graph ─────────────
+
+enum ProfileKind {
+  PET // Milo the cat; the owner's name shows under it
+  PAGE // pet shop, food seller, clinic, shelter
+}
+
+enum PageCategory {
+  PET_SHOP
+  FOOD_SELLER
+  VET_CLINIC
+  SHELTER
+  GROOMER
+  TRAINER
+  OTHER
+}
+
+enum Species {
+  CAT
+  DOG
+  BIRD
+  RABBIT
+  OTHER
+}
+
+enum PetGender {
+  MALE
+  FEMALE
+  UNKNOWN
+}
+
+enum MessagePolicy {
+  EVERYONE // non-friends land in Message Requests
+  FRIENDS
+  NOBODY
+}
+
+enum RequestStatus {
+  PENDING
+  ACCEPTED
+  DECLINED
+  CANCELLED
+}
+
+model Profile {
+  id             String        @id @default(uuid(7)) @db.Uuid
+  ownerId        String        @db.Uuid
+  kind           ProfileKind   @default(PET)
+  handle         String        @unique
+  name           String
+  avatarKey      String?
+  bio            String?       @db.VarChar(300)
+  species        Species?
+  breed          String?
+  gender         PetGender?
+  birthDate      DateTime?     @db.Date
+  traits         String[] // "Friendly with all Dogs, Cats"
+  pageCategory   PageCategory?
+  isPrimary      Boolean       @default(false)
+  isPrivate      Boolean       @default(false)
+  messagePolicy  MessagePolicy @default(EVERYONE)
+  verifiedAt     DateTime? // identity checked by admin; never sold
+  premiumUntil   DateTime? // copy of the entitlement, for fast ranking
+  postCount      Int           @default(0)
+  followerCount  Int           @default(0)
+  followingCount Int           @default(0)
+  friendCount    Int           @default(0)
+  hiddenAt       DateTime? // hidden by moderation
+  deletedAt      DateTime?
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+
+  owner                User                  @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  posts                Post[]
+  following            Follow[]              @relation("follower")
+  followers            Follow[]              @relation("following")
+  requestsSent         FriendRequest[]       @relation("requester")
+  requestsReceived     FriendRequest[]       @relation("addressee")
+  friendshipsA         Friendship[]          @relation("friendA")
+  friendshipsB         Friendship[]          @relation("friendB")
+  mutesMade            Mute[]                @relation("muter")
+  mutesReceived        Mute[]                @relation("muted")
+  comments             Comment[]
+  postReactions        PostReaction[]
+  commentReactions     CommentReaction[]
+  savedPosts           SavedPost[]
+  stories              Story[]
+  storyViews           StoryView[]
+  conversations        ConversationMember[]
+  messages             Message[]
+  notificationsActed   Notification[]        @relation("actor")
+  notificationsForThis Notification[]        @relation("recipientProfile")
+  listings             Listing[]             @relation("seller")
+  listingsAboutPet     Listing[]             @relation("pet")
+  savedListings        SavedListing[]
+  paymentMethods       SellerPaymentMethod[]
+  eventsHosted         Event[]
+  eventResponses       EventResponse[]
+  viewsMade            ProfileView[]         @relation("viewer")
+  viewsReceived        ProfileView[]         @relation("viewed")
+
+  @@index([ownerId])
+  @@index([species])
+  @@index([premiumUntil])
+}
+
+model Follow {
+  followerId  String    @db.Uuid
+  followingId String    @db.Uuid
+  approvedAt  DateTime? // null = waiting for a private profile to approve
+  createdAt   DateTime  @default(now())
+  follower    Profile   @relation("follower", fields: [followerId], references: [id], onDelete: Cascade)
+  following   Profile   @relation("following", fields: [followingId], references: [id], onDelete: Cascade)
+
+  @@id([followerId, followingId])
+  @@index([followingId, createdAt])
+}
+
+model FriendRequest {
+  id          String        @id @default(uuid(7)) @db.Uuid
+  requesterId String        @db.Uuid
+  addresseeId String        @db.Uuid
+  status      RequestStatus @default(PENDING)
+  createdAt   DateTime      @default(now())
+  respondedAt DateTime?
+  requester   Profile       @relation("requester", fields: [requesterId], references: [id], onDelete: Cascade)
+  addressee   Profile       @relation("addressee", fields: [addresseeId], references: [id], onDelete: Cascade)
+
+  @@index([addresseeId, status])
+  @@index([requesterId, status])
+}
+
+// One row per friendship. Always store the smaller id in profileAId.
+model Friendship {
+  profileAId String   @db.Uuid
+  profileBId String   @db.Uuid
+  createdAt  DateTime @default(now())
+  profileA   Profile  @relation("friendA", fields: [profileAId], references: [id], onDelete: Cascade)
+  profileB   Profile  @relation("friendB", fields: [profileBId], references: [id], onDelete: Cascade)
+
+  @@id([profileAId, profileBId])
+  @@index([profileBId])
+}
+
+// Blocks are between humans, so a blocked owner cannot return with another pet.
+model Block {
+  blockerId String   @db.Uuid
+  blockedId String   @db.Uuid
+  createdAt DateTime @default(now())
+  blocker   User     @relation("blocker", fields: [blockerId], references: [id], onDelete: Cascade)
+  blocked   User     @relation("blocked", fields: [blockedId], references: [id], onDelete: Cascade)
+
+  @@id([blockerId, blockedId])
+  @@index([blockedId])
+}
+
+model Mute {
+  muterId   String   @db.Uuid
+  mutedId   String   @db.Uuid
+  createdAt DateTime @default(now())
+  muter     Profile  @relation("muter", fields: [muterId], references: [id], onDelete: Cascade)
+  muted     Profile  @relation("muted", fields: [mutedId], references: [id], onDelete: Cascade)
+
+  @@id([muterId, mutedId])
+}
+
+// One row per viewer per day. Shown to Premium profiles; deleted after 30 days.
+model ProfileView {
+  viewedId String   @db.Uuid
+  viewerId String   @db.Uuid
+  day      DateTime @db.Date
+  viewed   Profile  @relation("viewed", fields: [viewedId], references: [id], onDelete: Cascade)
+  viewer   Profile  @relation("viewer", fields: [viewerId], references: [id], onDelete: Cascade)
+
+  @@id([viewedId, viewerId, day])
+}
+
+// ───────────── Content ─────────────
+
+enum PostKind {
+  POST
+  REEL
+}
+
+enum Visibility {
+  PUBLIC
+  FOLLOWERS
+  FRIENDS
+}
+
+enum ContentStatus {
+  PROCESSING // media still being processed
+  ACTIVE
+  HIDDEN // by moderation
+  DELETED
+}
+
+enum MediaType {
+  IMAGE
+  VIDEO
+}
+
+enum MediaStatus {
+  UPLOADING
+  PROCESSING
+  READY
+  FAILED
+}
+
+model Post {
+  id             String         @id @default(uuid(7)) @db.Uuid
+  authorId       String         @db.Uuid
+  kind           PostKind       @default(POST)
+  caption        String?        @db.VarChar(2200)
+  visibility     Visibility     @default(PUBLIC)
+  status         ContentStatus  @default(PROCESSING)
+  commentsLocked Boolean        @default(false)
+  reactionCount  Int            @default(0)
+  commentCount   Int            @default(0)
+  saveCount      Int            @default(0)
+  viewCount      Int            @default(0)
+  pinnedAt       DateTime? // up to 3 for Premium
+  publishedAt    DateTime?
+  editedAt       DateTime?
+  createdAt      DateTime       @default(now())
+  author         Profile        @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  media          Media[]
+  hashtags       PostHashtag[]
+  reactions      PostReaction[]
+  comments       Comment[]
+  saves          SavedPost[]
+
+  @@index([authorId, status, publishedAt(sort: Desc)])
+  @@index([kind, status, publishedAt(sort: Desc)])
+}
+
+// Exactly one parent id is set. Enforce it in the service and with a CHECK constraint.
+model Media {
+  id          String      @id @default(uuid(7)) @db.Uuid
+  uploaderId  String      @db.Uuid
+  type        MediaType
+  status      MediaStatus @default(UPLOADING)
+  key         String      @unique
+  thumbKey    String?
+  playbackKey String? // processed MP4 for video
+  width       Int?
+  height      Int?
+  durationMs  Int?
+  sizeBytes   Int?
+  position    Int         @default(0)
+  postId      String?     @db.Uuid
+  storyId     String?     @db.Uuid
+  listingId   String?     @db.Uuid
+  eventId     String?     @db.Uuid
+  messageId   String?     @db.Uuid
+  createdAt   DateTime    @default(now())
+  post        Post?       @relation(fields: [postId], references: [id], onDelete: Cascade)
+  story       Story?      @relation(fields: [storyId], references: [id], onDelete: Cascade)
+  listing     Listing?    @relation(fields: [listingId], references: [id], onDelete: Cascade)
+  event       Event?      @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  message     Message?    @relation(fields: [messageId], references: [id], onDelete: Cascade)
+
+  @@index([postId])
+  @@index([storyId])
+  @@index([listingId])
+  @@index([eventId])
+  @@index([messageId])
+  @@index([status, createdAt])
+}
+
+model Hashtag {
+  id        Int           @id @default(autoincrement())
+  tag       String        @unique
+  postCount Int           @default(0)
+  posts     PostHashtag[]
+}
+
+model PostHashtag {
+  postId    String  @db.Uuid
+  hashtagId Int
+  post      Post    @relation(fields: [postId], references: [id], onDelete: Cascade)
+  hashtag   Hashtag @relation(fields: [hashtagId], references: [id], onDelete: Cascade)
+
+  @@id([postId, hashtagId])
+  @@index([hashtagId])
+}
+
+model PostReaction {
+  postId    String   @db.Uuid
+  profileId String   @db.Uuid
+  createdAt DateTime @default(now())
+  post      Post     @relation(fields: [postId], references: [id], onDelete: Cascade)
+  profile   Profile  @relation(fields: [profileId], references: [id], onDelete: Cascade)
+
+  @@id([postId, profileId])
+  @@index([profileId, createdAt])
+}
+
+model Comment {
+  id            String            @id @default(uuid(7)) @db.Uuid
+  postId        String            @db.Uuid
+  authorId      String            @db.Uuid
+  parentId      String?           @db.Uuid // one level only; a reply to a reply uses the same parent
+  body          String            @db.VarChar(1000)
+  status        ContentStatus     @default(ACTIVE)
+  reactionCount Int               @default(0)
+  replyCount    Int               @default(0)
+  createdAt     DateTime          @default(now())
+  post          Post              @relation(fields: [postId], references: [id], onDelete: Cascade)
+  author        Profile           @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  parent        Comment?          @relation("replies", fields: [parentId], references: [id], onDelete: Cascade)
+  replies       Comment[]         @relation("replies")
+  reactions     CommentReaction[]
+
+  @@index([postId, parentId, createdAt])
+}
+
+model CommentReaction {
+  commentId String   @db.Uuid
+  profileId String   @db.Uuid
+  createdAt DateTime @default(now())
+  comment   Comment  @relation(fields: [commentId], references: [id], onDelete: Cascade)
+  profile   Profile  @relation(fields: [profileId], references: [id], onDelete: Cascade)
+
+  @@id([commentId, profileId])
+}
+
+model SavedPost {
+  profileId String   @db.Uuid
+  postId    String   @db.Uuid
+  createdAt DateTime @default(now())
+  profile   Profile  @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  post      Post     @relation(fields: [postId], references: [id], onDelete: Cascade)
+
+  @@id([profileId, postId])
+}
+
+model Story {
+  id        String        @id @default(uuid(7)) @db.Uuid
+  authorId  String        @db.Uuid
+  caption   String?       @db.VarChar(200)
+  status    ContentStatus @default(PROCESSING)
+  expiresAt DateTime
+  createdAt DateTime      @default(now())
+  author    Profile       @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  media     Media[]
+  views     StoryView[]
+
+  @@index([authorId, expiresAt])
+  @@index([expiresAt])
+}
+
+model StoryView {
+  storyId  String   @db.Uuid
+  viewerId String   @db.Uuid
+  reacted  Boolean  @default(false)
+  viewedAt DateTime @default(now())
+  story    Story    @relation(fields: [storyId], references: [id], onDelete: Cascade)
+  viewer   Profile  @relation(fields: [viewerId], references: [id], onDelete: Cascade)
+
+  @@id([storyId, viewerId])
+}
+
+// ───────────── Chat and notifications ─────────────
+
+enum MessageType {
+  TEXT
+  IMAGE
+  POST
+  LISTING
+  STORY_REPLY
+  PAYMENT_DETAILS // seller sends their own payment method; refId = method id
+  PAYMENT_PROOF // buyer sends a screenshot; body = transaction id
+  SYSTEM
+}
+
+model Conversation {
+  id            String               @id @default(uuid(7)) @db.Uuid
+  directKey     String               @unique // "<smallerProfileId>:<largerProfileId>"
+  isRequest     Boolean              @default(false) // true until the receiver accepts or replies
+  lastMessageAt DateTime?
+  createdAt     DateTime             @default(now())
+  members       ConversationMember[]
+  messages      Message[]
+
+  @@index([lastMessageAt])
+}
+
+model ConversationMember {
+  conversationId String       @db.Uuid
+  profileId      String       @db.Uuid
+  unreadCount    Int          @default(0)
+  lastReadAt     DateTime?
+  mutedUntil     DateTime?
+  clearedAt      DateTime? // "delete chat" hides older messages for this side only
+  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  profile        Profile      @relation(fields: [profileId], references: [id], onDelete: Cascade)
+
+  @@id([conversationId, profileId])
+  @@index([profileId])
+}
+
+model Message {
+  id              String       @id @default(uuid(7)) @db.Uuid
+  conversationId  String       @db.Uuid
+  senderId        String       @db.Uuid
+  clientId        String // made on the phone, so a retry never sends twice
+  type            MessageType  @default(TEXT)
+  body            String?      @db.VarChar(4000)
+  refId           String?      @db.Uuid // post, listing or story id
+  proofReceivedAt DateTime? // PAYMENT_PROOF only: seller tapped "Payment received"
+  deletedAt       DateTime?
+  createdAt       DateTime     @default(now())
+  conversation    Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  sender          Profile      @relation(fields: [senderId], references: [id], onDelete: Cascade)
+  media           Media[]
+
+  @@unique([senderId, clientId])
+  @@index([conversationId, createdAt(sort: Desc)])
+}
+
+enum NotificationType {
+  FOLLOW
+  FRIEND_REQUEST
+  FRIEND_ACCEPTED
+  POST_REACTION
+  COMMENT
+  COMMENT_REPLY
+  MENTION
+  EVENT_REMINDER
+  EVENT_CHANGED
+  LISTING_APPROVED
+  LISTING_REJECTED
+  LISTING_EXPIRING
+  LOST_PET_NEARBY
+  SUBSCRIPTION
+  MODERATION
+  ANNOUNCEMENT
+}
+
+model Notification {
+  id         String           @id @default(uuid(7)) @db.Uuid
+  userId     String           @db.Uuid
+  profileId  String?          @db.Uuid
+  actorId    String?          @db.Uuid
+  type       NotificationType
+  entityType String?
+  entityId   String?          @db.Uuid
+  title      String?
+  body       String?
+  groupKey   String? // "Ghost and 12 others liked..."
+  readAt     DateTime?
+  createdAt  DateTime         @default(now())
+  user       User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  profile    Profile?         @relation("recipientProfile", fields: [profileId], references: [id], onDelete: Cascade)
+  actor      Profile?         @relation("actor", fields: [actorId], references: [id], onDelete: SetNull)
+
+  @@index([userId, readAt, createdAt(sort: Desc)])
+  @@index([groupKey])
+}
+
+// ───────────── Pet Hub ─────────────
+
+enum ListingCategory {
+  LOST_FOUND
+  ADOPT
+  SELL
+  HELP
+  PLAYDATE
+}
+
+enum SellType {
+  PET
+  FOOD
+  ACCESSORY
+  OTHER
+}
+
+enum LostFoundType {
+  LOST
+  FOUND
+}
+
+enum ListingStatus {
+  PENDING_REVIEW
+  ACTIVE
+  REJECTED
+  CLOSED // sold, adopted, reunited, done
+  EXPIRED
+  HIDDEN
+}
+
+model Listing {
+  id             String                @id @default(uuid(7)) @db.Uuid
+  sellerId       String                @db.Uuid
+  petId          String?               @db.Uuid // the pet the listing is about, if it has a profile
+  category       ListingCategory
+  sellType       SellType?
+  lostFoundType  LostFoundType?
+  title          String                @db.VarChar(120)
+  description    String                @db.VarChar(3000)
+  priceMinor     Int? // only for SELL
+  currency       String                @default("USD")
+  isNegotiable   Boolean               @default(false)
+  species        Species?
+  breed          String?
+  ageMonths      Int?
+  vaccinated     Boolean?
+  isBusinessSale Boolean               @default(false) // seller said they are a breeder or shop
+  licenceNo      String? // needed for some live-animal sales, see 01-PRODUCT.md
+  licenceDocKey  String?
+  addressText    String?
+  cityId         Int?
+  areaId         Int?
+  lat            Float?
+  lng            Float?
+  lastSeenAt     DateTime? // LOST_FOUND
+  status         ListingStatus         @default(PENDING_REVIEW)
+  rejectReason   String?
+  viewCount      Int                   @default(0)
+  expiresAt      DateTime?
+  publishedAt    DateTime?
+  closedAt       DateTime?
+  createdAt      DateTime              @default(now())
+  updatedAt      DateTime              @updatedAt
+  seller         Profile               @relation("seller", fields: [sellerId], references: [id], onDelete: Cascade)
+  pet            Profile?              @relation("pet", fields: [petId], references: [id], onDelete: SetNull)
+  city           City?                 @relation(fields: [cityId], references: [id])
+  area           Area?                 @relation(fields: [areaId], references: [id])
+  media          Media[]
+  saves          SavedListing[]
+  paymentMethods SellerPaymentMethod[] // SELL only
+
+  @@index([status, category, publishedAt(sort: Desc)])
+  @@index([cityId, areaId, status])
+  @@index([sellerId, status])
+  @@index([status, expiresAt])
+}
+
+// How buyers pay a seller directly, outside the app. The app never moves this money.
+model SellerPaymentMethod {
+  id          String                @id @default(uuid(7)) @db.Uuid
+  profileId   String                @db.Uuid
+  label       String                @db.VarChar(40) // "bKash", "PayPal", "Cash on delivery"
+  accountEnc  String? // encrypted number or address; null for cash on delivery
+  accountHash String? // keyed hash, for admin search and blocking
+  accountName String?               @db.VarChar(80)
+  note        String?               @db.VarChar(200)
+  deletedAt   DateTime?
+  createdAt   DateTime              @default(now())
+  updatedAt   DateTime              @updatedAt
+  profile     Profile               @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  listings    Listing[]
+  reveals     PaymentMethodReveal[]
+
+  @@index([profileId])
+  @@index([accountHash])
+}
+
+model PaymentMethodReveal {
+  methodId  String              @db.Uuid
+  viewerId  String              @db.Uuid // user id
+  createdAt DateTime            @default(now())
+  method    SellerPaymentMethod @relation(fields: [methodId], references: [id], onDelete: Cascade)
+
+  @@id([methodId, viewerId])
+  @@index([viewerId, createdAt])
+}
+
+model BlockedPaymentAccount {
+  accountHash String   @id
+  reason      String
+  adminId     String   @db.Uuid
+  createdAt   DateTime @default(now())
+}
+
+model SavedListing {
+  profileId String   @db.Uuid
+  listingId String   @db.Uuid
+  createdAt DateTime @default(now())
+  profile   Profile  @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  listing   Listing  @relation(fields: [listingId], references: [id], onDelete: Cascade)
+
+  @@id([profileId, listingId])
+}
+
+// ───────────── Events ─────────────
+
+enum EventStatus {
+  PENDING_REVIEW
+  PUBLISHED
+  CANCELLED
+  COMPLETED
+  REJECTED
+  HIDDEN
+}
+
+enum EventResponseType {
+  INTERESTED
+  GOING
+}
+
+model Event {
+  id              String          @id @default(uuid(7)) @db.Uuid
+  hostId          String          @db.Uuid
+  title           String          @db.VarChar(120)
+  description     String          @db.VarChar(5000)
+  startsAt        DateTime
+  endsAt          DateTime?
+  addressText     String
+  cityId          Int?
+  areaId          Int?
+  lat             Float?
+  lng             Float?
+  eligibility     String?         @db.VarChar(200) // "Cats only (Leash/carrier required)"
+  species         Species[] // empty = every pet
+  capacity        Int?
+  status          EventStatus     @default(PENDING_REVIEW)
+  interestedCount Int             @default(0)
+  goingCount      Int             @default(0)
+  reminderSentAt  DateTime?
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+  host            Profile         @relation(fields: [hostId], references: [id], onDelete: Cascade)
+  city            City?           @relation(fields: [cityId], references: [id])
+  area            Area?           @relation(fields: [areaId], references: [id])
+  media           Media[]
+  responses       EventResponse[]
+
+  @@index([status, startsAt])
+  @@index([cityId, status, startsAt])
+}
+
+model EventResponse {
+  eventId   String            @db.Uuid
+  profileId String            @db.Uuid
+  type      EventResponseType
+  createdAt DateTime          @default(now())
+  updatedAt DateTime          @updatedAt
+  event     Event             @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  profile   Profile           @relation(fields: [profileId], references: [id], onDelete: Cascade)
+
+  @@id([eventId, profileId])
+  @@index([profileId, type])
+}
+
+// ───────────── Money ─────────────
+
+enum PlanCode {
+  PREMIUM
+  BUSINESS // Premium for a page, plus insights
+}
+
+enum SubscriptionStatus {
+  ACTIVE
+  GRACE_PERIOD
+  ON_HOLD
+  CANCELLED // still valid until currentPeriodEnd
+  EXPIRED
+  REFUNDED
+}
+
+enum PaymentProviderName {
+  STRIPE
+  PAYPAL
+  GOOGLE_PLAY
+  APPLE_IAP
+  MANUAL // given by an admin, always written to the audit log
+  DEV_MOCK // refused when NODE_ENV=production
+}
+
+enum PaymentStatus {
+  PENDING
+  SUCCEEDED
+  FAILED
+  REFUNDED
+}
+
+enum BoostTarget {
+  POST
+  LISTING
+  EVENT
+  PROFILE
+}
+
+enum BoostStatus {
+  PENDING_PAYMENT
+  ACTIVE
+  FINISHED
+  STOPPED
+}
+
+model Plan {
+  id               String         @id @default(uuid(7)) @db.Uuid
+  code             PlanCode       @unique
+  name             String
+  description      String?
+  priceMinor       Int
+  currency         String         @default("USD")
+  stripePriceId    String?        @unique
+  paypalPlanId     String?        @unique
+  periodDays       Int            @default(30)
+  limits           Json // {"freeBoostsPerMonth": 1, ...}
+  androidProductId String?        @unique
+  iosProductId     String?        @unique
+  isActive         Boolean        @default(true)
+  updatedAt        DateTime       @updatedAt
+  subscriptions    Subscription[]
+}
+
+model Subscription {
+  id                 String              @id @default(uuid(7)) @db.Uuid
+  userId             String              @db.Uuid
+  planId             String              @db.Uuid
+  provider           PaymentProviderName
+  providerSubId      String // purchase token or original transaction id
+  status             SubscriptionStatus
+  currentPeriodStart DateTime
+  currentPeriodEnd   DateTime
+  autoRenew          Boolean             @default(true)
+  createdAt          DateTime            @default(now())
+  updatedAt          DateTime            @updatedAt
+  user               User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  plan               Plan                @relation(fields: [planId], references: [id])
+
+  @@unique([provider, providerSubId])
+  @@index([userId, status])
+  @@index([status, currentPeriodEnd])
+}
+
+// Every webhook event is stored once, so a repeat does nothing.
+model WebhookEvent {
+  id          String              @id // the provider's own event id
+  provider    PaymentProviderName
+  type        String
+  payload     Json
+  attempts    Int                 @default(0)
+  error       String?
+  processedAt DateTime?
+  createdAt   DateTime            @default(now())
+
+  @@index([provider, processedAt])
+}
+
+model PaymentTransaction {
+  id            String              @id @default(uuid(7)) @db.Uuid
+  userId        String?             @db.Uuid
+  provider      PaymentProviderName
+  providerTxnId String
+  purpose       String // "SUBSCRIPTION" | "BOOST"
+  refId         String?             @db.Uuid
+  amountMinor   Int
+  currency      String              @default("USD")
+  status        PaymentStatus
+  refundedMinor Int                 @default(0)
+  failureReason String?
+  raw           Json?
+  createdAt     DateTime            @default(now())
+  user          User?               @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@unique([provider, providerTxnId])
+  @@index([createdAt])
+  @@index([provider, status])
+  @@index([userId])
+}
+
+model BoostProduct {
+  id               String      @id @default(uuid(7)) @db.Uuid
+  name             String // "3 days"
+  target           BoostTarget
+  durationDays     Int
+  priceMinor       Int
+  currency         String      @default("USD")
+  stripePriceId    String?     @unique
+  androidProductId String?     @unique
+  iosProductId     String?     @unique
+  isActive         Boolean     @default(true)
+  boosts           Boost[]
+}
+
+model Boost {
+  id          String        @id @default(uuid(7)) @db.Uuid
+  userId      String        @db.Uuid
+  productId   String?       @db.Uuid // null = free monthly boost from a plan
+  target      BoostTarget
+  targetId    String        @db.Uuid
+  status      BoostStatus   @default(PENDING_PAYMENT)
+  startsAt    DateTime?
+  endsAt      DateTime?
+  impressions Int           @default(0)
+  taps        Int           @default(0)
+  createdAt   DateTime      @default(now())
+  user        User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  product     BoostProduct? @relation(fields: [productId], references: [id])
+
+  @@index([status, target, endsAt])
+  @@index([targetId])
+}
+
+// Direct banner deals with pet brands. Sold outside the app and entered by an admin.
+model AdCampaign {
+  id          String    @id @default(uuid(7)) @db.Uuid
+  advertiser  String
+  title       String
+  imageKey    String
+  linkUrl     String?
+  placement   String // "HOME_FEED" | "PETHUB_TOP" | "EVENTS_TOP"
+  species     Species[]
+  cityIds     Int[]
+  startsAt    DateTime
+  endsAt      DateTime
+  isActive    Boolean   @default(true)
+  impressions Int       @default(0)
+  taps        Int       @default(0)
+  priceMinor  Int?
+  createdAt   DateTime  @default(now())
+
+  @@index([placement, isActive, startsAt, endsAt])
+}
+
+// ───────────── Trust, moderation and admin ─────────────
+
+enum VerificationType {
+  IDENTITY
+  SELLER_LICENCE
+  BUSINESS_REGISTRATION
+  SHELTER
+}
+
+enum ReviewStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum ReportTarget {
+  PROFILE
+  POST
+  COMMENT
+  STORY
+  MESSAGE
+  LISTING
+  EVENT
+}
+
+enum ReportReason {
+  SPAM
+  HARASSMENT
+  ANIMAL_CRUELTY
+  ILLEGAL_WILDLIFE
+  SCAM
+  NUDITY_OR_VIOLENCE
+  IMPERSONATION
+  OTHER
+}
+
+enum ReportStatus {
+  OPEN
+  IN_REVIEW
+  ACTIONED
+  DISMISSED
+}
+
+enum AdminRole {
+  SUPER_ADMIN
+  MODERATOR
+  SUPPORT
+  FINANCE
+}
+
+model VerificationRequest {
+  id           String           @id @default(uuid(7)) @db.Uuid
+  userId       String           @db.Uuid
+  profileId    String?          @db.Uuid
+  type         VerificationType
+  documentKeys String[] // private bucket, short-lived signed URLs, admins only
+  status       ReviewStatus     @default(PENDING)
+  note         String?
+  reviewedById String?          @db.Uuid
+  reviewedAt   DateTime?
+  createdAt    DateTime         @default(now())
+  user         User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  reviewedBy   AdminUser?       @relation(fields: [reviewedById], references: [id])
+
+  @@index([status, createdAt])
+}
+
+model Report {
+  id           String       @id @default(uuid(7)) @db.Uuid
+  reporterId   String       @db.Uuid
+  target       ReportTarget
+  targetId     String       @db.Uuid
+  reason       ReportReason
+  details      String?      @db.VarChar(1000)
+  status       ReportStatus @default(OPEN)
+  assignedToId String?      @db.Uuid
+  resolvedAt   DateTime?
+  createdAt    DateTime     @default(now())
+  reporter     User         @relation(fields: [reporterId], references: [id], onDelete: Cascade)
+  assignedTo   AdminUser?   @relation(fields: [assignedToId], references: [id])
+
+  @@unique([reporterId, target, targetId])
+  @@index([status, createdAt])
+  @@index([target, targetId])
+}
+
+model ModerationAction {
+  id        String    @id @default(uuid(7)) @db.Uuid
+  adminId   String    @db.Uuid
+  userId    String?   @db.Uuid
+  target    String
+  targetId  String    @db.Uuid
+  action    String // "HIDE" | "RESTORE" | "WARN" | "SUSPEND" | "BAN"
+  reason    String
+  until     DateTime?
+  createdAt DateTime  @default(now())
+  admin     AdminUser @relation(fields: [adminId], references: [id])
+  user      User?     @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([targetId])
+  @@index([userId])
+}
+
+model AdminUser {
+  id            String                @id @default(uuid(7)) @db.Uuid
+  email         String                @unique
+  name          String
+  passwordHash  String
+  role          AdminRole
+  totpSecretEnc String?
+  isActive      Boolean               @default(true)
+  lastLoginAt   DateTime?
+  createdAt     DateTime              @default(now())
+  audits        AdminAuditLog[]
+  reports       Report[]
+  verifications VerificationRequest[]
+  moderations   ModerationAction[]
+}
+
+model AdminAuditLog {
+  id        String    @id @default(uuid(7)) @db.Uuid
+  adminId   String    @db.Uuid
+  action    String
+  target    String?
+  targetId  String?
+  before    Json?
+  after     Json?
+  ip        String?
+  createdAt DateTime  @default(now())
+  admin     AdminUser @relation(fields: [adminId], references: [id])
+
+  @@index([createdAt])
+  @@index([adminId])
+}
+
+model AppSetting {
+  key       String   @id
+  value     Json
+  updatedAt DateTime @updatedAt
+}
+
+model DailyMetric {
+  date  DateTime @db.Date
+  key   String // "new_users", "dau", "revenue_minor", ...
+  value Int
+
+  @@id([date, key])
+}
