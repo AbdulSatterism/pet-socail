@@ -1,16 +1,26 @@
-# trip_bank
+# BarkSocial app
 
-A new Flutter project.
+Flutter app for Android and iOS. Riverpod, go_router, dio, Socket.IO.
 
-## Getting Started
+```bash
+flutter pub get
+flutter run        # the Android emulator reaches the API on this computer by itself
+flutter run --dart-define=API_URL=http://<computer-ip>:4000   # a real phone on the same Wi-Fi
+```
 
-This project is a starting point for a Flutter application.
+Checks: `flutter analyze && flutter test`.
 
-A few resources to get you started if this is your first Flutter project:
+After changing a file with `@riverpod`, run `dart run build_runner build`.
+After changing `lib/l10n/*.arb`, run `flutter gen-l10n`. The app is in English only for now;
+keep every text there so a language can be added later.
 
-- [Lab: Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Cookbook: Useful Flutter samples](https://docs.flutter.dev/cookbook)
+```
+lib/app              app widget, build-time config
+lib/features/core    theme, router, API and socket clients, shared widgets
+lib/features/<name>  one folder per feature
+lib/l10n             translations
+```
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+Widgets import `package:material_ui/material_ui.dart`; `package:flutter/material.dart` is deprecated.
+Files listed under "trip_bank" in `analysis_options.yaml` come from the original starter and are not used.
+Fonts in `assets/fonts` are under the SIL Open Font License (texts beside them).

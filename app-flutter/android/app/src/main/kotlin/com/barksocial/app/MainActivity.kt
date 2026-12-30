@@ -1,4 +1,4 @@
-package com.example.trip_bank
+package com.barksocial.app
 
 import io.flutter.embedding.android.FlutterActivity
 

@@ -1,0 +1,36 @@
+{
+  "@@locale": "en",
+  "tabHome": "Home",
+  "tabEvents": "Events",
+  "tabPetHub": "Pet Hub",
+  "tabReels": "Reels",
+  "tabProfile": "Profile",
+  "homeEmptyTitle": "No posts yet",
+  "homeEmptyBody": "Posts from pets will show up here.",
+  "eventsEmptyTitle": "No events yet",
+  "eventsEmptyBody": "Pet meetups near you will show up here.",
+  "petHubEmptyTitle": "No listings yet",
+  "petHubEmptyBody": "Adopt, sell, lost pets, help and playdates will show up here.",
+  "reelsEmptyTitle": "No reels yet",
+  "reelsEmptyBody": "Short pet videos will show up here.",
+  "profileEmptyTitle": "No pet profile yet",
+  "profileEmptyBody": "Your pet's profile will show up here.",
+  "retry": "Try again",
+  "errorNetwork": "Cannot reach the server. Check your connection.",
+  "errorRateLimited": "Too many attempts. Please wait a little.",
+  "errorUnknown": "Something went wrong. Please try again.",
+  "checkTitle": "Connection check",
+  "checkHint": "Developer builds only. Sends a job to the server and waits for the live answer.",
+  "checkConnected": "Live connection: on",
+  "checkDisconnected": "Live connection: off",
+  "checkRun": "Run check",
+  "checkPassed": "Answer received in {ms} ms",
+  "@checkPassed": {
+    "placeholders": {
+      "ms": {
+        "type": "int"
+      }
+    }
+  },
+  "checkTimeout": "No answer came back. Is the worker running?"
+}

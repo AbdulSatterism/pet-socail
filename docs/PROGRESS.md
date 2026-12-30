@@ -2,8 +2,8 @@
 
 | Phase | Status | Notes |
 |---|---|---|
-| 0 Foundation | blocked | Audit done 30 Dec 2026. Waiting for Flutter and Android tooling; nothing built yet |
-| 1 Sign-up and login | not started | |
+| 0 Foundation | done, 30 Dec 2026 | Branch `phase-0`. All four "Done when" lines tested on this computer. iOS not tested (needs a Mac) |
+| 1 Sign-up and login | next | |
 | 2 Social graph | not started | |
 | 3 Feed and stories | not started | |
 | 4 Chat and notifications | not started | |
@@ -14,9 +14,24 @@
 | 9 Admin complete | not started | |
 | 10 Release | not started | |
 
+## How to run
+
+First time: `npm run setup` in the root folder. Then, each in its own terminal:
+
+| Command | What | Address |
+|---|---|---|
+| `npm run services` | PostgreSQL, Redis, Mailpit | Mailpit: http://localhost:8035 |
+| `npm run api` | API | http://localhost:4000/docs |
+| `npm run worker` | Background jobs | |
+| `npm run admin` | Admin | http://localhost:3000 |
+| `flutter emulators --launch barksocial`, then `npm run app` | Android app | |
+
+Dev admin accounts: `admin@`, `moderator@`, `support@`, `finance@barksocial.test`, password `ChangeMe-Admin-1`.
+Checks: `npm run check:backend`, `npm run check:admin`, `npm run check:app`.
+
 ## Existing code (filled in Phase 0)
 
-Audited 30 Dec 2026 on Windows 11. All three are generic starters with no BarkSocial features yet.
+This is the audit from before Phase 0, 30 Dec 2026 on Windows 11. All three were generic starters.
 
 | Plan name | Folder here | State |
 |---|---|---|
@@ -26,7 +41,7 @@ Audited 30 Dec 2026 on Windows 11. All three are generic starters with no BarkSo
 
 Keep these folder names. Where the docs say `mobile/` or `admin/`, read `app-flutter/` or `admin-dashboard/`.
 
-**Checks run**
+**Checks run in the audit**
 
 | | Result |
 |---|---|
@@ -38,9 +53,9 @@ Keep these folder names. Where the docs say `mobile/` or `admin/`, read `app-flu
 | admin build | failed once, then passed. The starter downloads Google Fonts during the build and that connection is unreliable here; bundle the fonts |
 | mobile analyze, test | **not run**, Flutter is not installed |
 
-**Problems to fix in Phase 0**
+**Problems found.** All fixed in Phase 0, except that the starter's auth code waits for Phase 1 (see Decisions).
 
-- `backend/.env.example` holds what looks like a real Gmail address and app password. It is in the first commit of the public GitHub repository, so it must be revoked. The file then gets dummy values.
+- `backend/.env.example` held real-looking email credentials; it now has sample values only.
 - `backend/.gitignore` ignores all of `prisma/`, so migrations would never be committed. Ignore only `prisma/client`.
 - The seeded admin cannot log in: `src/DB/index.ts` stores the password as plain text while login compares a bcrypt hash.
 - Error replies include the stack trace (seen with `NODE_ENV=development`); CORS allows every origin.
@@ -54,7 +69,7 @@ Keep these folder names. Where the docs say `mobile/` or `admin/`, read `app-flu
 **Tools on this computer**
 
 - Present: Node 22.15, npm 11.11, Git 2.49, Docker 29.10 with Compose 5.8.
-- Missing: Flutter, Dart, Java, Android SDK.
+- Were missing, now installed for this user in `C:\Users\abdul\develop`: Flutter 3.50.4, JDK 17, Android SDK 36, emulator `barksocial`.
 - Ports 5432, 6379, 1025 and 8025 are already used by other software here.
 
 ## Decisions
@@ -62,16 +77,24 @@ Keep these folder names. Where the docs say `mobile/` or `admin/`, read `app-flu
 - 30 Dec 2026: Sell listings are free for everyone; no seller plan.
 - 30 Dec 2026: payments through Stripe and PayPal, default currency USD, managed from the Payments page in admin.
 - 30 Dec 2026: Stripe and PayPal are only for the owner's income (Premium, Business, Boost). Sellers put their own payment number on Sell posts; buyers pay them directly and send proof in chat. No in-app payment for items.
-- 30 Dec 2026: the root compose file will take host ports from `.env`, because the default ports are busy on this computer. Other projects' containers are left alone.
+- 30 Dec 2026: the root compose file will take host ports from `.env`, so they can be changed. Other projects' containers are left alone.
+- 30 Dec 2026: the app is in English only for now (owner). Text stays in `lib/l10n` so a language can be added later.
+- 30 Dec 2026: Docker host ports are 5442, 6389, 8035 and 1035, because the defaults are busy on this computer.
+- Backend keeps its `src/app/modules` layout. The starter's `/auth` and `/user` routes are not mounted: they returned password hashes, stored codes in plain text and used the old user table. The files stay for Phase 1, which rebuilds them; `tsconfig.json` and `.eslintignore` list them.
+- Mobile keeps `lib/app` and `lib/features/core`. Unused starter files stay in place and are listed in `analysis_options.yaml`. Their packages (bloc, quill, sound and others) were removed.
+- Flutter 3.50 deprecates `package:flutter/material.dart`, so widgets import `package:material_ui/material_ui.dart`.
+- The app id is `com.barksocial.app` on Android and iOS. It can change until the first store release.
+- Only finished pages are linked in the admin sidebar, and the app's top bar gets Messages, Search and Notifications in the phases that build them.
+- Socket guests are allowed outside production only, for the connection check in debug builds.
+- `kotlin.incremental=false`: the project and the pub cache are on different drives, which breaks Kotlin's cache on Windows.
 
 ## Needs the owner
 
 | What | Needed by | Done |
 |---|---|---|
-| Install Flutter and Android Studio | Phase 0 (blocking) | |
-| Revoke the Gmail app password in `backend/.env.example` | now | |
 | Agree to one git repository at the root (removes `admin-dashboard/.git`) | Phase 0 | yes, 30 Dec 2026 |
 | Assets exported from Figma into `docs/design/assets/` | Phase 1 | |
+| Confirm the app id `com.barksocial.app` | before Google login and Firebase are set up | |
 | Google OAuth client ids | Phase 1 | |
 | Firebase project (push) | Phase 4 | |
 | Confirm prices | Phase 8 | |

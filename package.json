@@ -1,0 +1,17 @@
+{
+  "name": "barksocial",
+  "private": true,
+  "description": "Shortcuts for the three codebases. Install packages inside each folder.",
+  "scripts": {
+    "setup": "node scripts/setup.mjs",
+    "services": "docker compose up -d --wait",
+    "api": "npm --prefix backend run dev:api",
+    "worker": "npm --prefix backend run dev:worker",
+    "admin": "npm --prefix admin-dashboard run dev",
+    "app": "cd app-flutter && flutter run",
+    "types": "npm --prefix backend run openapi && npm --prefix admin-dashboard run api:types",
+    "check:backend": "npm --prefix backend run typecheck && npm --prefix backend run lint && npm --prefix backend test",
+    "check:admin": "npm --prefix admin-dashboard run typecheck && npm --prefix admin-dashboard run lint && npm --prefix admin-dashboard run build",
+    "check:app": "cd app-flutter && flutter analyze && flutter test"
+  }
+}

@@ -24,7 +24,7 @@ Colours are the Tailwind palette, sampled from the file.
 | text-muted | `#64748B` | owner line, time, hints |
 | danger | `#DC2626` | Block, delete |
 
-- Font: **Plus Jakarta Sans** (matched by eye; confirm in Figma). Bundle it. Weights 400, 500, 600, 700. Add **Noto Sans Bengali** as the fallback so Bangla text looks right.
+- Font: **Plus Jakarta Sans** (matched by eye; confirm in Figma). Bundle it. Weights 400, 500, 600, 700. The app is in English only for now; Bangla that users type uses the phone's own font.
 - Type sizes: xs 12/18, sm 14/20, md 16/24, lg 18/28, xl 20/30, display-xs 24/32. Only xs was read from the file; confirm the rest.
 - Frame: 402 × 874. Side padding 16. Buttons are full pills. Inputs radius about 12, cards about 20, bottom sheets about 32 on top corners.
 - Icons: Iconsax (named "vuesax" in Figma), linear for normal, bold for active. The paw replaces the heart.
@@ -68,7 +68,7 @@ Bottom bar, in order: Home, Events, Pet Hub, Reels, Profile. Use this one, not t
 - **Messages:** Message requests, listing card inside chat, payment details card, "Send payment proof" (photo and transaction id), "Payment received" label
 - **Saved** posts and listings, **My listings**, **My events**, **Edit listing / event**
 - **Money:** Premium page, Business page plan, Boost flow, web checkout (Stripe, PayPal), My subscription, Restore purchases
-- **Settings:** account, my payment methods (for sellers), privacy, notifications, blocked list, language (Bangla / English), help, terms, delete account
+- **Settings:** account, my payment methods (for sellers), privacy, notifications, blocked list, help, terms, delete account
 - **Report** sheet with reasons, **Verification** request
 - **States for every screen:** loading skeleton, empty, error with retry, offline
 

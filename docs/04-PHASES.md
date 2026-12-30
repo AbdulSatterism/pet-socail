@@ -13,15 +13,15 @@ Read: 03 §1, §2, §3, §10.
 **Tools.** Check Docker, Node, Flutter. If one is missing, detect the operating system, give the official install steps, and stop until it is there. Do not run installers that need an admin password without asking.
 
 - Backend: TypeScript, Express 5, zod env, pino, error handler, Prisma 7 pinned with `prisma.config.ts` and `@prisma/adapter-pg`, first migration from `docs/schema.prisma`, Redis, BullMQ with one test job, Socket.IO with Redis adapter, `/health`, `/ready`, `/docs`, Vitest.
-- Mobile: theme from 02 §1, router with the five-tab shell, dio client, l10n (English, Bangla), shared widgets (button, input, sheet, avatar, skeleton, empty, error).
+- Mobile: theme from 02 §1, router with the five-tab shell, dio client, l10n (English only), shared widgets (button, input, sheet, avatar, skeleton, empty, error).
 - Admin: Next.js, Tailwind, shadcn/ui, layout with sidebar, login page, API client typed from OpenAPI.
 - Root: `docker-compose.yml`, `.env.example` for each codebase, `.gitignore`, `Makefile` or npm scripts, GitHub Actions running all checks.
 
 **Done when**
-- [ ] `docker compose up -d` gives healthy Postgres, Redis and Mailpit
-- [ ] API, worker, admin and the app start with one documented command each
-- [ ] A test job goes through BullMQ and a test socket event reaches the app
-- [ ] All checks pass locally
+- [x] `docker compose up -d` gives healthy Postgres, Redis and Mailpit
+- [x] API, worker, admin and the app start with one documented command each
+- [x] A test job goes through BullMQ and a test socket event reaches the app
+- [x] All checks pass locally
 
 ---
 
@@ -176,7 +176,7 @@ Read: 02 §5.
 
 - Load test feed, chat and search with k6 on 100,000 profiles and 1 million posts; fix slow queries and add indexes.
 - Security pass: ownership checks on every route, rate limits, dependency audit, upload abuse, admin exposure.
-- Accessibility labels, large text, Bangla text overflow, low-end Android, offline mode.
+- Accessibility labels, large text, text overflow, low-end Android, offline mode.
 - Production: Dockerfiles, compose or a host's config, HTTPS, daily database backup **and a tested restore**, Sentry, uptime check, a staging copy.
 - Store: Sign in with Apple, privacy policy and terms, public account-deletion page, data-safety answers, screenshots, demo account for reviewers.
 - `docs/RUNBOOK.md`: deploy, roll back, restore, rotate keys, handle an abuse report.

@@ -15,10 +15,11 @@ One backend codebase, two processes: `npm run start:api` and `npm run start:work
 
 | Service | Image | Port |
 |---|---|---|
-| postgres | `postgres:17-alpine` | 5432 |
-| redis | `redis:7-alpine` with `--maxmemory-policy noeviction` (BullMQ needs it) and append-only on | 6379 |
-| mailpit | `axllent/mailpit` (catches dev email) | 8025 (web), 1025 (SMTP) |
+| postgres | `postgres:17-alpine` | 5442 |
+| redis | `redis:7-alpine` with `--maxmemory-policy noeviction` (BullMQ needs it) and append-only on | 6389 |
+| mailpit | `axllent/mailpit` (catches dev email) | 8035 (web), 1035 (SMTP) |
 
+- These host ports avoid the defaults, which other local projects often use. Change them in a root `.env`.
 - Health checks and named volumes on all. Bind ports to `127.0.0.1`.
 - `docker compose up -d` starts only these three. API, worker and admin run on the host in dev for fast reload. A `full` profile also runs them in containers.
 - API on 4000, admin on 3000. The Android emulator reaches the host at `10.0.2.2`; a real phone needs the computer's LAN IP. Pass it with `--dart-define=API_URL=...`.
@@ -131,7 +132,7 @@ mobile/lib/
 ```
 
 - Riverpod with code generation, freezed models, dio interceptors for tokens and refresh (one refresh at a time).
-- All text goes through l10n (English and Bangla) from Phase 1.
+- The app is in English only for now. All text still goes through l10n, so a language can be added later.
 - Like, follow and save update at once and roll back on error.
 - Only one reel player is active; preload the next one.
 - Key packages: `go_router`, `cached_network_image`, `video_player`, `image_picker`, `socket_io_client`, `flutter_secure_storage`, `firebase_messaging`, `google_sign_in`, `in_app_purchase`, `geolocator`, an Iconsax icon package.

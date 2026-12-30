@@ -1,329 +1,46 @@
-import 'dart:io';
-
 import 'package:dio/dio.dart';
-import 'package:flutter/foundation.dart';
-import 'package:flutter_secure_storage/flutter_secure_storage.dart';
-// import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:riverpod_annotation/riverpod_annotation.dart';
 
+import '../../../app/config/env.dart';
+import 'api_exception.dart';
+
+part 'dio_client.g.dart';
+
+/// Talks to the API. Returns the `data` part of the answer and throws [ApiException].
 class DioClient {
-  final String baseUrl;
-  Dio? _dio;
-  final List<Interceptor>? interceptors;
+  DioClient(this._dio);
 
-  DioClient(this.baseUrl, Dio dio, {this.interceptors}) {
-    _dio = dio;
-    _dio!
-      ..options.baseUrl = baseUrl
-      ..options.connectTimeout = const Duration(minutes: 1)
-      ..options.receiveTimeout = const Duration(minutes: 1)
-      ..httpClientAdapter
-      ..options.headers = {
-        'Content-Type': 'application/json; charset=UTF-8',
-        "X-Requested-With": "XMLHttpRequest",
-        "X-Platform": Platform.isIOS ? "IOS" : "ANDROID",
-        // 'Authorization': "Bearer " + "",
-      };
-    // if (interceptors?.isNotEmpty ?? false) {
-    _dio!.interceptors.clear();
-    dio.interceptors.add(
-      InterceptorsWrapper(
-        onRequest: (options, handler) async {
-          const storage = FlutterSecureStorage();
-          final String? token = await storage.read(key: "token");
+  final Dio _dio;
 
-          // GLOBAL HEADERS
-          options.headers["X-Requested-With"] = "XMLHttpRequest";
-          options.headers["X-Platform"] = Platform.isIOS ? "IOS" : "ANDROID";
+  Future<T> get<T>(String path, {Map<String, dynamic>? query}) =>
+      _send(() => _dio.get<dynamic>(path, queryParameters: query));
 
-          // Add token ONLY when it exists
-          if (token != null && token.isNotEmpty) {
-            options.headers["Authorization"] = "Bearer $token";
-          }
+  Future<T> post<T>(String path, {Object? body}) =>
+      _send(() => _dio.post<dynamic>(path, data: body));
 
-          return handler.next(options);
-        },
-        onResponse: (response, handler) {
-          return handler.next(response);
-        },
-        onError: (e, handler) {
-          return handler.next(e);
-        },
-      ),
-    );
-
-    // dio.interceptors
-    //     .add(InterceptorsWrapper(onRequest: (RequestOptions options,RequestInterceptorHandler interceptorHandler) async{
-    //   SharedPreferences _preferences = await SharedPreferences.getInstance();
-
-    //   // dio.interceptors.requestLock.lock();
-    //   options.headers['Authorization'] =
-    //       "Bearer " + _preferences.getString("token");
-    //   // dio.interceptors.requestLock.unlock();
-
-    //   return options; //continue
-    //   // If you want to resolve the request with some custom data，
-    //   // you can return a `Response` object or return `dio.resolve(data)`.
-    //   // If you want to reject the request with a error message,
-    //   // you can return a `DioException` object or return `dio.reject(errMsg)`
-    // }, onResponse: (Response response, RequestInterceptorHandler interceptorHandler)  {
-    //   // Do something with response data
-    //   return response; // continue
-    // }, onError: (DioException error, ErrorInterceptorHandler interceptorHandler) async {
-    //   SharedPreferences _prefs = await SharedPreferences.getInstance();
-    //   if (error.response?.statusCode == 401) {
-    //     RequestOptions options = error.response.request;
-    //     options.headers["Authorization"] =
-    //         "Bearer " + _prefs.getString("token");
-
-    //     return _dio.request(options.path, options: options);
-    //   } else {
-    //     return error;
-    //   } //continue
-    // }));
-    // }
-    if (kDebugMode) {
-      _dio!.interceptors.add(
-        LogInterceptor(
-          responseBody: true,
-          error: true,
-          requestHeader: true,
-          responseHeader: false,
-          request: true,
-          requestBody: true,
-        ),
-      );
-    }
-  }
-
-  Future<dynamic> get(
-    String uri, {
-    // Map<String, dynamic>? data,
-    Map<String, dynamic>? queryParameters,
-    Options? options,
-    CancelToken? cancelToken,
-    ProgressCallback? onReceiveProgress,
-  }) async {
+  Future<T> _send<T>(Future<Response<dynamic>> Function() request) async {
+    final Response<dynamic> response;
     try {
-      var response = await _dio!.get(
-        uri,
-        // data: data,
-        queryParameters: queryParameters,
-        options: options,
-        cancelToken: cancelToken,
-        onReceiveProgress: onReceiveProgress,
-      );
-      return response.data;
-    } on SocketException catch (e) {
-      throw SocketException(e.toString());
-    } on FormatException catch (_) {
-      throw const FormatException("Unable to process the data");
-    } catch (e) {
-      rethrow;
+      response = await request();
+    } on DioException catch (error) {
+      throw ApiException.fromDio(error);
     }
-  }
-
-  Future<Response<dynamic>> get0(
-    String uri, {
-    // Map<String, dynamic>? data,
-    Map<String, dynamic>? queryParameters,
-    Options? options,
-    CancelToken? cancelToken,
-    ProgressCallback? onReceiveProgress,
-  }) async {
-    try {
-      var response = await _dio!.get(
-        uri,
-        // data: data,
-        queryParameters: queryParameters,
-        options: options,
-        cancelToken: cancelToken,
-        onReceiveProgress: onReceiveProgress,
-      );
-      return response;
-    } on SocketException catch (e) {
-      throw SocketException(e.toString());
-    } on FormatException catch (_) {
-      throw const FormatException("Unable to process the data");
-    } catch (e) {
-      rethrow;
-    }
-  }
-
-  // DioClient এ post method এ add করুন:
-  Future<dynamic> post1(
-    String uri, {
-    data,
-    Map<String, dynamic>? queryParameters,
-    Options? options,
-    CancelToken? cancelToken,
-    ProgressCallback? onSendProgress,
-    ProgressCallback? onReceiveProgress,
-  }) async {
-    try {
-      // FormData হলে Content-Type override করবেন না
-      if (data is FormData && (options?.contentType == null)) {
-        options = Options(
-          contentType: null, // Dio নিজেই set করবে
-        );
-      }
-
-      var response = await _dio!.post(
-        uri,
-        data: data,
-        queryParameters: queryParameters,
-        options: options,
-        // ... other params
-      );
-      return response.data;
-    } on FormatException catch (_) {
-      throw const FormatException("Unable to process the data");
-    } catch (e) {
-      rethrow;
-    }
-  }
-
-  Future<dynamic> post(
-    String uri, {
-    data,
-    Map<String, dynamic>? queryParameters,
-    Options? options,
-    CancelToken? cancelToken,
-    ProgressCallback? onSendProgress,
-    ProgressCallback? onReceiveProgress,
-  }) async {
-    try {
-      var response = await _dio!.post(
-        uri,
-        data: data,
-        queryParameters: queryParameters,
-        options: options,
-        cancelToken: cancelToken,
-        onSendProgress: onSendProgress,
-        onReceiveProgress: onReceiveProgress,
-      );
-      return response.data;
-    } on FormatException catch (_) {
-      throw const FormatException("Unable to process the data");
-    } catch (e) {
-      rethrow;
-    }
-  }
-
-  Future<dynamic> patch(
-    String uri, {
-    data,
-    Map<String, dynamic>? queryParameters,
-    Options? options,
-    CancelToken? cancelToken,
-    ProgressCallback? onSendProgress,
-    ProgressCallback? onReceiveProgress,
-  }) async {
-    try {
-      var response = await _dio!.patch(
-        uri,
-        data: data,
-        queryParameters: queryParameters,
-        options: options,
-        cancelToken: cancelToken,
-        onSendProgress: onSendProgress,
-        onReceiveProgress: onReceiveProgress,
-      );
-      return response.data;
-    } on FormatException catch (_) {
-      throw const FormatException("Unable to process the data");
-    } catch (e) {
-      rethrow;
-    }
-  }
-
-  Future<dynamic> put(
-    String uri, {
-    data,
-    Map<String, dynamic>? queryParameters,
-    Options? options,
-    CancelToken? cancelToken,
-    ProgressCallback? onSendProgress,
-    ProgressCallback? onReceiveProgress,
-  }) async {
-    try {
-      var response = await _dio!.put(
-        uri,
-        data: data,
-        queryParameters: queryParameters,
-        options: options,
-        cancelToken: cancelToken,
-        onSendProgress: onSendProgress,
-        onReceiveProgress: onReceiveProgress,
-      );
-      return response.data;
-    } on FormatException catch (_) {
-      throw const FormatException("Unable to process the data");
-    } catch (e) {
-      rethrow;
-    }
-  }
-
-  Future<dynamic> delete(
-    String uri, {
-    data,
-    Map<String, dynamic>? queryParameters,
-    Options? options,
-    CancelToken? cancelToken,
-  }) async {
-    try {
-      var response = await _dio!.delete(
-        uri,
-        data: data,
-        queryParameters: queryParameters,
-        options: options,
-        cancelToken: cancelToken,
-      );
-      return response.data;
-    } on FormatException catch (_) {
-      throw const FormatException("Unable to process the data");
-    } catch (e) {
-      rethrow;
-    }
-  }
-
-  Future<dynamic> uploadFile(
-    String uri, {
-    required String filePath,
-    String? fileName,
-    Map<String, dynamic>? queryParameters,
-    Options? options,
-    CancelToken? cancelToken,
-    ProgressCallback? onSendProgress,
-    ProgressCallback? onReceiveProgress,
-  }) async {
-    try {
-      File file = File(filePath);
-      String name = fileName ?? file.path.split('/').last;
-      FormData formData = FormData.fromMap({
-        "file": await MultipartFile.fromFile(file.path, filename: name),
-      });
-      var response = await _dio!.post(
-        uri,
-        data: formData,
-        queryParameters: queryParameters,
-        options: options,
-        cancelToken: cancelToken,
-        onSendProgress: onSendProgress,
-        onReceiveProgress: onReceiveProgress,
-      );
-      return response.data;
-    } on DioError catch (e) {
-      throw DioError(error: e.error, requestOptions: e.requestOptions);
-    }
+    final body = response.data;
+    final data = body is Map ? body['data'] : null;
+    if (data is! T) throw ApiException(ApiException.unknown, status: response.statusCode);
+    return data;
   }
 }
 
-/*
-*     (_dio.httpClientAdapter as DefaultHttpClientAdapter).onHttpClientCreate =
-        (HttpClient client) {
-      client.badCertificateCallback =
-          (X509Certificate cert, String host, int port) => true;
-      return client;
-    };
-*
-* */
+@Riverpod(keepAlive: true)
+DioClient dioClient(Ref ref) {
+  final dio = Dio(
+    BaseOptions(
+      baseUrl: '${Env.apiUrl}/api/v1',
+      connectTimeout: const Duration(seconds: 10),
+      receiveTimeout: const Duration(seconds: 20),
+    ),
+  );
+  ref.onDispose(dio.close);
+  return DioClient(dio);
+}

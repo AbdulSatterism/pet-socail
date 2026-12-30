@@ -1,28 +1,39 @@
-# This file configures the analyzer, which statically analyzes Dart code to
-# check for errors, warnings, and lints.
-#
-# The issues identified by the analyzer are surfaced in the UI of Dart-enabled
-# IDEs (https://dart.dev/tools#ides-and-editors). The analyzer can also be
-# invoked from the command line by running `flutter analyze`.
-
-# The following line activates a set of recommended lints for Flutter apps,
-# packages, and plugins designed to encourage good coding practices.
 include: package:flutter_lints/flutter.yaml
 
-linter:
-  # The lint rules applied to this project can be customized in the
-  # section below to disable rules from the `package:flutter_lints/flutter.yaml`
-  # included above or to enable additional rules. A list of all available lints
-  # and their documentation is published at https://dart.dev/lints.
-  #
-  # Instead of disabling a lint rule for the entire project in the
-  # section below, it can also be suppressed for a single line of code
-  # or a specific dart file by using the `// ignore: name_of_lint` and
-  # `// ignore_for_file: name_of_lint` syntax on the line or in the file
-  # producing the lint.
-  rules:
-    # avoid_print: false  # Uncomment to disable the `avoid_print` rule
-    # prefer_single_quotes: true  # Uncomment to enable the `prefer_single_quotes` rule
+analyzer:
+  exclude:
+    - build/**
+    - android/**
+    - ios/**
+    - web/**
+    - windows/**
+    - macos/**
+    - linux/**
+    - "**/*.g.dart"
+    - lib/l10n/app_localizations*.dart
+    # Files from the original "trip_bank" starter. Nothing imports them. Each one is
+    # reused or replaced in the phase that needs it.
+    - lib/app/config/api_class.dart
+    - lib/app/config/app_constants.dart
+    - lib/app/config/app_strings.dart
+    - lib/app/config/text_customfonts.dart
+    - lib/app/utils/**
+    - lib/features/auth/**
+    - lib/features/core/data/constants/app_text_styles.dart
+    - lib/features/core/data/constants/constants.dart
+    - lib/features/core/data/constants/custom_button.dart
+    - lib/features/core/data/constants/image_constants.dart
+    - lib/features/core/presentation/bloc/**
+    - lib/features/core/presentation/widgets/custom_textstyle_poppins.dart
+    - lib/features/core/presentation/widgets/root_screen.dart
+    - lib/features/core/presentation/widgets/scaffold_with_appbar.dart
+    - lib/features/core/router/app_service.dart
+    - lib/features/core/services/auth_service.dart
+    - lib/features/core/services/login_provider.dart
+    - lib/features/core/services/navbar_provider.dart
+    - lib/features/core/services/network_exceptions*.dart
 
-# Additional information about this file can be found at
-# https://dart.dev/guides/language/analysis-options
+linter:
+  rules:
+    directives_ordering: true
+    unawaited_futures: true
