@@ -93,9 +93,9 @@ Keep these folder names. Where the docs say `mobile/` or `admin/`, read `app-flu
 | What | Needed by | Done |
 |---|---|---|
 | Agree to one git repository at the root (removes `admin-dashboard/.git`) | Phase 0 | yes, 30 Dec 2026 |
-| Assets exported from Figma into `docs/design/assets/` | Phase 1 | |
+| Assets exported from Figma into `docs/design/assets/` | before Phase 2 (owner will send them); Phase 1 uses placeholders | |
 | Confirm the app id `com.barksocial.app` | before Google login and Firebase are set up | |
-| Google OAuth client ids | Phase 1 | |
+| Google OAuth client ids | later; Phase 1 leaves them empty and hides the Google button until they are set | |
 | Firebase project (push) | Phase 4 | |
 | Confirm prices | Phase 8 | |
 | Stripe and PayPal accounts (test keys are enough to build) | Phase 8 | |
