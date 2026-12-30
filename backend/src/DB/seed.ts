@@ -3,6 +3,7 @@ import config from '@/config';
 import { logger } from '@/shared/logger';
 import { prisma } from '@/util/db';
 import { seedAdmins, seedPlaces } from '.';
+import { seedDemo } from './demo';
 
 const input = z
   .object({
@@ -23,5 +24,6 @@ const created = await seedAdmins({
   // Test accounts for the other roles belong on a developer's computer only.
   allRoles: !config.is_production,
 });
-logger.info({ adminsCreated: created }, 'seed finished');
+const demoOwners = config.is_production ? 0 : await seedDemo();
+logger.info({ adminsCreated: created, demoOwners }, 'seed finished');
 await prisma.$disconnect();

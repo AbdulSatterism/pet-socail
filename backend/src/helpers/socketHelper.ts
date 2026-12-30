@@ -1,6 +1,7 @@
 import type { Server as HttpServer } from 'node:http';
 import { createAdapter } from '@socket.io/redis-adapter';
 import { Server } from 'socket.io';
+import { SessionService } from '../app/modules/auth/session.service';
 import config from '../config';
 import {
   type ClientToServerEvents,
@@ -10,7 +11,6 @@ import {
 } from '../realtime/events';
 import { logger } from '../shared/logger';
 import { createRedis } from '../util/redis';
-import { jwtHelper } from './jwtHelper';
 
 type SocketData = { userId?: string };
 
@@ -30,20 +30,21 @@ const start = (httpServer: HttpServer) => {
     maxHttpBufferSize: 100_000,
   });
 
-  io.use((socket, next) => {
+  io.use(async (socket, next) => {
     const token = socket.handshake.auth?.token;
     if (typeof token === 'string' && token) {
       try {
-        const claims = jwtHelper.verifyToken(token, config.jwt.access_secret);
-        if (typeof claims.sub !== 'string') throw new Error('no subject');
-        socket.data.userId = claims.sub;
+        const { user } = await SessionService.authenticate(token);
+        socket.data.userId = user.id;
         return next();
       } catch {
         return next(new Error('UNAUTHENTICATED'));
       }
     }
     // Guests may connect in development only, to run the connection check.
-    return next(config.is_production ? new Error('UNAUTHENTICATED') : undefined);
+    return next(
+      config.is_production ? new Error('UNAUTHENTICATED') : undefined,
+    );
   });
 
   io.on('connection', async socket => {

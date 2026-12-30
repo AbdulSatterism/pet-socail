@@ -10,6 +10,7 @@ import config from './config';
 import { buildOpenApi } from './openapi/registry';
 import router from './routes';
 import { requestLogger } from './shared/morgen';
+import { FILES_PATH, PUBLIC_DIR } from './util/storage';
 
 const app = express();
 
@@ -24,6 +25,12 @@ app.use(cookieParser());
 
 app.use(HealthRoutes);
 app.use('/api/v1', router);
+// Finished pictures never change, and the admin site loads them from another address.
+app.use(
+  FILES_PATH,
+  helmet.crossOriginResourcePolicy({ policy: 'cross-origin' }),
+  express.static(PUBLIC_DIR, { immutable: true, maxAge: '365d', index: false }),
+);
 
 if (!config.is_production) {
   const document = buildOpenApi();

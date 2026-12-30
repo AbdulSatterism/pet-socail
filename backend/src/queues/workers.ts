@@ -1,9 +1,22 @@
 import { Worker } from 'bullmq';
-import { createWorkerEmitter } from '@/realtime/emitter';
+import { processImage } from '@/app/modules/media/image.processor';
+import { emailHelper } from '@/helpers/emailHelper';
+import { realtime } from '@/realtime/emitter';
 import { SYSTEM_ROOM } from '@/realtime/events';
+import { type EmailJob, renderEmail } from '@/shared/emailTemplate';
 import { logger } from '@/shared/logger';
 import { createRedis } from '@/util/redis';
-import { type PingJob, queueConnection, SYSTEM_QUEUE } from '.';
+import {
+  EMAIL_QUEUE,
+  MAINTENANCE_QUEUE,
+  maintenanceQueue,
+  MEDIA_QUEUE,
+  type MediaJob,
+  type PingJob,
+  queueConnection,
+  SYSTEM_QUEUE,
+} from '.';
+import { cleanup } from './cleanup';
 
 export const HEARTBEAT_KEY = 'worker:heartbeat';
 const HEARTBEAT_SECONDS = 10;
@@ -11,12 +24,11 @@ const HEARTBEAT_SECONDS = 10;
 /** Starts every worker and returns a function that stops them cleanly. */
 export const startWorkers = async () => {
   const redis = createRedis('worker');
-  const emitter = createWorkerEmitter(redis);
 
   const system = new Worker<PingJob, void, 'ping'>(
     SYSTEM_QUEUE,
     async job => {
-      emitter.to(SYSTEM_ROOM).emit('system:pong', {
+      realtime().to(SYSTEM_ROOM).emit('system:pong', {
         requestId: job.data.requestId,
         requestedAt: job.data.requestedAt,
         processedAt: new Date().toISOString(),
@@ -25,14 +37,45 @@ export const startWorkers = async () => {
     { connection: queueConnection },
   );
 
-  const workers = [system];
+  const email = new Worker<EmailJob>(
+    EMAIL_QUEUE,
+    job => emailHelper.sendEmail(renderEmail(job.data)),
+    { connection: queueConnection, concurrency: 5 },
+  );
+  const media = new Worker<MediaJob>(
+    MEDIA_QUEUE,
+    job => processImage(job.data.mediaId),
+    {
+      connection: queueConnection,
+      concurrency: 2,
+    },
+  );
+  const maintenance = new Worker(MAINTENANCE_QUEUE, () => cleanup(), {
+    connection: queueConnection,
+  });
+  await maintenanceQueue.upsertJobScheduler(
+    'nightly-cleanup',
+    { pattern: '30 3 * * *', tz: 'Asia/Dhaka' },
+    { name: 'cleanup', data: {} },
+  );
+
+  const workers = [system, email, media, maintenance] as unknown as Worker[];
   for (const worker of workers) {
     worker.on('completed', job =>
-      logger.info({ queue: worker.name, job: job.name, jobId: job.id }, 'job done'),
+      logger.info(
+        { queue: worker.name, job: job.name, jobId: job.id },
+        'job done',
+      ),
     );
     worker.on('failed', (job, err) =>
       logger.error(
-        { queue: worker.name, job: job?.name, jobId: job?.id, attempt: job?.attemptsMade, err },
+        {
+          queue: worker.name,
+          job: job?.name,
+          jobId: job?.id,
+          attempt: job?.attemptsMade,
+          err,
+        },
         'job failed',
       ),
     );

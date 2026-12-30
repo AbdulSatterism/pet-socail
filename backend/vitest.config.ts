@@ -1,3 +1,4 @@
+import os from 'node:os';
 import path from 'node:path';
 import { defineConfig } from 'vitest/config';
 
@@ -10,8 +11,8 @@ export default defineConfig({
   test: {
     include: ['tests/**/*.test.ts'],
     globalSetup: ['tests/globalSetup.ts'],
-    // Files share one database, so they run one after another.
-    fileParallelism: false,
+    setupFiles: ['tests/workerEnv.ts'],
+    maxWorkers: 4,
     env: {
       NODE_ENV: 'test',
       LOG_LEVEL: 'silent',
@@ -20,6 +21,8 @@ export default defineConfig({
       CORS_ORIGINS: 'http://localhost:3000',
       JWT_ACCESS_SECRET: 'test-access-secret-0123456789-abcdef',
       JWT_ADMIN_SECRET: 'test-admin-secret-0123456789-abcdefg',
+      ENCRYPTION_KEY: '11'.repeat(32),
+      UPLOAD_DIR: path.join(os.tmpdir(), 'barksocial-test-uploads'),
       SMTP_HOST: '127.0.0.1',
       SMTP_PORT: '1035',
       EMAIL_FROM: 'BarkSocial <no-reply@barksocial.test>',

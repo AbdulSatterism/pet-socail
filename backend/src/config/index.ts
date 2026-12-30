@@ -14,6 +14,9 @@ const config = {
     access_secret: env.JWT_ACCESS_SECRET,
     admin_secret: env.JWT_ADMIN_SECRET,
   },
+  encryption_key: env.ENCRYPTION_KEY,
+  google_client_ids: env.GOOGLE_CLIENT_IDS,
+  upload_dir: env.UPLOAD_DIR,
   email: {
     from: env.EMAIL_FROM,
     user: env.SMTP_USER,

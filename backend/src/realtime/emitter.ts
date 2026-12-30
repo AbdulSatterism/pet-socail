@@ -1,7 +1,9 @@
 import { Emitter } from '@socket.io/redis-emitter';
-import type { Redis } from 'ioredis';
+import { redis } from '@/util/redis';
 import type { ServerToClientEvents } from './events';
 
-/** Lets the worker process send socket events without running a socket server. */
-export const createWorkerEmitter = (redis: Redis) =>
-  new Emitter<ServerToClientEvents>(redis);
+let emitter: Emitter<ServerToClientEvents> | undefined;
+
+/** Sends socket events from any process, with or without a socket server in it. */
+export const realtime = () =>
+  (emitter ??= new Emitter<ServerToClientEvents>(redis));

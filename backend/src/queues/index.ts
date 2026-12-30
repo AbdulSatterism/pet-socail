@@ -1,5 +1,6 @@
 import { Queue, type ConnectionOptions, type JobsOptions } from 'bullmq';
 import config from '@/config';
+import type { EmailJob } from '@/shared/emailTemplate';
 
 export const queueConnection: ConnectionOptions = {
   url: config.redis_url,
@@ -23,4 +24,37 @@ export const systemQueue = new Queue<PingJob, void, 'ping'>(SYSTEM_QUEUE, {
   defaultJobOptions,
 });
 
-export const closeQueues = () => systemQueue.close();
+export const EMAIL_QUEUE = 'email';
+export const emailQueue = new Queue<EmailJob, void, EmailJob['template']>(
+  EMAIL_QUEUE,
+  {
+    connection: queueConnection,
+    // These jobs hold login codes, so they are not kept.
+    defaultJobOptions: {
+      ...defaultJobOptions,
+      removeOnComplete: true,
+      removeOnFail: { age: 24 * 3600 },
+    },
+  },
+);
+
+export const MEDIA_QUEUE = 'media';
+export type MediaJob = { mediaId: string };
+export const mediaQueue = new Queue<MediaJob, void, 'image'>(MEDIA_QUEUE, {
+  connection: queueConnection,
+  defaultJobOptions,
+});
+
+export const MAINTENANCE_QUEUE = 'maintenance';
+export const maintenanceQueue = new Queue<object, void>(
+  MAINTENANCE_QUEUE,
+  {
+    connection: queueConnection,
+    defaultJobOptions,
+  },
+);
+
+export const closeQueues = () =>
+  Promise.all(
+    [systemQueue, emailQueue, mediaQueue, maintenanceQueue].map(q => q.close()),
+  );

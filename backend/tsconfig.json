@@ -8,11 +8,6 @@
   ],
   "exclude": [
     "node_modules",
-    "src/app/modules/auth",
-    "src/app/modules/user",
-    "src/app/modules/resetToken",
-    "src/app/middlewares/auth.ts",
-    "src/app/middlewares/fileUploadHandler.ts",
     "src/helpers/getDistanceHelper.ts"
   ],
   "compilerOptions": {

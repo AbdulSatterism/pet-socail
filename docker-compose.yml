@@ -57,6 +57,9 @@ services:
       REDIS_URL: redis://redis:6379
       SMTP_HOST: mailpit
       SMTP_PORT: "1025"
+      UPLOAD_DIR: /app/uploads
+    volumes: &uploads
+      - uploads:/app/uploads
     ports:
       - "127.0.0.1:4000:4000"
     depends_on: &data-services
@@ -70,6 +73,7 @@ services:
     command: ["node", "dist/worker.js"]
     env_file: ./backend/.env
     environment: *container-env
+    volumes: *uploads
     depends_on: *data-services
 
   admin:
@@ -80,6 +84,7 @@ services:
     depends_on: [api]
 
 volumes:
+  uploads:
   postgres-data:
   redis-data:
   mailpit-data:

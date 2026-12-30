@@ -5,6 +5,7 @@ import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import app from '@/app';
 import { envSchema } from '@/config/env';
+import { SessionService } from '@/app/modules/auth/session.service';
 import { jwtHelper } from '@/helpers/jwtHelper';
 import { socketHelper } from '@/helpers/socketHelper';
 import { closeQueues } from '@/queues';
@@ -67,13 +68,20 @@ describe('job and socket', () => {
     expect((await pong).requestId).toBe(res.body.data.requestId);
   });
 
-  it('accepts a valid token and refuses a forged one', async () => {
-    const claims = { sub: 'user-1' };
-    const good = jwtHelper.createToken(claims, process.env.JWT_ACCESS_SECRET!, '1m');
-    const forged = jwtHelper.createToken(claims, 'some-other-secret', '1m');
+  it('accepts a live session, refuses a forged token and drops a suspended user', async () => {
+    await prisma.user.deleteMany();
+    const user = await prisma.user.create({ data: { email: 'socket@example.test' } });
+    const { accessToken } = await SessionService.create(user.id, {});
+    const forged = jwtHelper.createToken({ sub: user.id }, 'some-other-secret', '1m');
 
-    expect((await open(good)).connected).toBe(true);
+    const socket = await open(accessToken);
+    expect(socket.connected).toBe(true);
     await expect(open(forged)).rejects.toThrow('UNAUTHENTICATED');
+
+    const dropped = new Promise(done => socket.once('disconnect', done));
+    await SessionService.revokeAll(user.id);
+    await dropped;
+    await expect(open(accessToken)).rejects.toThrow('UNAUTHENTICATED');
   });
 });
 

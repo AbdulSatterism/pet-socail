@@ -1,51 +1,14 @@
-import { NextFunction, Request, Response } from 'express';
-import { StatusCodes } from 'http-status-codes';
-import { Secret } from 'jsonwebtoken';
-import config from '../../config';
-import { jwtHelper } from '../../helpers/jwtHelper';
+import type { RequestHandler, Response } from 'express';
 import AppError from '../errors/AppError';
+import { type Auth, SessionService } from '../modules/auth/session.service';
 
-
-const auth = (...roles: string[]) => {
-  return async (req: Request, res: Response, next: NextFunction) => {
-    try {
-      // Extracting token from authorization header
-      const tokenWithBearer = req.headers.authorization;
-      if (!tokenWithBearer || !tokenWithBearer.startsWith('Bearer ')) {
-        throw new AppError(StatusCodes.UNAUTHORIZED, 'You are not authorized');
-      }
-
-      // Get the token
-      const token = tokenWithBearer.split(' ')[1];
-
-      // Verify the token using the jwtHelper
-      let decodedUser;
-      try {
-        decodedUser = jwtHelper.verifyToken(
-          token,
-          config.jwt.jwt_secret as Secret,
-        );
-      } catch (error) {
-        if ((error as any).name === 'TokenExpiredError') {
-          throw new AppError(StatusCodes.UNAUTHORIZED, 'Token has expired');
-        }
-        throw error;
-      }
-
-      req.user = decodedUser;
-
-      if (roles.length && !roles.includes(decodedUser.role)) {
-        throw new AppError(
-          StatusCodes.FORBIDDEN,
-          "You don't have permission to access this API",
-        );
-      }
-
-      next();
-    } catch (error) {
-      next(error);
-    }
-  };
+/** Requires a logged-in user. Read it with `currentAuth(res)`. */
+const requireUser: RequestHandler = async (req, res, next) => {
+  const [scheme, token] = (req.headers.authorization ?? '').split(' ');
+  if (scheme !== 'Bearer' || !token) throw new AppError(401, 'Please log in');
+  res.locals.auth = await SessionService.authenticate(token);
+  next();
 };
 
-export default auth;
+export const currentAuth = (res: Response) => res.locals.auth as Auth;
+export default requireUser;

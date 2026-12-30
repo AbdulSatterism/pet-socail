@@ -1,45 +1,72 @@
-import { ICreateAccount, IResetPassword } from '../types/emailTamplate';
+export type EmailJob =
+  | { template: 'signup-code'; to: string; code: string }
+  | { template: 'reset-code'; to: string; code: string }
+  | { template: 'already-registered'; to: string }
+  | { template: 'password-changed'; to: string };
 
-const createAccount = (values: ICreateAccount) => {
-  const data = {
-    to: values.email,
-    subject: 'Verify your account',
-    html: `<body style="font-family: Arial, sans-serif; background-color: #f9f9f9; margin: 50px; padding: 20px; color: #555;">
-    <div style="width: 100%; max-width: 600px; margin: 0 auto; padding: 20px; background-color: #fff; border-radius: 10px; box-shadow: 0 0 10px rgba(0,0,0,0.1);">
-        <img src="https://i.ibb.co.com/Ldk41QBs/bbr.png" alt="Logo" style="display: block; margin: 0 auto 20px; width:150px" />
-          <h2 style="color: #f9f9f9; font-size: 24px; margin-bottom: 20px;">Hi ${values.name},</h2>
-        <div style="text-align: center;">
-            <p style="color: #555; font-size: 16px; line-height: 1.5; margin-bottom: 20px;">Your single use code is:</p>
-            <div style="background-color: #FB9400; width: 120px; padding: 10px; text-align: center; border-radius: 8px; color: #fff; font-size: 25px; letter-spacing: 2px; margin: 20px auto;">${values.otp}</div>
-            <p style="color: #555; font-size: 16px; line-height: 1.5; margin-bottom: 20px;">This code is valid for 20 minutes.</p>
-              <p style="color: #555; font-size: 16px; line-height: 1.5; margin-bottom: 20px;text-align:left">If you didn't request this code, you can safely ignore this email. Someone else might have typed your email address by mistake.</p>
-        </div>
-    </div>
-</body>`,
+const layout = (title: string, body: string) => `<!doctype html>
+<html lang="en">
+<body style="margin:0;padding:24px;background:#f8fafc;font-family:Arial,sans-serif;color:#1e293b">
+  <div style="max-width:480px;margin:0 auto;padding:32px;background:#fff;border-radius:20px">
+    <p style="margin:0 0 24px;font-size:20px;font-weight:bold;color:#ea580c">BarkSocial</p>
+    <h1 style="margin:0 0 12px;font-size:20px;color:#020617">${title}</h1>
+    ${body}
+  </div>
+</body>
+</html>`;
+
+const paragraph = (text: string) =>
+  `<p style="margin:0 0 12px;font-size:15px;line-height:1.5">${text}</p>`;
+
+const codeBlock = (code: string) =>
+  `<p style="margin:20px 0;padding:16px;background:#ffedd5;border-radius:12px;text-align:center;font-size:30px;font-weight:bold;letter-spacing:8px">${code}</p>`;
+
+const codeEmail = (to: string, title: string, intro: string, code: string) => {
+  const note =
+    'It works for 10 minutes. Never share it. If you did not ask for it, you can ignore this email.';
+  return {
+    to,
+    // Not in the subject: that shows on a locked phone.
+    subject: title,
+    text: `${intro}\n\n${code}\n\n${note}`,
+    html: layout(title, paragraph(intro) + codeBlock(code) + paragraph(note)),
   };
-  return data;
 };
 
-const resetPassword = (values: IResetPassword) => {
-  const data = {
-    to: values.email,
-    subject: 'Reset your password',
-    html: `<body style="font-family: Arial, sans-serif; background-color: #f9f9f9; margin: 50px; padding: 20px; color: #555;">
-    <div style="width: 100%; max-width: 600px; margin: 0 auto; padding: 20px; background-color: #fff; border-radius: 10px; box-shadow: 0 0 10px rgba(0,0,0,0.1);">
-        <img src="https://i.ibb.co.com/Ldk41QBs/bbr.png" alt="Logo" style="display: block; margin: 0 auto 20px; width:150px" />
-        <div style="text-align: center;">
-            <p style="color: #555; font-size: 16px; line-height: 1.5; margin-bottom: 20px;">Your single use code is:</p>
-            <div style="background-color: #FB9400; width: 120px; padding: 10px; text-align: center; border-radius: 8px; color: #fff; font-size: 25px; letter-spacing: 2px; margin: 20px auto;">${values.otp}</div>
-            <p style="color: #555; font-size: 16px; line-height: 1.5; margin-bottom: 20px;">This code is valid for 20 minutes.</p>
-              <p style="color: #555; font-size: 16px; line-height: 1.5; margin-bottom: 20px;text-align:left">If you didn't request this code, you can safely ignore this email. Someone else might have typed your email address by mistake.</p>
-        </div>
-    </div>
-</body>`,
-  };
-  return data;
-};
+const textEmail = (to: string, title: string, text: string) => ({
+  to,
+  subject: title,
+  text,
+  html: layout(title, paragraph(text)),
+});
 
-export const emailTemplate = {
-  createAccount,
-  resetPassword,
+export const renderEmail = (job: EmailJob) => {
+  switch (job.template) {
+    case 'signup-code':
+      return codeEmail(
+        job.to,
+        'Your sign-up code',
+        'Enter this code in the app:',
+        job.code,
+      );
+    case 'reset-code':
+      return codeEmail(
+        job.to,
+        'Your password reset code',
+        'Enter this code in the app to choose a new password:',
+        job.code,
+      );
+    case 'already-registered':
+      return textEmail(
+        job.to,
+        'You already have an account',
+        'Someone tried to sign up with this email, but it already has a BarkSocial account. Log in instead, or use "Forgot password". If it was not you, you can ignore this email.',
+      );
+    case 'password-changed':
+      return textEmail(
+        job.to,
+        'Your password was changed',
+        'The password of your BarkSocial account was just changed and every phone was logged out. If it was not you, use "Forgot password" in the app now.',
+      );
+  }
 };
