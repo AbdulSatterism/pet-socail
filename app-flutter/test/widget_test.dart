@@ -1,66 +1,16 @@
-import 'dart:async';
-
-import 'package:barksocial/app/app.dart';
 import 'package:barksocial/features/core/presentation/widgets/app_avatar.dart';
 import 'package:barksocial/features/core/presentation/widgets/app_button.dart';
 import 'package:barksocial/features/core/presentation/widgets/app_sheet.dart';
 import 'package:barksocial/features/core/presentation/widgets/app_text_field.dart';
 import 'package:barksocial/features/core/presentation/widgets/state_views.dart';
 import 'package:barksocial/features/core/services/api_exception.dart';
-import 'package:barksocial/features/core/services/dio_client.dart';
-import 'package:barksocial/features/core/services/socket_service.dart';
 import 'package:barksocial/features/core/theme/app_theme.dart';
 import 'package:barksocial/l10n/app_localizations.dart';
 import 'package:dio/dio.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
-class _FakeSocket implements SocketService {
-  final controller = StreamController<String>.broadcast();
-
-  @override
-  Stream<String> get pongs => controller.stream;
-
-  @override
-  Stream<bool> get connection => Stream.value(true);
-
-  @override
-  void dispose() {}
-}
-
-/// Answers over the socket before the HTTP reply, which is the harder order.
-class _FakeClient implements DioClient {
-  _FakeClient(this.socket, {this.error});
-
-  final _FakeSocket socket;
-  final ApiException? error;
-
-  @override
-  Future<T> post<T>(String path, {Object? body}) async {
-    if (error case final error?) throw error;
-    socket.controller.add('job-1');
-    await Future<void>.delayed(const Duration(milliseconds: 5));
-    return <String, dynamic>{'requestId': 'job-1'} as T;
-  }
-
-  @override
-  Future<T> get<T>(String path, {Map<String, dynamic>? query}) => throw UnimplementedError();
-}
-
-Future<void> pumpApp(WidgetTester tester, {ApiException? error}) async {
-  final socket = _FakeSocket();
-  await tester.pumpWidget(
-    ProviderScope(
-      overrides: [
-        socketServiceProvider.overrideWithValue(socket),
-        dioClientProvider.overrideWithValue(_FakeClient(socket, error: error)),
-      ],
-      child: const BarkSocialApp(),
-    ),
-  );
-  await tester.pumpAndSettle();
-}
+import 'support.dart';
 
 Future<void> pumpWidgets(WidgetTester tester, Widget child) => tester.pumpWidget(
   MaterialApp(
@@ -74,10 +24,6 @@ Future<void> pumpWidgets(WidgetTester tester, Widget child) => tester.pumpWidget
   ),
 );
 
-// find.byTooltip only knows the tooltip of the old Material library.
-Finder findTab(String label) =>
-    find.byWidgetPredicate((widget) => widget is Tooltip && widget.message == label);
-
 Future<void> runCheck(WidgetTester tester) async {
   await tester.tap(findTab('Profile'));
   await tester.pumpAndSettle();
@@ -89,14 +35,14 @@ Future<void> runCheck(WidgetTester tester) async {
 
 void main() {
   testWidgets('every tab opens its own page', (tester) async {
-    await pumpApp(tester);
+    await pumpApp(tester, storage: signedInStorage());
     expect(find.text('No posts yet'), findsOneWidget);
 
     for (final (tab, title) in [
       ('Events', 'No events yet'),
       ('Pet Hub', 'No listings yet'),
       ('Reels', 'No reels yet'),
-      ('Profile', 'No pet profile yet'),
+      ('Profile', '@milo'),
       ('Home', 'No posts yet'),
     ]) {
       await tester.tap(findTab(tab));
@@ -134,13 +80,15 @@ void main() {
   });
 
   testWidgets('connection check passes when the answer comes first', (tester) async {
-    await pumpApp(tester);
+    await pumpApp(tester, storage: signedInStorage());
     await runCheck(tester);
     expect(find.textContaining('Answer received'), findsOneWidget);
   });
 
   testWidgets('connection check explains a network error', (tester) async {
-    await pumpApp(tester, error: const ApiException(ApiException.network));
+    final server = FakeServer()
+      ..on('/dev/ping', (_) => throw const ApiException(ApiException.network));
+    await pumpApp(tester, server: server, storage: signedInStorage());
     await runCheck(tester);
     expect(find.textContaining('Cannot reach the server'), findsOneWidget);
   });

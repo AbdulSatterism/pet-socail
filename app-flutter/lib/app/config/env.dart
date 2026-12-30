@@ -4,6 +4,12 @@ import 'package:flutter/foundation.dart';
 abstract final class Env {
   static const _apiUrl = String.fromEnvironment('API_URL');
 
+  /// OAuth client id of type "Web". Empty hides the Google button.
+  static const googleClientId = String.fromEnvironment('GOOGLE_CLIENT_ID');
+
+  /// Files from the API may have an address without a host.
+  static String resolve(String url) => Uri.parse(apiUrl).resolve(url).toString();
+
   /// Base address of the API, without a slash at the end.
   ///
   /// Debug builds fall back to the computer that runs the emulator. A real phone

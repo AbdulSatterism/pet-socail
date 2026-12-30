@@ -34,10 +34,10 @@ Read: 01 §1, §2; 02 §2, §3; 03 §4, §7. Pictures 01 to 04.
 - Admin: admin login with roles and two-step login; Users list and detail.
 
 **Done when**
-- [ ] A new user goes from splash to the Home tab with a pet profile, using the code from Mailpit
-- [ ] Closing the app halfway resumes at the same step; staying logged in survives a restart
-- [ ] Wrong, expired and repeated codes behave as 03 §4 says (tests)
-- [ ] The new user shows up in admin; a suspended user is signed out and cannot log in
+- [x] A new user goes from splash to the Home tab with a pet profile, using the code from Mailpit
+- [x] Closing the app halfway resumes at the same step; staying logged in survives a restart
+- [x] Wrong, expired and repeated codes behave as 03 §4 says (tests)
+- [x] The new user shows up in admin; a suspended user is signed out and cannot log in
 
 ---
 

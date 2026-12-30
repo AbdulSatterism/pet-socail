@@ -18,7 +18,8 @@ analyzer:
     - lib/app/config/app_strings.dart
     - lib/app/config/text_customfonts.dart
     - lib/app/utils/**
-    - lib/features/auth/**
+    - lib/features/auth/presentation/widgets/custom_mic_button.dart
+    - lib/features/auth/presentation/widgets/speech_bubble.dart
     - lib/features/core/data/constants/app_text_styles.dart
     - lib/features/core/data/constants/constants.dart
     - lib/features/core/data/constants/custom_button.dart

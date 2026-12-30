@@ -1,8 +1,11 @@
+import 'dart:typed_data';
+
 import 'package:dio/dio.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../../../app/config/env.dart';
 import 'api_exception.dart';
+import 'tokens.dart';
 
 part 'dio_client.g.dart';
 
@@ -18,11 +21,28 @@ class DioClient {
   Future<T> post<T>(String path, {Object? body}) =>
       _send(() => _dio.post<dynamic>(path, data: body));
 
+  Future<T> patch<T>(String path, {Object? body}) =>
+      _send(() => _dio.patch<dynamic>(path, data: body));
+
+  /// Sends a file to an address from the server, which may be a storage service.
+  Future<void> upload(String url, Uint8List bytes) => _send<void>(
+    () => _dio.put<dynamic>(
+      Env.resolve(url),
+      data: bytes,
+      options: Options(
+        contentType: 'application/octet-stream',
+        sendTimeout: const Duration(minutes: 2),
+        extra: {TokenInterceptor.skip: true},
+      ),
+    ),
+  );
+
   Future<T> _send<T>(Future<Response<dynamic>> Function() request) async {
     final Response<dynamic> response;
     try {
       response = await request();
     } on DioException catch (error) {
+      if (error.error case final ApiException inner) throw inner;
       throw ApiException.fromDio(error);
     }
     final body = response.data;
@@ -32,15 +52,56 @@ class DioClient {
   }
 }
 
+/// Adds the access token. After a 401 it renews the token once and sends again.
+class TokenInterceptor extends Interceptor {
+  TokenInterceptor(this._tokens, this._dio);
+
+  static const skip = 'skipToken';
+  static const _retried = 'retried';
+  static const _header = 'Authorization';
+
+  final Tokens _tokens;
+  final Dio _dio;
+
+  @override
+  void onRequest(RequestOptions options, RequestInterceptorHandler handler) {
+    if (_tokens.access case final access? when options.extra[skip] != true) {
+      options.headers[_header] = 'Bearer $access';
+    }
+    handler.next(options);
+  }
+
+  @override
+  Future<void> onError(DioException err, ErrorInterceptorHandler handler) async {
+    final options = err.requestOptions;
+    final sent = options.headers[_header];
+    if (sent == null) return handler.next(err);
+
+    final failure = ApiException.fromDio(err);
+    if (failure.code == ApiException.suspended || failure.code == ApiException.banned) {
+      await _tokens.end(failure.code);
+      return handler.next(err);
+    }
+    if (failure.status != 401 || options.extra[_retried] == true) return handler.next(err);
+
+    try {
+      final current = _tokens.access;
+      // Another request may have renewed it already.
+      if (current == null || sent == 'Bearer $current') await _tokens.renew();
+      options.extra[_retried] = true;
+      handler.resolve(await _dio.fetch<dynamic>(options));
+    } on ApiException catch (error) {
+      handler.next(err.copyWith(error: error));
+    } on DioException catch (error) {
+      handler.next(error);
+    }
+  }
+}
+
 @Riverpod(keepAlive: true)
 DioClient dioClient(Ref ref) {
-  final dio = Dio(
-    BaseOptions(
-      baseUrl: '${Env.apiUrl}/api/v1',
-      connectTimeout: const Duration(seconds: 10),
-      receiveTimeout: const Duration(seconds: 20),
-    ),
-  );
+  final dio = Dio(apiOptions());
+  dio.interceptors.add(TokenInterceptor(ref.watch(tokensProvider), dio));
   ref.onDispose(dio.close);
   return DioClient(dio);
 }

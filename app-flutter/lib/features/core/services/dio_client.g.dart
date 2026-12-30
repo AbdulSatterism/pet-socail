@@ -48,4 +48,4 @@ final class DioClientProvider
   }
 }
 
-String _$dioClientHash() => r'9a01cfc50374b68e42d2f8b2b2405408992dd537';
+String _$dioClientHash() => r'aabe8a2e8f6e5bdc04dfeb638db9da7a851feb34';

@@ -169,18 +169,6 @@ abstract class AppLocalizations {
   /// **'Short pet videos will show up here.'**
   String get reelsEmptyBody;
 
-  /// No description provided for @profileEmptyTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'No pet profile yet'**
-  String get profileEmptyTitle;
-
-  /// No description provided for @profileEmptyBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Your pet\'s profile will show up here.'**
-  String get profileEmptyBody;
-
   /// No description provided for @retry.
   ///
   /// In en, this message translates to:
@@ -246,6 +234,516 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No answer came back. Is the worker running?'**
   String get checkTimeout;
+
+  /// No description provided for @errorInvalidCredentials.
+  ///
+  /// In en, this message translates to:
+  /// **'Email or password is wrong.'**
+  String get errorInvalidCredentials;
+
+  /// No description provided for @errorSuspended.
+  ///
+  /// In en, this message translates to:
+  /// **'This account is suspended. You cannot use it right now.'**
+  String get errorSuspended;
+
+  /// No description provided for @errorBanned.
+  ///
+  /// In en, this message translates to:
+  /// **'This account is closed.'**
+  String get errorBanned;
+
+  /// No description provided for @errorLoginAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Please log in again.'**
+  String get errorLoginAgain;
+
+  /// No description provided for @errorCodeInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'This code is not right. Check it and try again.'**
+  String get errorCodeInvalid;
+
+  /// No description provided for @errorCodeExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'This code no longer works. Ask for a new one.'**
+  String get errorCodeExpired;
+
+  /// No description provided for @errorStepExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'This took too long. Please start again.'**
+  String get errorStepExpired;
+
+  /// No description provided for @errorEmailTaken.
+  ///
+  /// In en, this message translates to:
+  /// **'This email already has an account. Log in instead.'**
+  String get errorEmailTaken;
+
+  /// No description provided for @errorPetLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'You have the most pets one account can have.'**
+  String get errorPetLimit;
+
+  /// No description provided for @errorValidation.
+  ///
+  /// In en, this message translates to:
+  /// **'Please check the fields and try again.'**
+  String get errorValidation;
+
+  /// No description provided for @errorGoogle.
+  ///
+  /// In en, this message translates to:
+  /// **'Google login did not work. Please try again.'**
+  String get errorGoogle;
+
+  /// No description provided for @tagline.
+  ///
+  /// In en, this message translates to:
+  /// **'Connecting pets and people'**
+  String get tagline;
+
+  /// No description provided for @letsGo.
+  ///
+  /// In en, this message translates to:
+  /// **'Let\'s go'**
+  String get letsGo;
+
+  /// No description provided for @signUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign up'**
+  String get signUp;
+
+  /// No description provided for @logIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Log in'**
+  String get logIn;
+
+  /// No description provided for @logOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Log out'**
+  String get logOut;
+
+  /// No description provided for @logOutQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Log out of BarkSocial?'**
+  String get logOutQuestion;
+
+  /// No description provided for @cancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get cancel;
+
+  /// No description provided for @continueLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue'**
+  String get continueLabel;
+
+  /// No description provided for @continueWithEmail.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue with email'**
+  String get continueWithEmail;
+
+  /// No description provided for @continueWithGoogle.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue with Google'**
+  String get continueWithGoogle;
+
+  /// No description provided for @googleAgreement.
+  ///
+  /// In en, this message translates to:
+  /// **'By continuing with Google you confirm that you are 13 or older and accept the terms.'**
+  String get googleAgreement;
+
+  /// No description provided for @haveAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Already have an account?'**
+  String get haveAccount;
+
+  /// No description provided for @noAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Don\'t have an account?'**
+  String get noAccount;
+
+  /// No description provided for @email.
+  ///
+  /// In en, this message translates to:
+  /// **'Email'**
+  String get email;
+
+  /// No description provided for @emailHint.
+  ///
+  /// In en, this message translates to:
+  /// **'you@example.com'**
+  String get emailHint;
+
+  /// No description provided for @emailInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid email.'**
+  String get emailInvalid;
+
+  /// No description provided for @password.
+  ///
+  /// In en, this message translates to:
+  /// **'Password'**
+  String get password;
+
+  /// No description provided for @passwordHint.
+  ///
+  /// In en, this message translates to:
+  /// **'At least 8 characters'**
+  String get passwordHint;
+
+  /// No description provided for @passwordShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Use at least 8 characters.'**
+  String get passwordShort;
+
+  /// No description provided for @passwordConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm password'**
+  String get passwordConfirm;
+
+  /// No description provided for @passwordMismatch.
+  ///
+  /// In en, this message translates to:
+  /// **'The passwords are not the same.'**
+  String get passwordMismatch;
+
+  /// No description provided for @passwordShow.
+  ///
+  /// In en, this message translates to:
+  /// **'Show password'**
+  String get passwordShow;
+
+  /// No description provided for @passwordHide.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide password'**
+  String get passwordHide;
+
+  /// No description provided for @passwordForgot.
+  ///
+  /// In en, this message translates to:
+  /// **'Forgot password?'**
+  String get passwordForgot;
+
+  /// No description provided for @passwordCreate.
+  ///
+  /// In en, this message translates to:
+  /// **'Create password'**
+  String get passwordCreate;
+
+  /// No description provided for @passwordNew.
+  ///
+  /// In en, this message translates to:
+  /// **'Create new password'**
+  String get passwordNew;
+
+  /// No description provided for @passwordChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'Your password is changed. Log in with the new one.'**
+  String get passwordChanged;
+
+  /// No description provided for @resetTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset password'**
+  String get resetTitle;
+
+  /// No description provided for @resetBody.
+  ///
+  /// In en, this message translates to:
+  /// **'We send a code to your email.'**
+  String get resetBody;
+
+  /// No description provided for @codeTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'6-digit code'**
+  String get codeTitle;
+
+  /// No description provided for @codeSentTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the code sent to {email}'**
+  String codeSentTo(String email);
+
+  /// No description provided for @codeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Code'**
+  String get codeLabel;
+
+  /// No description provided for @codeVerify.
+  ///
+  /// In en, this message translates to:
+  /// **'Verify'**
+  String get codeVerify;
+
+  /// No description provided for @codeResend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send a new code'**
+  String get codeResend;
+
+  /// No description provided for @codeResendIn.
+  ///
+  /// In en, this message translates to:
+  /// **'You can ask for a new code in {time}'**
+  String codeResendIn(String time);
+
+  /// No description provided for @agreement.
+  ///
+  /// In en, this message translates to:
+  /// **'I am 13 or older and I accept the terms.'**
+  String get agreement;
+
+  /// No description provided for @agreementNeeded.
+  ///
+  /// In en, this message translates to:
+  /// **'Please confirm this to continue.'**
+  String get agreementNeeded;
+
+  /// No description provided for @ownerSetupTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Owner profile setup'**
+  String get ownerSetupTitle;
+
+  /// No description provided for @petSetupTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Primary pet profile setup'**
+  String get petSetupTitle;
+
+  /// No description provided for @ownerPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile picture'**
+  String get ownerPhoto;
+
+  /// No description provided for @petPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Pet picture'**
+  String get petPhoto;
+
+  /// No description provided for @photoCamera.
+  ///
+  /// In en, this message translates to:
+  /// **'Take a photo'**
+  String get photoCamera;
+
+  /// No description provided for @photoGallery.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose from gallery'**
+  String get photoGallery;
+
+  /// No description provided for @photoFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The picture could not be uploaded. Tap it to choose again.'**
+  String get photoFailed;
+
+  /// No description provided for @photoUploading.
+  ///
+  /// In en, this message translates to:
+  /// **'Uploading the picture…'**
+  String get photoUploading;
+
+  /// No description provided for @fullName.
+  ///
+  /// In en, this message translates to:
+  /// **'Full name'**
+  String get fullName;
+
+  /// No description provided for @fullNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your full name'**
+  String get fullNameHint;
+
+  /// No description provided for @fullNameInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your name.'**
+  String get fullNameInvalid;
+
+  /// No description provided for @city.
+  ///
+  /// In en, this message translates to:
+  /// **'City'**
+  String get city;
+
+  /// No description provided for @cityHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Select your city'**
+  String get cityHint;
+
+  /// No description provided for @cityInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Select your city.'**
+  String get cityInvalid;
+
+  /// No description provided for @area.
+  ///
+  /// In en, this message translates to:
+  /// **'Area / neighbourhood'**
+  String get area;
+
+  /// No description provided for @areaHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Select your area'**
+  String get areaHint;
+
+  /// No description provided for @areaInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Select your area.'**
+  String get areaInvalid;
+
+  /// No description provided for @bio.
+  ///
+  /// In en, this message translates to:
+  /// **'Bio'**
+  String get bio;
+
+  /// No description provided for @ownerBioHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tell others about yourself (optional)'**
+  String get ownerBioHint;
+
+  /// No description provided for @next.
+  ///
+  /// In en, this message translates to:
+  /// **'Next'**
+  String get next;
+
+  /// No description provided for @petName.
+  ///
+  /// In en, this message translates to:
+  /// **'Pet name'**
+  String get petName;
+
+  /// No description provided for @petNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your pet\'s name'**
+  String get petNameHint;
+
+  /// No description provided for @petNameInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your pet\'s name.'**
+  String get petNameInvalid;
+
+  /// No description provided for @species.
+  ///
+  /// In en, this message translates to:
+  /// **'Species'**
+  String get species;
+
+  /// No description provided for @speciesInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Select a species.'**
+  String get speciesInvalid;
+
+  /// No description provided for @speciesName.
+  ///
+  /// In en, this message translates to:
+  /// **'{species, select, CAT{Cat} DOG{Dog} BIRD{Bird} RABBIT{Rabbit} other{Other}}'**
+  String speciesName(String species);
+
+  /// No description provided for @breed.
+  ///
+  /// In en, this message translates to:
+  /// **'Breed'**
+  String get breed;
+
+  /// No description provided for @breedHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your pet\'s breed (optional)'**
+  String get breedHint;
+
+  /// No description provided for @gender.
+  ///
+  /// In en, this message translates to:
+  /// **'Gender (optional)'**
+  String get gender;
+
+  /// No description provided for @genderName.
+  ///
+  /// In en, this message translates to:
+  /// **'{gender, select, MALE{Male} FEMALE{Female} other{Unknown}}'**
+  String genderName(String gender);
+
+  /// No description provided for @birthDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Birth date (optional)'**
+  String get birthDate;
+
+  /// No description provided for @birthDateHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Select a date'**
+  String get birthDateHint;
+
+  /// No description provided for @petBio.
+  ///
+  /// In en, this message translates to:
+  /// **'Pet bio'**
+  String get petBio;
+
+  /// No description provided for @petBioHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tell others about your pet (optional)'**
+  String get petBioHint;
+
+  /// No description provided for @petFinish.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete and enter BarkSocial'**
+  String get petFinish;
+
+  /// No description provided for @stepOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Step {step} of 2'**
+  String stepOf(int step);
+
+  /// No description provided for @petOwner.
+  ///
+  /// In en, this message translates to:
+  /// **'Owner: {name}'**
+  String petOwner(String name);
 }
 
 class _AppLocalizationsDelegate

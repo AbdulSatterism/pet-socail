@@ -1,31 +1,124 @@
+import 'package:flutter/foundation.dart';
 import 'package:go_router/go_router.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
+import '../../auth/data/models.dart';
+import '../../auth/presentation/pages/code_page.dart';
+import '../../auth/presentation/pages/email_page.dart';
+import '../../auth/presentation/pages/login_page.dart';
+import '../../auth/presentation/pages/owner_setup_page.dart';
+import '../../auth/presentation/pages/password_page.dart';
+import '../../auth/presentation/pages/pet_setup_page.dart';
+import '../../auth/presentation/pages/splash_page.dart';
+import '../../auth/presentation/pages/start_page.dart';
+import '../../auth/presentation/pages/welcome_page.dart';
+import '../../auth/presentation/providers/session.dart';
 import '../../events/presentation/pages/events_page.dart';
 import '../../home/presentation/pages/home_page.dart';
 import '../../pethub/presentation/pages/pet_hub_page.dart';
 import '../../profile/presentation/pages/profile_page.dart';
 import '../../reels/presentation/pages/reels_page.dart';
 import '../presentation/widgets/app_shell.dart';
+import 'routes.dart';
 
 part 'go_route.g.dart';
 
-abstract final class Routes {
-  static const home = '/home';
-  static const events = '/events';
-  static const petHub = '/pet-hub';
-  static const reels = '/reels';
-  static const profile = '/profile';
+/// Where [path] must go instead, or null when it may open.
+@visibleForTesting
+String? redirectFor(AsyncValue<SessionState> session, String path) {
+  if (session.hasError || !session.hasValue) return path == Routes.splash ? null : Routes.splash;
+
+  final inAuth = path.startsWith(Routes.start);
+  final inSetup = path.startsWith(Routes.ownerSetup);
+  switch (session.requireValue) {
+    case SignedIn(:final me):
+      return switch (me.nextStep) {
+        SetupStep.owner => path == Routes.ownerSetup ? null : Routes.ownerSetup,
+        // Going back to the first setup page is fine.
+        SetupStep.pet => inSetup ? null : Routes.petSetup,
+        SetupStep.done =>
+          inAuth || inSetup || path == Routes.splash || path == Routes.welcome
+              ? Routes.home
+              : null,
+      };
+    case SignedOut(welcomed: false):
+      return path == Routes.welcome ? null : Routes.welcome;
+    case SignedOut(:final draft):
+      if (!inAuth) {
+        // Continue an unfinished sign-up or reset.
+        if (draft == null) return Routes.start;
+        return draft.token == null ? Routes.code : Routes.password;
+      }
+      if (path == Routes.code && draft == null) return Routes.start;
+      if (path == Routes.password && draft?.token == null) return Routes.start;
+      return null;
+  }
 }
 
 @Riverpod(keepAlive: true)
 GoRouter router(Ref ref) {
+  final changes = ValueNotifier(0);
+  ref
+    ..listen(sessionProvider, (_, _) => changes.value++)
+    ..onDispose(changes.dispose);
+  AsyncValue<SessionState> session() => ref.read(sessionProvider);
+  // Redirects run first, so these pages always find what they need. During the change
+  // to another page the old one may build once more; it then shows the splash page.
+  AuthDraft? draft() => switch (session().value) {
+    SignedOut(:final draft) => draft,
+    _ => null,
+  };
+
   StatefulShellBranch tab(String path, GoRouterWidgetBuilder builder) =>
       StatefulShellBranch(routes: [GoRoute(path: path, builder: builder)]);
 
   final router = GoRouter(
-    initialLocation: Routes.home,
+    refreshListenable: changes,
+    redirect: (_, state) => redirectFor(session(), state.uri.path),
     routes: [
+      GoRoute(path: Routes.splash, builder: (_, _) => const SplashPage()),
+      GoRoute(path: Routes.welcome, builder: (_, _) => const WelcomePage()),
+      GoRoute(
+        path: Routes.start,
+        builder: (_, _) => const StartPage(),
+        routes: [
+          GoRoute(
+            path: 'login',
+            builder: (_, state) =>
+                LoginPage(passwordChanged: state.uri.queryParameters.containsKey('changed')),
+          ),
+          GoRoute(
+            path: 'email',
+            builder: (_, state) => EmailPage(
+              flow: state.uri.queryParameters['flow'] == CodeFlow.reset.name
+                  ? CodeFlow.reset
+                  : CodeFlow.signUp,
+            ),
+          ),
+          GoRoute(
+            path: 'code',
+            builder: (_, _) => switch (draft()) {
+              final draft? => CodePage(draft: draft),
+              null => const SplashPage(),
+            },
+          ),
+          GoRoute(
+            path: 'password',
+            builder: (_, _) => switch (draft()) {
+              final draft? => PasswordPage(flow: draft.flow),
+              null => const SplashPage(),
+            },
+          ),
+        ],
+      ),
+      GoRoute(
+        path: Routes.ownerSetup,
+        builder: (_, _) => switch (session().value) {
+          SignedIn(:final me) => OwnerSetupPage(me: me),
+          _ => const SplashPage(),
+        },
+        routes: [GoRoute(path: 'pet', builder: (_, _) => const PetSetupPage())],
+      ),
       StatefulShellRoute.indexedStack(
         builder: (_, _, shell) => AppShell(shell: shell),
         branches: [

@@ -22,6 +22,16 @@ class ApiException implements Exception {
   static const unknown = 'UNKNOWN';
   static const rateLimited = 'RATE_LIMITED';
 
+  static const invalidCredentials = 'INVALID_CREDENTIALS';
+  static const suspended = 'ACCOUNT_SUSPENDED';
+  static const banned = 'ACCOUNT_BANNED';
+  static const unauthenticated = 'UNAUTHENTICATED';
+  static const codeInvalid = 'CODE_INVALID';
+  static const codeExpired = 'CODE_EXPIRED';
+  static const stepExpired = 'STEP_EXPIRED';
+  static const emailTaken = 'EMAIL_TAKEN';
+  static const resendTooSoon = 'RESEND_TOO_SOON';
+
   final String code;
   final int? status;
   final Object? details;
@@ -33,6 +43,17 @@ class ApiException implements Exception {
 String apiErrorText(AppLocalizations l10n, Object error) =>
     switch (error is ApiException ? error.code : ApiException.unknown) {
       ApiException.network => l10n.errorNetwork,
-      ApiException.rateLimited => l10n.errorRateLimited,
+      ApiException.rateLimited || ApiException.resendTooSoon => l10n.errorRateLimited,
+      ApiException.invalidCredentials => l10n.errorInvalidCredentials,
+      ApiException.suspended => l10n.errorSuspended,
+      ApiException.banned => l10n.errorBanned,
+      ApiException.unauthenticated => l10n.errorLoginAgain,
+      ApiException.codeInvalid => l10n.errorCodeInvalid,
+      ApiException.codeExpired => l10n.errorCodeExpired,
+      ApiException.stepExpired => l10n.errorStepExpired,
+      ApiException.emailTaken => l10n.errorEmailTaken,
+      'PET_LIMIT' => l10n.errorPetLimit,
+      'VALIDATION_ERROR' => l10n.errorValidation,
+      'GOOGLE_TOKEN_INVALID' || 'GOOGLE_EMAIL_UNVERIFIED' || 'GOOGLE_LOGIN_OFF' => l10n.errorGoogle,
       _ => l10n.errorUnknown,
     };

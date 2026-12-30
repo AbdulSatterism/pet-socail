@@ -3,8 +3,8 @@
 | Phase | Status | Notes |
 |---|---|---|
 | 0 Foundation | done, 30 Dec 2026 | Branch `phase-0`. All four "Done when" lines tested on this computer. iOS not tested (needs a Mac) |
-| 1 Sign-up and login | next | |
-| 2 Social graph | not started | |
+| 1 Sign-up and login | done, 30 Dec 2026 | Branch `phase-1`. All four "Done when" lines tested on the Android emulator and in Chrome. Google login and iOS not tested |
+| 2 Social graph | next | |
 | 3 Feed and stories | not started | |
 | 4 Chat and notifications | not started | |
 | 5 Reels | not started | |
@@ -27,6 +27,9 @@ First time: `npm run setup` in the root folder. Then, each in its own terminal:
 | `flutter emulators --launch barksocial`, then `npm run app` | Android app | |
 
 Dev admin accounts: `admin@`, `moderator@`, `support@`, `finance@barksocial.test`, password `ChangeMe-Admin-1`.
+The first login shows a QR code for an authenticator app. Lost it? In `backend/`: `npm run admin:reset-totp -- admin@barksocial.test`.
+Dev app accounts: `owner1@` to `owner20@barksocial.test`, password `Demo-Pets-1`. Codes for new accounts arrive in Mailpit.
+On a computer with 16 GB, build the app before starting the emulator; both together run out of memory.
 Checks: `npm run check:backend`, `npm run check:admin`, `npm run check:app`.
 
 ## Existing code (filled in Phase 0)
@@ -80,13 +83,20 @@ Keep these folder names. Where the docs say `mobile/` or `admin/`, read `app-flu
 - 30 Dec 2026: the root compose file will take host ports from `.env`, so they can be changed. Other projects' containers are left alone.
 - 30 Dec 2026: the app is in English only for now (owner). Text stays in `lib/l10n` so a language can be added later.
 - 30 Dec 2026: Docker host ports are 5442, 6389, 8035 and 1035, because the defaults are busy on this computer.
-- Backend keeps its `src/app/modules` layout. The starter's `/auth` and `/user` routes are not mounted: they returned password hashes, stored codes in plain text and used the old user table. The files stay for Phase 1, which rebuilds them; `tsconfig.json` and `.eslintignore` list them.
+- Backend keeps its `src/app/modules` layout. The starter's `/auth` and `/user` routes are not mounted: they returned password hashes, stored codes in plain text and used the old user table. Phase 1 replaced them, and the starter's upload code, with new modules.
 - Mobile keeps `lib/app` and `lib/features/core`. Unused starter files stay in place and are listed in `analysis_options.yaml`. Their packages (bloc, quill, sound and others) were removed.
 - Flutter 3.50 deprecates `package:flutter/material.dart`, so widgets import `package:material_ui/material_ui.dart`.
 - The app id is `com.barksocial.app` on Android and iOS. It can change until the first store release.
 - Only finished pages are linked in the admin sidebar, and the app's top bar gets Messages, Search and Notifications in the phases that build them.
 - Socket guests are allowed outside production only, for the connection check in debug builds.
 - `kotlin.incremental=false`: the project and the pub cache are on different drives, which breaks Kotlin's cache on Windows.
+- Phase 1: only full name, city, area, pet name and species are required. Pictures, breed and bio can be skipped, so nobody gets stuck at sign-up.
+- Phase 1: files are stored on the server's disk (`UPLOAD_DIR`) behind a storage interface. The S3 driver comes in Phase 10 with the owner's bucket.
+- Phase 1: every request checks the session in the database, so logout and suspension work at once instead of after 15 minutes.
+- Phase 1: every admin must use two-step login. Suspending is for `SUPER_ADMIN` and `MODERATOR`; all roles can read users.
+- Phase 1: limits (codes per hour, logins, pets per account) are in `AppSetting`, with defaults in `backend/src/util/settings.ts`. The dev seed raises the limits per address.
+- Phase 1: the sign-up text says "I accept the terms", without a link. The terms and privacy pages come in Phase 10 and the link must be added then.
+- Phase 1: in production, `ENCRYPTION_KEY` must be set once and kept safe. Changing it makes every admin set up two-step login again.
 
 ## Needs the owner
 

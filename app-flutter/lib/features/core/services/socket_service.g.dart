@@ -48,7 +48,7 @@ final class SocketServiceProvider
   }
 }
 
-String _$socketServiceHash() => r'8fda89b75b6eea77650b9e49c45f812c74d5c7c2';
+String _$socketServiceHash() => r'264056401a0aa742f43d132bb123f3bf03718b28';
 
 @ProviderFor(socketConnected)
 final socketConnectedProvider = SocketConnectedProvider._();
@@ -82,3 +82,41 @@ final class SocketConnectedProvider
 }
 
 String _$socketConnectedHash() => r'cfcb6a840ec7a649ae6e522a9a7ac542cfe2badb';
+
+/// Counts how often the server closed the connection.
+
+@ProviderFor(socketKicked)
+final socketKickedProvider = SocketKickedProvider._();
+
+/// Counts how often the server closed the connection.
+
+final class SocketKickedProvider
+    extends $FunctionalProvider<AsyncValue<int>, int, Stream<int>>
+    with $FutureModifier<int>, $StreamProvider<int> {
+  /// Counts how often the server closed the connection.
+  SocketKickedProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'socketKickedProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$socketKickedHash();
+
+  @$internal
+  @override
+  $StreamProviderElement<int> $createElement($ProviderPointer pointer) =>
+      $StreamProviderElement(pointer);
+
+  @override
+  Stream<int> create(Ref ref) {
+    return socketKicked(ref);
+  }
+}
+
+String _$socketKickedHash() => r'76e3cb11800a702b1d07ae7e3fcba08fe1c3ccb6';

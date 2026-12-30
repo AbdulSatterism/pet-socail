@@ -4,5 +4,6 @@ targets:
       riverpod_generator:
         generate_for:
           exclude:
-            - lib/features/auth/**
+            - lib/features/auth/presentation/widgets/custom_mic_button.dart
+            - lib/features/auth/presentation/widgets/speech_bubble.dart
             - lib/l10n/**

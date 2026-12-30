@@ -39,7 +39,7 @@ final class ConnectionCheckProvider
   ConnectionCheck create() => ConnectionCheck();
 }
 
-String _$connectionCheckHash() => r'd29f1b8bf3633722bfa5e1f5924511053a962ee7';
+String _$connectionCheckHash() => r'f0f57f5eee55e1deb29e3edcc129d8a67077564e';
 
 /// Sends a job to the server and measures how long the live answer takes.
 /// The value is null before the first run. A missing answer is a [TimeoutException].

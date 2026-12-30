@@ -13,8 +13,6 @@
   "petHubEmptyBody": "Adopt, sell, lost pets, help and playdates will show up here.",
   "reelsEmptyTitle": "No reels yet",
   "reelsEmptyBody": "Short pet videos will show up here.",
-  "profileEmptyTitle": "No pet profile yet",
-  "profileEmptyBody": "Your pet's profile will show up here.",
   "retry": "Try again",
   "errorNetwork": "Cannot reach the server. Check your connection.",
   "errorRateLimited": "Too many attempts. Please wait a little.",
@@ -32,5 +30,132 @@
       }
     }
   },
-  "checkTimeout": "No answer came back. Is the worker running?"
+  "checkTimeout": "No answer came back. Is the worker running?",
+  "errorInvalidCredentials": "Email or password is wrong.",
+  "errorSuspended": "This account is suspended. You cannot use it right now.",
+  "errorBanned": "This account is closed.",
+  "errorLoginAgain": "Please log in again.",
+  "errorCodeInvalid": "This code is not right. Check it and try again.",
+  "errorCodeExpired": "This code no longer works. Ask for a new one.",
+  "errorStepExpired": "This took too long. Please start again.",
+  "errorEmailTaken": "This email already has an account. Log in instead.",
+  "errorPetLimit": "You have the most pets one account can have.",
+  "errorValidation": "Please check the fields and try again.",
+  "errorGoogle": "Google login did not work. Please try again.",
+  "tagline": "Connecting pets and people",
+  "letsGo": "Let's go",
+  "signUp": "Sign up",
+  "logIn": "Log in",
+  "logOut": "Log out",
+  "logOutQuestion": "Log out of BarkSocial?",
+  "cancel": "Cancel",
+  "continueLabel": "Continue",
+  "continueWithEmail": "Continue with email",
+  "continueWithGoogle": "Continue with Google",
+  "googleAgreement": "By continuing with Google you confirm that you are 13 or older and accept the terms.",
+  "haveAccount": "Already have an account?",
+  "noAccount": "Don't have an account?",
+  "email": "Email",
+  "emailHint": "you@example.com",
+  "emailInvalid": "Enter a valid email.",
+  "password": "Password",
+  "passwordHint": "At least 8 characters",
+  "passwordShort": "Use at least 8 characters.",
+  "passwordConfirm": "Confirm password",
+  "passwordMismatch": "The passwords are not the same.",
+  "passwordShow": "Show password",
+  "passwordHide": "Hide password",
+  "passwordForgot": "Forgot password?",
+  "passwordCreate": "Create password",
+  "passwordNew": "Create new password",
+  "passwordChanged": "Your password is changed. Log in with the new one.",
+  "resetTitle": "Reset password",
+  "resetBody": "We send a code to your email.",
+  "codeTitle": "6-digit code",
+  "codeSentTo": "Enter the code sent to {email}",
+  "@codeSentTo": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "codeLabel": "Code",
+  "codeVerify": "Verify",
+  "codeResend": "Send a new code",
+  "codeResendIn": "You can ask for a new code in {time}",
+  "@codeResendIn": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "agreement": "I am 13 or older and I accept the terms.",
+  "agreementNeeded": "Please confirm this to continue.",
+  "ownerSetupTitle": "Owner profile setup",
+  "petSetupTitle": "Primary pet profile setup",
+  "ownerPhoto": "Profile picture",
+  "petPhoto": "Pet picture",
+  "photoCamera": "Take a photo",
+  "photoGallery": "Choose from gallery",
+  "photoFailed": "The picture could not be uploaded. Tap it to choose again.",
+  "photoUploading": "Uploading the picture…",
+  "fullName": "Full name",
+  "fullNameHint": "Enter your full name",
+  "fullNameInvalid": "Enter your name.",
+  "city": "City",
+  "cityHint": "Select your city",
+  "cityInvalid": "Select your city.",
+  "area": "Area / neighbourhood",
+  "areaHint": "Select your area",
+  "areaInvalid": "Select your area.",
+  "bio": "Bio",
+  "ownerBioHint": "Tell others about yourself (optional)",
+  "next": "Next",
+  "petName": "Pet name",
+  "petNameHint": "Enter your pet's name",
+  "petNameInvalid": "Enter your pet's name.",
+  "species": "Species",
+  "speciesInvalid": "Select a species.",
+  "speciesName": "{species, select, CAT{Cat} DOG{Dog} BIRD{Bird} RABBIT{Rabbit} other{Other}}",
+  "@speciesName": {
+    "placeholders": {
+      "species": {
+        "type": "String"
+      }
+    }
+  },
+  "breed": "Breed",
+  "breedHint": "Enter your pet's breed (optional)",
+  "gender": "Gender (optional)",
+  "genderName": "{gender, select, MALE{Male} FEMALE{Female} other{Unknown}}",
+  "@genderName": {
+    "placeholders": {
+      "gender": {
+        "type": "String"
+      }
+    }
+  },
+  "birthDate": "Birth date (optional)",
+  "birthDateHint": "Select a date",
+  "petBio": "Pet bio",
+  "petBioHint": "Tell others about your pet (optional)",
+  "petFinish": "Complete and enter BarkSocial",
+  "stepOf": "Step {step} of 2",
+  "@stepOf": {
+    "placeholders": {
+      "step": {
+        "type": "int"
+      }
+    }
+  },
+  "petOwner": "Owner: {name}",
+  "@petOwner": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  }
 }

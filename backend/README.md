@@ -8,15 +8,16 @@ Start the databases first (`docker compose up -d` in the root folder), then:
 npm install
 cp .env.example .env
 npm run prisma:deploy   # apply migrations
-npm run seed            # cities, areas and admin accounts
+npm run seed            # cities, areas, admins and, outside production, demo owners
 npm run dev:api         # http://localhost:4000, docs on /docs
 npm run dev:worker      # background jobs, in a second terminal
 ```
 
 | Command | Use |
 |---|---|
-| `npm run typecheck`, `npm run lint`, `npm test` | Checks. Tests use a separate `barksocial_test` database |
+| `npm run typecheck`, `npm run lint`, `npm test` | Checks. Tests use their own databases, `barksocial_test_1` to `_4` |
 | `npm run prisma:migrate -- --name <what>` | New migration after a change in `prisma/schema.prisma` |
+| `npm run admin:reset-totp -- <email>` | New two-step login for an admin who lost the phone |
 | `npm run openapi` | Write the API description for the admin app |
 | `npm run build`, `npm run start:api`, `npm run start:worker` | Production |
 
@@ -32,5 +33,4 @@ src/util         Prisma and Redis clients
 prisma           schema and migrations
 ```
 
-`src/app/modules/auth`, `src/app/modules/user` and the helpers listed in `.eslintignore` come from the
-original starter. They are not mounted and are rebuilt in Phase 1.
+Uploaded files go to `UPLOAD_DIR`: `private` holds raw uploads, `public` is served on `/files`.

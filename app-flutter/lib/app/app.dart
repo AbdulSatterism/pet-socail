@@ -1,15 +1,44 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../features/auth/presentation/providers/session.dart';
 import '../features/core/router/go_route.dart';
+import '../features/core/services/socket_service.dart';
 import '../features/core/theme/app_theme.dart';
 import '../l10n/app_localizations.dart';
 
-class BarkSocialApp extends ConsumerWidget {
+class BarkSocialApp extends ConsumerStatefulWidget {
   const BarkSocialApp({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<BarkSocialApp> createState() => _BarkSocialAppState();
+}
+
+class _BarkSocialAppState extends ConsumerState<BarkSocialApp> {
+  late final AppLifecycleListener _lifecycle;
+
+  @override
+  void initState() {
+    super.initState();
+    _lifecycle = AppLifecycleListener(
+      onResume: () => ref.read(sessionProvider.notifier).refresh(),
+    );
+  }
+
+  @override
+  void dispose() {
+    _lifecycle.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    // The live connection exists exactly as long as a login.
+    final signedIn = ref.watch(sessionProvider.select((s) => s.value is SignedIn));
+    if (signedIn) {
+      ref.listen(socketKickedProvider, (_, _) => ref.read(sessionProvider.notifier).refresh());
+    }
+
     return MaterialApp.router(
       title: 'BarkSocial',
       debugShowCheckedModeBanner: false,

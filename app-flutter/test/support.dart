@@ -1,0 +1,186 @@
+import 'dart:async';
+import 'dart:convert';
+import 'dart:typed_data';
+
+import 'package:barksocial/app/app.dart';
+import 'package:barksocial/features/core/services/app_storage.dart';
+import 'package:barksocial/features/core/services/dio_client.dart';
+import 'package:barksocial/features/core/services/socket_service.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+
+class MemoryStorage implements AppStorage {
+  MemoryStorage([Map<String, String>? values]) : values = {...?values};
+
+  final Map<String, String> values;
+
+  @override
+  Future<String?> read(String key) async => values[key];
+
+  @override
+  Future<void> write(String key, String? value) async =>
+      value == null ? values.remove(key) : values[key] = value;
+}
+
+class FakeSocket implements SocketService {
+  final answers = StreamController<String>.broadcast();
+  final kicks = StreamController<void>.broadcast();
+
+  @override
+  Stream<String> get pongs => answers.stream;
+
+  @override
+  Stream<bool> get connection => Stream.value(true);
+
+  @override
+  Stream<void> get kicked => kicks.stream;
+
+  @override
+  void connect() {}
+
+  @override
+  void dispose() {}
+}
+
+typedef Handler = Object? Function(Object? body);
+
+/// Answers requests by path and remembers what was sent.
+class FakeServer implements DioClient {
+  FakeServer() {
+    // The live answer comes before the HTTP reply, which is the harder order.
+    on('/dev/ping', (_) {
+      socket.answers.add('job-1');
+      return {'requestId': 'job-1'};
+    });
+    on('/places/cities', (_) => cities);
+    on('/me', (body) {
+      if (body is Map<String, dynamic>) {
+        me = {
+          ...me,
+          'fullName': body['fullName'],
+          'city': {'id': 1, 'name': 'Dhaka'},
+          'nextStep': 'PET_PROFILE',
+        };
+      }
+      return me;
+    });
+    on('/me/pets', (body) {
+      me = {
+        ...me,
+        'nextStep': 'DONE',
+        'activeProfileId': 'p1',
+        'profiles': [
+          {...milo, 'name': (body! as Map)['name']},
+        ],
+      };
+      return milo;
+    });
+  }
+
+  static const milo = {
+    'id': 'p1',
+    'handle': 'milo',
+    'name': 'Milo',
+    'species': 'CAT',
+    'breed': 'Persian',
+  };
+  static const cities = [
+    {
+      'id': 1,
+      'name': 'Dhaka',
+      'areas': [
+        {'id': 11, 'name': 'Banani'},
+      ],
+    },
+    {'id': 2, 'name': 'Sylhet', 'areas': <Object>[]},
+  ];
+  static const newUser = <String, dynamic>{
+    'id': 'u1',
+    'email': 'nadia@example.test',
+    'fullName': null,
+    'nextStep': 'OWNER_PROFILE',
+    'profiles': <Object>[],
+  };
+  static final doneUser = <String, dynamic>{
+    ...newUser,
+    'fullName': 'Nadia',
+    'nextStep': 'DONE',
+    'activeProfileId': 'p1',
+    'profiles': [milo],
+  };
+
+  final socket = FakeSocket();
+  final sent = <(String, Object?)>[];
+  final _handlers = <String, Handler>{};
+  Map<String, dynamic> me = doneUser;
+
+  void on(String path, Handler handler) => _handlers[path] = handler;
+
+  Future<T> _answer<T>(String path, Object? body) async {
+    sent.add((path, body));
+    final handler = _handlers[path] ?? (throw StateError('No fake answer for $path'));
+    final answer = handler(body);
+    await Future<void>.delayed(const Duration(milliseconds: 5));
+    // As decoded from JSON.
+    return (answer == null ? null : jsonDecode(jsonEncode(answer))) as T;
+  }
+
+  @override
+  Future<T> get<T>(String path, {Map<String, dynamic>? query}) => _answer(path, null);
+
+  @override
+  Future<T> post<T>(String path, {Object? body}) => _answer(path, body);
+
+  @override
+  Future<T> patch<T>(String path, {Object? body}) => _answer(path, body);
+
+  @override
+  Future<void> upload(String url, Uint8List bytes) => _answer(url, bytes);
+}
+
+MemoryStorage signedInStorage([Map<String, dynamic>? me]) => MemoryStorage({
+  'welcomed': '1',
+  'access_token': 'a',
+  'refresh_token': 'r',
+  'me': jsonEncode(me ?? FakeServer.doneUser),
+});
+
+Future<ProviderContainer> pumpApp(
+  WidgetTester tester, {
+  FakeServer? server,
+  MemoryStorage? storage,
+}) async {
+  final fake = server ?? FakeServer();
+  await tester.pumpWidget(
+    ProviderScope(
+      key: UniqueKey(), // a second call is a fresh start of the app
+      overrides: [
+        appStorageProvider.overrideWithValue(storage ?? MemoryStorage()),
+        socketServiceProvider.overrideWithValue(fake.socket),
+        dioClientProvider.overrideWithValue(fake),
+      ],
+      child: const BarkSocialApp(),
+    ),
+  );
+  await tester.pumpAndSettle();
+  return ProviderScope.containerOf(tester.element(find.byType(BarkSocialApp)));
+}
+
+// find.byTooltip only knows the tooltip of the old Material library.
+Finder findTab(String label) =>
+    find.byWidgetPredicate((widget) => widget is Tooltip && widget.message == label);
+
+/// The input under a visible label.
+Finder findField(String label) => find.descendant(
+  of: find.byWidgetPredicate((w) => w is Semantics && w.properties.label == label),
+  matching: find.byType(TextField),
+);
+
+Future<void> tapText(WidgetTester tester, String text) async {
+  final finder = find.text(text).last;
+  await tester.ensureVisible(finder);
+  await tester.pumpAndSettle();
+  await tester.tap(finder);
+  await tester.pumpAndSettle();
+}
