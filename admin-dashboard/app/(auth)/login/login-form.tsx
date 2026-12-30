@@ -2,7 +2,8 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
-import { useEffect, type FormEvent } from "react";
+import { QRCodeSVG } from "qrcode.react";
+import { useEffect, type FormEvent, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -15,9 +16,13 @@ export function LoginForm() {
   const queryClient = useQueryClient();
   const session = useQuery(sessionQuery);
 
-  const login = useMutation({
+  const password = useMutation({
     mutationFn: (body: { email: string; password: string }) =>
       unwrap(api.POST("/api/v1/admin/auth/login", { body })),
+  });
+  const code = useMutation({
+    mutationFn: (body: { ticket: string; code: string }) =>
+      unwrap(api.POST("/api/v1/admin/auth/totp", { body })),
     onSuccess: (admin) => queryClient.setQueryData(sessionQuery.queryKey, admin),
   });
 
@@ -25,23 +30,22 @@ export function LoginForm() {
     if (session.data) router.replace("/");
   }, [session.data, router]);
 
-  function submit(event: FormEvent<HTMLFormElement>) {
+  function submitPassword(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
-    login.mutate({ email: String(form.get("email")), password: String(form.get("password")) });
+    password.mutate({ email: String(form.get("email")), password: String(form.get("password")) });
   }
 
-  return (
-    <Card className="w-full max-w-sm">
-      <CardHeader>
-        <p className="text-lg font-bold text-primary">BarkSocial</p>
-        <CardTitle>
-          <h1>Admin login</h1>
-        </CardTitle>
-        <CardDescription>For BarkSocial staff only.</CardDescription>
-      </CardHeader>
-      <CardContent>
-        <form method="post" onSubmit={submit} className="flex flex-col gap-4">
+  function startAgain() {
+    password.reset();
+    code.reset();
+  }
+
+  if (!password.data) {
+    return (
+      // The keys keep React from reusing the password field as the code field.
+      <LoginCard key="password" title="Admin login" description="For BarkSocial staff only.">
+        <form method="post" onSubmit={submitPassword} className="flex flex-col gap-4">
           <div className="flex flex-col gap-2">
             <Label htmlFor="email">Email</Label>
             <Input id="email" name="email" type="email" autoComplete="username" required autoFocus />
@@ -56,16 +60,90 @@ export function LoginForm() {
               required
             />
           </div>
-          {login.isError && (
-            <p role="alert" className="text-sm text-destructive">
-              {errorMessage(login.error)}
-            </p>
-          )}
-          <Button type="submit" className="font-semibold" disabled={login.isPending}>
-            {login.isPending ? "Logging in…" : "Log in"}
+          <FormError error={password.error} />
+          <Button type="submit" className="font-semibold" disabled={password.isPending}>
+            {password.isPending ? "Checking…" : "Continue"}
           </Button>
         </form>
-      </CardContent>
+      </LoginCard>
+    );
+  }
+
+  const { ticket, setup } = password.data;
+  function submitCode(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    code.mutate({ ticket, code: String(new FormData(event.currentTarget).get("code")) });
+  }
+
+  return (
+    <LoginCard
+      key="code"
+      title={setup ? "Set up two-step login" : "Two-step login"}
+      description={
+        setup
+          ? "Scan this code with an authenticator app such as Google Authenticator. Then enter the 6 digits it shows."
+          : "Enter the 6 digits from your authenticator app."
+      }
+    >
+      <form method="post" onSubmit={submitCode} className="flex flex-col gap-4">
+        {setup && (
+          <div className="flex flex-col items-center gap-3">
+            <div className="rounded-lg bg-white p-3">
+              <QRCodeSVG value={setup.url} size={176} title="QR code for the authenticator app" />
+            </div>
+            <p className="text-center text-xs text-muted-foreground">
+              Cannot scan it? Type this key in the app:
+              <br />
+              <code className="font-mono break-all text-foreground">{setup.secret}</code>
+            </p>
+          </div>
+        )}
+        <div className="flex flex-col gap-2">
+          <Label htmlFor="code">Code</Label>
+          <Input
+            id="code"
+            name="code"
+            inputMode="numeric"
+            autoComplete="one-time-code"
+            pattern="[0-9]{6}"
+            maxLength={6}
+            title="6 digits"
+            required
+            autoFocus
+          />
+        </div>
+        <FormError error={code.error} />
+        <Button type="submit" className="font-semibold" disabled={code.isPending || code.isSuccess}>
+          {code.isPending ? "Logging in…" : "Log in"}
+        </Button>
+        <Button type="button" variant="ghost" onClick={startAgain}>
+          Start again
+        </Button>
+      </form>
+    </LoginCard>
+  );
+}
+
+function LoginCard(props: { title: string; description: string; children: ReactNode }) {
+  return (
+    <Card className="w-full max-w-sm">
+      <CardHeader>
+        <p className="text-lg font-bold text-primary">BarkSocial</p>
+        <CardTitle>
+          <h1>{props.title}</h1>
+        </CardTitle>
+        <CardDescription>{props.description}</CardDescription>
+      </CardHeader>
+      <CardContent>{props.children}</CardContent>
     </Card>
+  );
+}
+
+function FormError({ error }: { error: unknown }) {
+  if (!error) return null;
+  return (
+    <p role="alert" className="text-sm text-destructive">
+      {errorMessage(error)}
+    </p>
   );
 }

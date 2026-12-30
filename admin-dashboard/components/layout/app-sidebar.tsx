@@ -1,7 +1,7 @@
 "use client";
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { LayoutDashboard, LogOut } from "lucide-react";
+import { LayoutDashboard, LogOut, Users } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
@@ -18,7 +18,10 @@ import { api, type Admin } from "@/lib/api/client";
 import { sessionQuery } from "@/lib/api/session";
 
 // A page is added here in the phase that builds it, so no link leads nowhere.
-const items = [{ href: "/", label: "Overview", icon: LayoutDashboard }];
+const items = [
+  { href: "/", label: "Overview", icon: LayoutDashboard },
+  { href: "/users", label: "Users", icon: Users },
+];
 
 const roleNames: Record<Admin["role"], string> = {
   SUPER_ADMIN: "Super admin",
@@ -54,7 +57,7 @@ export function AppSidebar({ admin }: { admin: Admin }) {
           <SidebarMenu>
             {items.map(({ href, label, icon: Icon }) => (
               <SidebarMenuItem key={href}>
-                <SidebarMenuButton asChild isActive={pathname === href}>
+                <SidebarMenuButton asChild isActive={href === "/" ? pathname === "/" : pathname.startsWith(href)}>
                   <Link href={href}>
                     <Icon aria-hidden />
                     <span>{label}</span>
