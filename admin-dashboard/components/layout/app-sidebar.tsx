@@ -1,0 +1,91 @@
+"use client";
+
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { LayoutDashboard, LogOut } from "lucide-react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import {
+  Sidebar,
+  SidebarContent,
+  SidebarFooter,
+  SidebarGroup,
+  SidebarHeader,
+  SidebarMenu,
+  SidebarMenuButton,
+  SidebarMenuItem,
+} from "@/components/ui/sidebar";
+import { api, type Admin } from "@/lib/api/client";
+import { sessionQuery } from "@/lib/api/session";
+
+// A page is added here in the phase that builds it, so no link leads nowhere.
+const items = [{ href: "/", label: "Overview", icon: LayoutDashboard }];
+
+const roleNames: Record<Admin["role"], string> = {
+  SUPER_ADMIN: "Super admin",
+  MODERATOR: "Moderator",
+  SUPPORT: "Support",
+  FINANCE: "Finance",
+};
+
+export function AppSidebar({ admin }: { admin: Admin }) {
+  const pathname = usePathname();
+  const queryClient = useQueryClient();
+  const logout = useMutation({
+    mutationFn: async () => {
+      const { response } = await api.POST("/api/v1/admin/auth/logout");
+      if (!response.ok) throw new Error("logout failed");
+    },
+    onSuccess: () => {
+      // Keep the session query itself: the shell watches it to leave the page.
+      queryClient.setQueryData(sessionQuery.queryKey, null);
+      queryClient.removeQueries({
+        predicate: (query) => query.queryKey[0] !== sessionQuery.queryKey[0],
+      });
+    },
+  });
+
+  return (
+    <Sidebar>
+      <SidebarHeader>
+        <p className="px-2 py-1 text-lg font-bold text-primary">BarkSocial</p>
+      </SidebarHeader>
+      <SidebarContent>
+        <SidebarGroup>
+          <SidebarMenu>
+            {items.map(({ href, label, icon: Icon }) => (
+              <SidebarMenuItem key={href}>
+                <SidebarMenuButton asChild isActive={pathname === href}>
+                  <Link href={href}>
+                    <Icon aria-hidden />
+                    <span>{label}</span>
+                  </Link>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+            ))}
+          </SidebarMenu>
+        </SidebarGroup>
+      </SidebarContent>
+      <SidebarFooter>
+        <div className="px-2 text-sm">
+          <p className="truncate font-medium">{admin.name}</p>
+          <p className="truncate text-xs text-muted-foreground">
+            {roleNames[admin.role]}, {admin.email}
+          </p>
+        </div>
+        {logout.isError && (
+          <p role="alert" className="px-2 text-xs text-destructive">
+            Could not log out. Try again.
+          </p>
+        )}
+        <SidebarMenu>
+          <SidebarMenuItem>
+            <SidebarMenuButton onClick={() => logout.mutate()} disabled={logout.isPending}>
+              <LogOut aria-hidden />
+              <span>Log out</span>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+        </SidebarMenu>
+      </SidebarFooter>
+    </Sidebar>
+  );
+}
