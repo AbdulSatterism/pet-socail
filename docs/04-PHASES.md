@@ -82,9 +82,9 @@ Read: 01 §3; 03 §5, §6. Pictures 08, 09, 11.
 - Admin: Announcements.
 
 **Done when**
-- [ ] Two phones or emulators chat in real time; offline messages arrive on reconnect, in order, without duplicates
-- [ ] A stranger's message lands in requests; a blocked owner cannot send
-- [ ] Push works for a closed app (needs the owner's Firebase project) and works as a logged message without it
+- [x] Two phones or emulators chat in real time; offline messages arrive on reconnect, in order, without duplicates
+- [x] A stranger's message lands in requests; a blocked owner cannot send
+- [ ] Push works for a closed app (needs the owner's Firebase project) and works as a logged message without it (the logged part is tested; real push waits for the Firebase project)
 
 ---
 

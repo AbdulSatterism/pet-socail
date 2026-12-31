@@ -64,6 +64,10 @@ class ChatRoom extends _$ChatRoom {
   DateTime? _toldTyping;
   DateTime? _readUpTo;
 
+  /// Messages after this moment may be missing.
+  DateTime? _gapFrom;
+  static final _start = DateTime.utc(2000);
+
   DioClient get _client => ref.read(dioClientProvider);
   SocketService get _socket => ref.read(socketServiceProvider);
 
@@ -79,9 +83,11 @@ class ChatRoom extends _$ChatRoom {
         if (sent != null && sent.to == otherId) _onSent(sent.message);
       })
       ..listen(socketConnectedProvider, (before, now) {
+        if (now.value == false) _markGap();
         if (before?.value == false && now.value == true) unawaited(_catchUp());
       });
     _readUpTo = null;
+    _gapFrom = null;
 
     final json = await _client.get<Json>('/conversations/with/$otherId');
     final chat = json['chat'] == null ? null : Chat.fromJson(json['chat'] as Json);
@@ -168,15 +174,23 @@ class ChatRoom extends _$ChatRoom {
     }
   }
 
-  /// Fetches everything since the last message, in order.
+  /// Remembers the last message from before the connection was lost. Own messages that go
+  /// out right after a reconnect are newer than the ones that were missed.
+  void _markGap() {
+    final room = state.value;
+    if (room == null || _gapFrom != null) return;
+    _gapFrom = room.messages.firstOrNull?.createdAt ?? _start;
+  }
+
+  /// Fetches everything that came while there was no connection, in order. The mark stays
+  /// until all of it is here, so a second interruption leaves no hole.
   Future<void> _catchUp() async {
-    final chat = state.value?.chat;
+    _markGap(); // before anything else can add a message
     await _loadChat();
-    if (chat == null || state.value == null) return;
-    final last = state.value!.messages.firstOrNull;
-    final since = last == null
-        ? _path(chat.id)
-        : '${_path(chat.id)}?after=${last.createdAt.toUtc().toIso8601String()}';
+    final from = _gapFrom;
+    final chat = state.value?.chat;
+    if (from == null || chat == null) return;
+    final since = '${_path(chat.id)}?after=${from.toUtc().toIso8601String()}';
     try {
       String? cursor;
       do {
@@ -186,10 +200,11 @@ class ChatRoom extends _$ChatRoom {
             messages: _merge(room.messages, page.items.map(ChatMessage.fromJson)),
           ),
         );
-        cursor = last == null ? null : page.nextCursor;
+        cursor = page.nextCursor;
       } while (cursor != null && ref.mounted);
+      _gapFrom = null;
     } on ApiException {
-      // The next connection tries again.
+      // The next connection goes on from the same mark.
     }
   }
 

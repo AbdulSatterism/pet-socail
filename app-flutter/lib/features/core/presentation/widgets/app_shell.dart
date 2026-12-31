@@ -64,11 +64,14 @@ class TabScaffold extends ConsumerWidget {
     Widget icon(IconData icon, String label, String route, [int count = 0]) => IconButton(
       tooltip: count == 0 ? label : '$label, ${l10n.unread(count)}',
       onPressed: () => context.push(route),
-      icon: Badge.count(
-        count: count,
-        isLabelVisible: count > 0,
-        backgroundColor: AppColors.primary,
-        child: Icon(icon),
+      // The tooltip says the number together with what it counts.
+      icon: ExcludeSemantics(
+        child: Badge.count(
+          count: count,
+          isLabelVisible: count > 0,
+          backgroundColor: AppColors.primary,
+          child: Icon(icon),
+        ),
       ),
     );
     return Scaffold(

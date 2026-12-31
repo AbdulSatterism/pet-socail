@@ -6,8 +6,8 @@
 | 1 Sign-up and login | done, 30 Dec 2026 | Branch `phase-1`. All four "Done when" lines tested on the Android emulator and in Chrome. Google login and iOS not tested |
 | 2 Social graph | done, 31 Dec 2026 | Branch `phase-2`. All four "Done when" lines tested with two accounts on the Android emulator, and in Chrome. iOS not tested |
 | 3 Feed and stories | done, 31 Dec 2026 | Branch `phase-3`. All four "Done when" lines tested on the Android emulator and in Chrome. iOS not tested |
-| 4 Chat and notifications | next | |
-| 5 Reels | not started | |
+| 4 Chat and notifications | done, 31 Dec 2026, except a real push | Branch `phase-4`. Chat tested between the Android emulator and a second live client. Push is only logged until the owner sets up Firebase. iOS not tested |
+| 5 Reels | next | |
 | 6 Pet Hub | not started | |
 | 7 Events | not started | |
 | 8 Earning | not started | |
@@ -117,6 +117,21 @@ Keep these folder names. Where the docs say `mobile/` or `admin/`, read `app-flu
 - Phase 3: answering a story by message comes with chat in Phase 4, so the viewer has only the paw for now.
 - Phase 3: share links open a public page of the API (`PUBLIC_URL/share/p/<id>`) with an "Open in the app" button (`barksocial://`). Links that open the app directly need the owner's domain (Phase 10).
 - Phase 3: the demo pictures are drawings made by the seed, so they need no licence.
+- Phase 4: messages are sent over the socket and saved once per `clientId`. The app keeps unsent ones on the phone, also after a restart.
+- Phase 4: a chat is between two profiles, not owners. Each own pet has its own list; notifications are for all pets together.
+- Phase 4: a stranger may write 5 messages before an answer and start 20 chats a day (`chat.*` in `AppSetting`). Strangers see neither "online" nor "seen" until they are accepted.
+- Phase 4: "delete" removes a message or chat for that side only. There is no "delete for everyone"; the plan does not list it.
+- Phase 4: chat pictures have secret addresses in the public storage, like post pictures. They are not in any list.
+- Phase 4: a user who has the app open gets no push. The app closes its connection in the background, so push starts then.
+- Phase 4: Firebase now addresses phones by installation id (`fid`); tokens are being retired, so both sides use the id.
+- Phase 4: moderators see a reported message only, never the rest of the chat. The author of hidden content is told, without the staff's reason.
+- Phase 4: announcements can be sent by `MODERATOR` and `SUPER_ADMIN`. They go out at once and cannot be taken back.
+
+### Turning push on
+
+1. Firebase console: make a project, add an Android app `com.barksocial.app` (and iOS later).
+2. Project settings, Service accounts: download the key file. Put its path in `FIREBASE_CREDENTIALS_FILE` in `backend/.env`. Never commit it.
+3. Start the app with the values from Project settings: `flutter run --dart-define=FIREBASE_PROJECT_ID=... --dart-define=FIREBASE_SENDER_ID=... --dart-define=FIREBASE_ANDROID_APP_ID=... --dart-define=FIREBASE_API_KEY=...`
 
 ## Needs the owner
 
@@ -126,7 +141,7 @@ Keep these folder names. Where the docs say `mobile/` or `admin/`, read `app-flu
 | Assets exported from Figma into `docs/design/assets/` | later (owner, 31 Dec 2026); placeholders until then | |
 | Confirm the app id `com.barksocial.app` | before Google login and Firebase are set up | |
 | Google OAuth client ids | later; Phase 1 leaves them empty and hides the Google button until they are set | |
-| Firebase project (push) | Phase 4 | |
+| Firebase project (push), see "Turning push on" | the code is ready; needed for real push and before release | |
 | Confirm prices | Phase 8 | |
 | Stripe and PayPal accounts (test keys are enough to build) | Phase 8 | |
 | Google Play Console, payments profile, product ids | before a Play release | |

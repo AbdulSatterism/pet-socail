@@ -194,6 +194,38 @@ void main() {
     expect(tester.getTopLeft(find.text('Hello Milo')).dy, lessThan(second));
   });
 
+  testWidgets('nothing is missed when own waiting messages go out first', (tester) async {
+    final server = _server();
+    final last = DateTime.utc(2026, 12, 31, 10, _minute - 1).toIso8601String();
+    await _open(tester, server, Routes.chat('q1'));
+    server.socket.setConnected(false);
+    await tester.pumpAndSettle();
+    await _say(tester, 'mine');
+    final missed = _message('m2', 'missed');
+    var failures = 1;
+    server.on('/conversations/c1/messages?after=$last', (_) {
+      if (failures-- > 0) throw const ApiException(ApiException.network);
+      return [missed];
+    });
+    Future<void> reconnect() async {
+      server.socket.setConnected(true);
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pumpAndSettle();
+    }
+
+    await reconnect();
+    expect(find.text('Sent'), findsOneWidget);
+    expect(find.text('missed'), findsNothing); // the connection broke again
+    server.socket.setConnected(false);
+    await tester.pumpAndSettle();
+    await reconnect();
+    expect(
+      tester.getTopLeft(find.text('missed')).dy,
+      lessThan(tester.getTopLeft(find.text('mine')).dy),
+    );
+  });
+
   testWidgets('events add messages once, and show typing and presence', (tester) async {
     final server = _server();
     await _open(tester, server, Routes.chat('q1'));
