@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { UsersTable, UsersTableSkeleton } from "./users-table";
+import { TableSkeleton } from "@/components/paged-table";
+import { UsersTable } from "./users-table";
 
 export const metadata: Metadata = { title: "Users" };
 
@@ -12,7 +13,7 @@ export default function UsersPage() {
   return (
     <main className="flex flex-col gap-6">
       <h1 className="text-xl font-semibold">Users</h1>
-      <Suspense fallback={<UsersTableSkeleton />}>
+      <Suspense fallback={<TableSkeleton />}>
         <UsersTable />
       </Suspense>
     </main>

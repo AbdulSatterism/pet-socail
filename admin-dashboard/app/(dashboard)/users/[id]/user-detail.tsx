@@ -1,36 +1,76 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
-import { ArrowLeft } from "lucide-react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
-import type { ReactNode } from "react";
+import { BackLink, Fact, Facts, Section } from "@/components/detail-parts";
 import { ErrorState } from "@/components/error-state";
+import { TableSkeleton } from "@/components/paged-table";
+import { ReasonDialog } from "@/components/reason-dialog";
 import { Badge } from "@/components/ui/badge";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { formatDay, formatTime, Picture, StatusBadge } from "@/components/user-parts";
-import { api, unwrap, type UserDetail } from "@/lib/api/client";
+import { api, unwrap, type UserStatus } from "@/lib/api/client";
 import { sessionQuery } from "@/lib/api/session";
-import { UsersTableSkeleton } from "../users-table";
-import { StatusDialog } from "./status-dialog";
+import { actionName, speciesNames } from "@/lib/names";
 
-const actionNames: Record<string, string> = { SUSPEND: "Suspended", RESTORE: "Restored" };
-const speciesNames: Record<NonNullable<UserDetail["pets"][number]["species"]>, string> = {
-  CAT: "Cat",
-  DOG: "Dog",
-  BIRD: "Bird",
-  RABBIT: "Rabbit",
-  OTHER: "Other",
-};
+type Action = "warn" | "suspend" | "ban" | "restore";
+/** The API has the same rules; this only leaves out buttons that it would refuse. */
+const actions: (Omit<Parameters<typeof ReasonDialog>[0], "onSubmit"> & {
+  name: Action;
+  from: UserStatus[];
+})[] = [
+  {
+    name: "warn",
+    from: ["ACTIVE", "SUSPENDED"],
+    button: "Warn",
+    title: "Warn this user",
+    description: "They get this message by email. Nothing else changes.",
+    variant: "outline",
+    sentToUser: true,
+  },
+  {
+    name: "suspend",
+    from: ["ACTIVE"],
+    button: "Suspend",
+    title: "Suspend this user",
+    description: "They are logged out on every phone, cannot log in, and nobody sees their pets.",
+    variant: "destructive",
+    askDays: true,
+  },
+  {
+    name: "ban",
+    from: ["ACTIVE", "SUSPENDED", "PENDING_DELETION"],
+    button: "Ban",
+    title: "Ban this user",
+    description: "The account is closed until an admin restores it.",
+    variant: "destructive",
+  },
+  {
+    name: "restore",
+    from: ["SUSPENDED", "BANNED"],
+    button: "Restore",
+    title: "Restore this user",
+    description: "They can log in again.",
+  },
+];
 
 export function UserDetailView({ id }: { id: string }) {
   const session = useQuery(sessionQuery);
+  const queryClient = useQueryClient();
   const query = useQuery({
     queryKey: ["user", id],
     queryFn: () => unwrap(api.GET("/api/v1/admin/users/{id}", { params: { path: { id } } })),
   });
 
+  async function act(action: Action, body: { reason: string; days?: number }) {
+    const user = await unwrap(
+      api.POST(`/api/v1/admin/users/{id}/${action}`, { params: { path: { id } }, body }),
+    );
+    queryClient.setQueryData(["user", id], user);
+    await queryClient.invalidateQueries({ queryKey: ["users"] });
+  }
+
   if (query.isError) return <ErrorState error={query.error} onRetry={() => query.refetch()} />;
-  if (!query.data) return <UsersTableSkeleton />;
+  if (!query.data) return <TableSkeleton />;
 
   const user = query.data;
   // The API checks the role too; this only hides a button that would be refused.
@@ -38,12 +78,7 @@ export function UserDetailView({ id }: { id: string }) {
 
   return (
     <div className="flex flex-col gap-6">
-      <Link
-        href="/users"
-        className="flex w-fit items-center gap-1 text-sm text-muted-foreground hover:underline"
-      >
-        <ArrowLeft className="size-4" aria-hidden /> Users
-      </Link>
+      <BackLink href="/users" label="Users" />
 
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="flex items-center gap-3">
@@ -54,13 +89,20 @@ export function UserDetailView({ id }: { id: string }) {
           </div>
           <StatusBadge status={user.status} />
         </div>
-        {canModerate && user.status === "ACTIVE" && <StatusDialog id={id} action="suspend" />}
-        {canModerate && user.status === "SUSPENDED" && <StatusDialog id={id} action="restore" />}
+        {canModerate && (
+          <div className="flex flex-wrap gap-2">
+            {actions.flatMap(({ name, from, ...dialog }) =>
+              from.includes(user.status)
+                ? [<ReasonDialog key={name} {...dialog} onSubmit={(body) => act(name, body)} />]
+                : [],
+            )}
+          </div>
+        )}
       </div>
 
       <div className="grid gap-6 lg:grid-cols-2">
         <Section title="Account">
-          <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-2 text-sm">
+          <Facts>
             <Fact label="Joined">{formatTime(user.createdAt)}</Fact>
             <Fact label="Place">
               {[user.area, user.city].filter(Boolean).join(", ") || "Not set"}
@@ -75,20 +117,23 @@ export function UserDetailView({ id }: { id: string }) {
               </Fact>
             )}
             <Fact label="Bio">{user.bio ?? "None"}</Fact>
-          </dl>
+          </Facts>
         </Section>
 
-        <Section title={`Pets (${user.pets.length})`} empty={!user.pets.length && "No pets yet."}>
+        <Section title={`Pets and pages (${user.pets.length})`} empty={!user.pets.length && "No pets yet."}>
           <ul className="divide-y">
             {user.pets.map((pet) => (
               <li key={pet.id} className="flex items-center gap-3 py-3">
                 <Picture url={pet.avatarUrl} name={pet.name} />
                 <div className="text-sm">
                   <p className="font-medium">
-                    {pet.name} <span className="text-muted-foreground">@{pet.handle}</span>
+                    <Link href={`/profiles/${pet.id}`} className="hover:underline">
+                      {pet.name}
+                    </Link>{" "}
+                    <span className="text-muted-foreground">@{pet.handle}</span>
                   </p>
                   <p className="text-xs text-muted-foreground">
-                    {[pet.species && speciesNames[pet.species], pet.breed].filter(Boolean).join(", ")}
+                    {[pet.species ? speciesNames[pet.species] : "Page", pet.breed].filter(Boolean).join(", ")}
                   </p>
                 </div>
                 {pet.isPrimary && (
@@ -125,7 +170,7 @@ export function UserDetailView({ id }: { id: string }) {
             {user.sanctions.map((s) => (
               <li key={s.id} className="py-3">
                 <p className="font-medium">
-                  {actionNames[s.action] ?? s.action}
+                  {actionName(s.action)}
                   {s.until && ` until ${formatDay(s.until)}`}
                 </p>
                 <p className="break-words">{s.reason}</p>
@@ -138,33 +183,5 @@ export function UserDetailView({ id }: { id: string }) {
         </Section>
       </div>
     </div>
-  );
-}
-
-function Section(props: { title: string; empty?: string | false; children: ReactNode }) {
-  return (
-    <Card>
-      <CardHeader>
-        <CardTitle>
-          <h2>{props.title}</h2>
-        </CardTitle>
-      </CardHeader>
-      <CardContent>
-        {props.empty ? (
-          <p className="text-sm text-muted-foreground">{props.empty}</p>
-        ) : (
-          props.children
-        )}
-      </CardContent>
-    </Card>
-  );
-}
-
-function Fact({ label, children }: { label: string; children: ReactNode }) {
-  return (
-    <>
-      <dt className="text-muted-foreground">{label}</dt>
-      <dd className="break-words">{children}</dd>
-    </>
   );
 }

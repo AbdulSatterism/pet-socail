@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { UsersTableSkeleton } from "../users-table";
+import { TableSkeleton } from "@/components/paged-table";
 import { UserDetailView } from "./user-detail";
 
 export const metadata: Metadata = { title: "User" };
@@ -12,7 +12,7 @@ export const instant = false;
 export default function UserPage({ params }: PageProps<"/users/[id]">) {
   return (
     <main>
-      <Suspense fallback={<UsersTableSkeleton />}>
+      <Suspense fallback={<TableSkeleton />}>
         {params.then(({ id }) => (
           <UserDetailView id={id} />
         ))}

@@ -8,6 +8,16 @@ type Json<T> = T extends { content: { "application/json": infer Body } } ? Body 
 export type UserList = Json<paths["/api/v1/admin/users"]["get"]["responses"][200]>;
 export type UserDetail = Json<paths["/api/v1/admin/users/{id}"]["get"]["responses"][200]>["data"];
 export type UserStatus = UserDetail["status"];
+export type ProfileDetail = Json<
+  paths["/api/v1/admin/profiles/{id}"]["get"]["responses"][200]
+>["data"];
+export type ReportDetail = Json<
+  paths["/api/v1/admin/reports/{id}"]["get"]["responses"][200]
+>["data"];
+export type ReportStatus = ReportDetail["status"];
+export type ReportReason = ReportDetail["reason"];
+export type Decision =
+  paths["/api/v1/admin/reports/{id}/resolve"]["post"]["requestBody"]["content"]["application/json"]["decision"];
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000";
 
@@ -61,7 +71,9 @@ export function errorMessage(error: unknown): string {
     case "STEP_EXPIRED":
       return "This login took too long. Start again.";
     case "WRONG_STATUS":
-      return "The status of this user has changed. Reload the page.";
+      return "This has changed meanwhile, or the user's status does not allow it. Reload the page.";
+    case "TARGET_GONE":
+      return "The reported profile was deleted. You can only dismiss this report.";
     case "FORBIDDEN":
       return "Your role cannot do this.";
     case "NOT_FOUND":

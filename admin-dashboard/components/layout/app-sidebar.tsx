@@ -1,7 +1,7 @@
 "use client";
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { LayoutDashboard, LogOut, Users } from "lucide-react";
+import { Flag, LayoutDashboard, LogOut, PawPrint, Users, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
@@ -18,9 +18,13 @@ import { api, type Admin } from "@/lib/api/client";
 import { sessionQuery } from "@/lib/api/session";
 
 // A page is added here in the phase that builds it, so no link leads nowhere.
-const items = [
+// `roles` hides links that the API would refuse; SUPER_ADMIN sees everything.
+const moderation: Admin["role"][] = ["MODERATOR", "SUPPORT"];
+const items: { href: string; label: string; icon: LucideIcon; roles?: Admin["role"][] }[] = [
   { href: "/", label: "Overview", icon: LayoutDashboard },
   { href: "/users", label: "Users", icon: Users },
+  { href: "/profiles", label: "Profiles & pages", icon: PawPrint, roles: moderation },
+  { href: "/reports", label: "Reports", icon: Flag, roles: moderation },
 ];
 
 const roleNames: Record<Admin["role"], string> = {
@@ -32,6 +36,9 @@ const roleNames: Record<Admin["role"], string> = {
 
 export function AppSidebar({ admin }: { admin: Admin }) {
   const pathname = usePathname();
+  const visible = items.filter(
+    ({ roles }) => !roles || admin.role === "SUPER_ADMIN" || roles.includes(admin.role),
+  );
   const queryClient = useQueryClient();
   const logout = useMutation({
     mutationFn: async () => {
@@ -55,7 +62,7 @@ export function AppSidebar({ admin }: { admin: Admin }) {
       <SidebarContent>
         <SidebarGroup>
           <SidebarMenu>
-            {items.map(({ href, label, icon: Icon }) => (
+            {visible.map(({ href, label, icon: Icon }) => (
               <SidebarMenuItem key={href}>
                 <SidebarMenuButton asChild isActive={href === "/" ? pathname === "/" : pathname.startsWith(href)}>
                   <Link href={href}>

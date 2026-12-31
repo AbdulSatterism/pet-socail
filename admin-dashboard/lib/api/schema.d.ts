@@ -135,6 +135,775 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/profiles": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Pets and pages */
+        get: {
+            parameters: {
+                query?: {
+                    q?: string;
+                    kind?: "PET" | "PAGE";
+                    species?: "CAT" | "DOG" | "BIRD" | "RABBIT" | "OTHER";
+                    state?: "VISIBLE" | "HIDDEN" | "VERIFIED" | "PREMIUM";
+                    page?: number;
+                    pageSize?: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: {
+                                /** Format: uuid */
+                                id: string;
+                                /** @enum {string} */
+                                kind: "PET" | "PAGE";
+                                handle: string;
+                                name: string;
+                                avatarUrl: string | null;
+                                /** @enum {string|null} */
+                                species: "CAT" | "DOG" | "BIRD" | "RABBIT" | "OTHER" | null;
+                                /** @enum {string|null} */
+                                pageCategory: "PET_SHOP" | "FOOD_SELLER" | "VET_CLINIC" | "SHELTER" | "GROOMER" | "TRAINER" | "OTHER" | null;
+                                verified: boolean;
+                                premium: boolean;
+                                hidden: boolean;
+                                followerCount: number;
+                                createdAt: string;
+                                owner: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    email: string;
+                                    fullName: string | null;
+                                };
+                            }[];
+                            meta: {
+                                page: number;
+                                pageSize: number;
+                                total: number;
+                            };
+                        };
+                    };
+                };
+                /** @description Invalid input */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Not logged in */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/profiles/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One profile with its reports */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: {
+                                /** Format: uuid */
+                                id: string;
+                                /** @enum {string} */
+                                kind: "PET" | "PAGE";
+                                handle: string;
+                                name: string;
+                                avatarUrl: string | null;
+                                /** @enum {string|null} */
+                                species: "CAT" | "DOG" | "BIRD" | "RABBIT" | "OTHER" | null;
+                                /** @enum {string|null} */
+                                pageCategory: "PET_SHOP" | "FOOD_SELLER" | "VET_CLINIC" | "SHELTER" | "GROOMER" | "TRAINER" | "OTHER" | null;
+                                verified: boolean;
+                                premium: boolean;
+                                hidden: boolean;
+                                followerCount: number;
+                                createdAt: string;
+                                owner: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    email: string;
+                                    fullName: string | null;
+                                };
+                                bio: string | null;
+                                breed: string | null;
+                                traits: string[];
+                                isPrivate: boolean;
+                                followingCount: number;
+                                friendCount: number;
+                                reports: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    /** @enum {string} */
+                                    reason: "SPAM" | "HARASSMENT" | "ANIMAL_CRUELTY" | "ILLEGAL_WILDLIFE" | "SCAM" | "NUDITY_OR_VIOLENCE" | "IMPERSONATION" | "OTHER";
+                                    details: string | null;
+                                    /** @enum {string} */
+                                    status: "OPEN" | "IN_REVIEW" | "ACTIONED" | "DISMISSED";
+                                    createdAt: string;
+                                }[];
+                                history: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    action: string;
+                                    reason: string;
+                                    createdAt: string;
+                                    adminName: string;
+                                }[];
+                            };
+                        };
+                    };
+                };
+                /** @description Not logged in */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/profiles/{id}/hide": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Hide from everyone but the owner */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        reason: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: {
+                                /** Format: uuid */
+                                id: string;
+                                /** @enum {string} */
+                                kind: "PET" | "PAGE";
+                                handle: string;
+                                name: string;
+                                avatarUrl: string | null;
+                                /** @enum {string|null} */
+                                species: "CAT" | "DOG" | "BIRD" | "RABBIT" | "OTHER" | null;
+                                /** @enum {string|null} */
+                                pageCategory: "PET_SHOP" | "FOOD_SELLER" | "VET_CLINIC" | "SHELTER" | "GROOMER" | "TRAINER" | "OTHER" | null;
+                                verified: boolean;
+                                premium: boolean;
+                                hidden: boolean;
+                                followerCount: number;
+                                createdAt: string;
+                                owner: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    email: string;
+                                    fullName: string | null;
+                                };
+                                bio: string | null;
+                                breed: string | null;
+                                traits: string[];
+                                isPrivate: boolean;
+                                followingCount: number;
+                                friendCount: number;
+                                reports: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    /** @enum {string} */
+                                    reason: "SPAM" | "HARASSMENT" | "ANIMAL_CRUELTY" | "ILLEGAL_WILDLIFE" | "SCAM" | "NUDITY_OR_VIOLENCE" | "IMPERSONATION" | "OTHER";
+                                    details: string | null;
+                                    /** @enum {string} */
+                                    status: "OPEN" | "IN_REVIEW" | "ACTIONED" | "DISMISSED";
+                                    createdAt: string;
+                                }[];
+                                history: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    action: string;
+                                    reason: string;
+                                    createdAt: string;
+                                    adminName: string;
+                                }[];
+                            };
+                        };
+                    };
+                };
+                /** @description Invalid input */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Not logged in */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Role not allowed */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description WRONG_STATUS */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/profiles/{id}/restore": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Show again */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        reason: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: {
+                                /** Format: uuid */
+                                id: string;
+                                /** @enum {string} */
+                                kind: "PET" | "PAGE";
+                                handle: string;
+                                name: string;
+                                avatarUrl: string | null;
+                                /** @enum {string|null} */
+                                species: "CAT" | "DOG" | "BIRD" | "RABBIT" | "OTHER" | null;
+                                /** @enum {string|null} */
+                                pageCategory: "PET_SHOP" | "FOOD_SELLER" | "VET_CLINIC" | "SHELTER" | "GROOMER" | "TRAINER" | "OTHER" | null;
+                                verified: boolean;
+                                premium: boolean;
+                                hidden: boolean;
+                                followerCount: number;
+                                createdAt: string;
+                                owner: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    email: string;
+                                    fullName: string | null;
+                                };
+                                bio: string | null;
+                                breed: string | null;
+                                traits: string[];
+                                isPrivate: boolean;
+                                followingCount: number;
+                                friendCount: number;
+                                reports: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    /** @enum {string} */
+                                    reason: "SPAM" | "HARASSMENT" | "ANIMAL_CRUELTY" | "ILLEGAL_WILDLIFE" | "SCAM" | "NUDITY_OR_VIOLENCE" | "IMPERSONATION" | "OTHER";
+                                    details: string | null;
+                                    /** @enum {string} */
+                                    status: "OPEN" | "IN_REVIEW" | "ACTIONED" | "DISMISSED";
+                                    createdAt: string;
+                                }[];
+                                history: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    action: string;
+                                    reason: string;
+                                    createdAt: string;
+                                    adminName: string;
+                                }[];
+                            };
+                        };
+                    };
+                };
+                /** @description Invalid input */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Not logged in */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Role not allowed */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description WRONG_STATUS */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/reports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Queue: worst first, then oldest first */
+        get: {
+            parameters: {
+                query?: {
+                    status?: "OPEN" | "IN_REVIEW" | "ACTIONED" | "DISMISSED";
+                    reason?: "SPAM" | "HARASSMENT" | "ANIMAL_CRUELTY" | "ILLEGAL_WILDLIFE" | "SCAM" | "NUDITY_OR_VIOLENCE" | "IMPERSONATION" | "OTHER";
+                    page?: number;
+                    pageSize?: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: {
+                                /** Format: uuid */
+                                id: string;
+                                /** @enum {string} */
+                                target: "PROFILE" | "POST" | "COMMENT" | "STORY" | "MESSAGE" | "LISTING" | "EVENT";
+                                /** Format: uuid */
+                                targetId: string;
+                                /** @enum {string} */
+                                reason: "SPAM" | "HARASSMENT" | "ANIMAL_CRUELTY" | "ILLEGAL_WILDLIFE" | "SCAM" | "NUDITY_OR_VIOLENCE" | "IMPERSONATION" | "OTHER";
+                                severity: number;
+                                details: string | null;
+                                /** @enum {string} */
+                                status: "OPEN" | "IN_REVIEW" | "ACTIONED" | "DISMISSED";
+                                createdAt: string;
+                                resolvedAt: string | null;
+                                preview: {
+                                    name: string;
+                                    handle: string;
+                                    avatarUrl: string | null;
+                                    text: string | null;
+                                    hidden: boolean;
+                                    owner: {
+                                        /** Format: uuid */
+                                        id: string;
+                                        email: string;
+                                        fullName: string | null;
+                                        /** @enum {string} */
+                                        status: "ACTIVE" | "SUSPENDED" | "BANNED" | "PENDING_DELETION" | "DELETED";
+                                    };
+                                } | null;
+                            }[];
+                            meta: {
+                                page: number;
+                                pageSize: number;
+                                total: number;
+                            };
+                        };
+                    };
+                };
+                /** @description Invalid input */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Not logged in */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/reports/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One report */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: {
+                                /** Format: uuid */
+                                id: string;
+                                /** @enum {string} */
+                                target: "PROFILE" | "POST" | "COMMENT" | "STORY" | "MESSAGE" | "LISTING" | "EVENT";
+                                /** Format: uuid */
+                                targetId: string;
+                                /** @enum {string} */
+                                reason: "SPAM" | "HARASSMENT" | "ANIMAL_CRUELTY" | "ILLEGAL_WILDLIFE" | "SCAM" | "NUDITY_OR_VIOLENCE" | "IMPERSONATION" | "OTHER";
+                                severity: number;
+                                details: string | null;
+                                /** @enum {string} */
+                                status: "OPEN" | "IN_REVIEW" | "ACTIONED" | "DISMISSED";
+                                createdAt: string;
+                                resolvedAt: string | null;
+                                preview: {
+                                    name: string;
+                                    handle: string;
+                                    avatarUrl: string | null;
+                                    text: string | null;
+                                    hidden: boolean;
+                                    owner: {
+                                        /** Format: uuid */
+                                        id: string;
+                                        email: string;
+                                        fullName: string | null;
+                                        /** @enum {string} */
+                                        status: "ACTIVE" | "SUSPENDED" | "BANNED" | "PENDING_DELETION" | "DELETED";
+                                    };
+                                } | null;
+                                reporter: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    email: string;
+                                    fullName: string | null;
+                                };
+                                resolvedBy: string | null;
+                                otherReports: number;
+                            };
+                        };
+                    };
+                };
+                /** @description Not logged in */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/reports/{id}/resolve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Decide. Closes every open report about the same thing */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        decision: "DISMISS" | "WARN" | "HIDE" | "SUSPEND" | "BAN";
+                        reason: string;
+                        days?: number;
+                    };
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: {
+                                /** Format: uuid */
+                                id: string;
+                                /** @enum {string} */
+                                target: "PROFILE" | "POST" | "COMMENT" | "STORY" | "MESSAGE" | "LISTING" | "EVENT";
+                                /** Format: uuid */
+                                targetId: string;
+                                /** @enum {string} */
+                                reason: "SPAM" | "HARASSMENT" | "ANIMAL_CRUELTY" | "ILLEGAL_WILDLIFE" | "SCAM" | "NUDITY_OR_VIOLENCE" | "IMPERSONATION" | "OTHER";
+                                severity: number;
+                                details: string | null;
+                                /** @enum {string} */
+                                status: "OPEN" | "IN_REVIEW" | "ACTIONED" | "DISMISSED";
+                                createdAt: string;
+                                resolvedAt: string | null;
+                                preview: {
+                                    name: string;
+                                    handle: string;
+                                    avatarUrl: string | null;
+                                    text: string | null;
+                                    hidden: boolean;
+                                    owner: {
+                                        /** Format: uuid */
+                                        id: string;
+                                        email: string;
+                                        fullName: string | null;
+                                        /** @enum {string} */
+                                        status: "ACTIVE" | "SUSPENDED" | "BANNED" | "PENDING_DELETION" | "DELETED";
+                                    };
+                                } | null;
+                                reporter: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    email: string;
+                                    fullName: string | null;
+                                };
+                                resolvedBy: string | null;
+                                otherReports: number;
+                            };
+                        };
+                    };
+                };
+                /** @description Invalid input */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Not logged in */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Role not allowed */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description WRONG_STATUS or TARGET_GONE */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/users": {
         parameters: {
             query?: never;
@@ -314,6 +1083,139 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/users/{id}/warn": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Send a warning by email */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        reason: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: {
+                                /** Format: uuid */
+                                id: string;
+                                email: string;
+                                fullName: string | null;
+                                avatarUrl: string | null;
+                                city: string | null;
+                                area: string | null;
+                                /** @enum {string} */
+                                status: "ACTIVE" | "SUSPENDED" | "BANNED" | "PENDING_DELETION" | "DELETED";
+                                suspendedUntil: string | null;
+                                createdAt: string;
+                                bio: string | null;
+                                emailVerified: boolean;
+                                loginMethods: ("PASSWORD" | "GOOGLE")[];
+                                pets: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    name: string;
+                                    handle: string;
+                                    avatarUrl: string | null;
+                                    /** @enum {string|null} */
+                                    species: "CAT" | "DOG" | "BIRD" | "RABBIT" | "OTHER" | null;
+                                    breed: string | null;
+                                    isPrimary: boolean;
+                                }[];
+                                sessions: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    userAgent: string | null;
+                                    ip: string | null;
+                                    lastUsedAt: string;
+                                }[];
+                                sanctions: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    action: string;
+                                    reason: string;
+                                    until: string | null;
+                                    createdAt: string;
+                                    adminName: string;
+                                }[];
+                            };
+                        };
+                    };
+                };
+                /** @description Invalid input */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Not logged in */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Role not allowed */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description User not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description WRONG_STATUS */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/users/{id}/suspend": {
         parameters: {
             query?: never;
@@ -448,6 +1350,139 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/admin/users/{id}/ban": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Close the account until it is restored */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        reason: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: {
+                                /** Format: uuid */
+                                id: string;
+                                email: string;
+                                fullName: string | null;
+                                avatarUrl: string | null;
+                                city: string | null;
+                                area: string | null;
+                                /** @enum {string} */
+                                status: "ACTIVE" | "SUSPENDED" | "BANNED" | "PENDING_DELETION" | "DELETED";
+                                suspendedUntil: string | null;
+                                createdAt: string;
+                                bio: string | null;
+                                emailVerified: boolean;
+                                loginMethods: ("PASSWORD" | "GOOGLE")[];
+                                pets: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    name: string;
+                                    handle: string;
+                                    avatarUrl: string | null;
+                                    /** @enum {string|null} */
+                                    species: "CAT" | "DOG" | "BIRD" | "RABBIT" | "OTHER" | null;
+                                    breed: string | null;
+                                    isPrimary: boolean;
+                                }[];
+                                sessions: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    userAgent: string | null;
+                                    ip: string | null;
+                                    lastUsedAt: string;
+                                }[];
+                                sanctions: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    action: string;
+                                    reason: string;
+                                    until: string | null;
+                                    createdAt: string;
+                                    adminName: string;
+                                }[];
+                            };
+                        };
+                    };
+                };
+                /** @description Invalid input */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Not logged in */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Role not allowed */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description User not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description WRONG_STATUS */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/admin/users/{id}/restore": {
         parameters: {
             query?: never;
@@ -457,7 +1492,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** End a suspension */
+        /** End a suspension or a ban */
         post: {
             parameters: {
                 query?: never;
@@ -1752,6 +2787,2055 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/profiles": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Several profiles. Unknown and blocked ones are left out */
+        get: {
+            parameters: {
+                query: {
+                    ids: string;
+                };
+                header: {
+                    "X-Profile-Id": string;
+                };
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: {
+                                /** Format: uuid */
+                                id: string;
+                                /** @enum {string} */
+                                kind: "PET" | "PAGE";
+                                handle: string;
+                                name: string;
+                                avatarUrl: string | null;
+                                ownerName: string | null;
+                                /** @enum {string|null} */
+                                species: "CAT" | "DOG" | "BIRD" | "RABBIT" | "OTHER" | null;
+                                breed: string | null;
+                                /** @enum {string|null} */
+                                pageCategory: "PET_SHOP" | "FOOD_SELLER" | "VET_CLINIC" | "SHELTER" | "GROOMER" | "TRAINER" | "OTHER" | null;
+                                verified: boolean;
+                                isPrivate: boolean;
+                                relation: {
+                                    isOwn: boolean;
+                                    /** @enum {string} */
+                                    follow: "NONE" | "REQUESTED" | "FOLLOWING";
+                                    followsMe: boolean;
+                                    /** @enum {string} */
+                                    friend: "NONE" | "SENT" | "RECEIVED" | "FRIENDS";
+                                    muted: boolean;
+                                };
+                            }[];
+                        };
+                    };
+                };
+                /** @description Invalid input */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Not logged in */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description PROFILE_NOT_OWNED */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/profiles/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One profile by id or handle, with the relation to the acting one */
+        get: {
+            parameters: {
+                query?: never;
+                header: {
+                    "X-Profile-Id": string;
+                };
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: {
+                                /** Format: uuid */
+                                id: string;
+                                /** @enum {string} */
+                                kind: "PET" | "PAGE";
+                                handle: string;
+                                name: string;
+                                avatarUrl: string | null;
+                                ownerName: string | null;
+                                /** @enum {string|null} */
+                                species: "CAT" | "DOG" | "BIRD" | "RABBIT" | "OTHER" | null;
+                                breed: string | null;
+                                /** @enum {string|null} */
+                                pageCategory: "PET_SHOP" | "FOOD_SELLER" | "VET_CLINIC" | "SHELTER" | "GROOMER" | "TRAINER" | "OTHER" | null;
+                                verified: boolean;
+                                isPrivate: boolean;
+                                relation: {
+                                    isOwn: boolean;
+                                    /** @enum {string} */
+                                    follow: "NONE" | "REQUESTED" | "FOLLOWING";
+                                    followsMe: boolean;
+                                    /** @enum {string} */
+                                    friend: "NONE" | "SENT" | "RECEIVED" | "FRIENDS";
+                                    muted: boolean;
+                                };
+                                bio: string | null;
+                                /** @enum {string|null} */
+                                gender: "MALE" | "FEMALE" | "UNKNOWN" | null;
+                                birthDate: string | null;
+                                traits: string[];
+                                place: string | null;
+                                postCount: number;
+                                followerCount: number;
+                                followingCount: number;
+                                friendCount: number;
+                                canSeeContent: boolean;
+                            };
+                        };
+                    };
+                };
+                /** @description Not logged in */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description PROFILE_NOT_OWNED */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Not found, hidden or blocked */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/profiles/{id}/{list}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** followers, following or friends */
+        get: {
+            parameters: {
+                query?: {
+                    cursor?: string;
+                    limit?: number;
+                };
+                header: {
+                    "X-Profile-Id": string;
+                };
+                path: {
+                    id: string;
+                    list: "followers" | "following" | "friends";
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: {
+                                /** Format: uuid */
+                                id: string;
+                                /** @enum {string} */
+                                kind: "PET" | "PAGE";
+                                handle: string;
+                                name: string;
+                                avatarUrl: string | null;
+                                ownerName: string | null;
+                                /** @enum {string|null} */
+                                species: "CAT" | "DOG" | "BIRD" | "RABBIT" | "OTHER" | null;
+                                breed: string | null;
+                                /** @enum {string|null} */
+                                pageCategory: "PET_SHOP" | "FOOD_SELLER" | "VET_CLINIC" | "SHELTER" | "GROOMER" | "TRAINER" | "OTHER" | null;
+                                verified: boolean;
+                                isPrivate: boolean;
+                                relation: {
+                                    isOwn: boolean;
+                                    /** @enum {string} */
+                                    follow: "NONE" | "REQUESTED" | "FOLLOWING";
+                                    followsMe: boolean;
+                                    /** @enum {string} */
+                                    friend: "NONE" | "SENT" | "RECEIVED" | "FRIENDS";
+                                    muted: boolean;
+                                };
+                            }[];
+                            meta: {
+                                nextCursor: string | null;
+                            };
+                        };
+                    };
+                };
+                /** @description Invalid input */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Not logged in */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description PROFILE_PRIVATE */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/requests/{list}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Waiting requests: friends (received), sent, or followers of a private profile */
+        get: {
+            parameters: {
+                query?: {
+                    cursor?: string;
+                    limit?: number;
+                };
+                header: {
+                    "X-Profile-Id": string;
+                };
+                path: {
+                    list: "friends" | "followers" | "sent";
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: {
+                                /** Format: uuid */
+                                id: string;
+                                /** @enum {string} */
+                                kind: "PET" | "PAGE";
+                                handle: string;
+                                name: string;
+                                avatarUrl: string | null;
+                                ownerName: string | null;
+                                /** @enum {string|null} */
+                                species: "CAT" | "DOG" | "BIRD" | "RABBIT" | "OTHER" | null;
+                                breed: string | null;
+                                /** @enum {string|null} */
+                                pageCategory: "PET_SHOP" | "FOOD_SELLER" | "VET_CLINIC" | "SHELTER" | "GROOMER" | "TRAINER" | "OTHER" | null;
+                                verified: boolean;
+                                isPrivate: boolean;
+                                relation: {
+                                    isOwn: boolean;
+                                    /** @enum {string} */
+                                    follow: "NONE" | "REQUESTED" | "FOLLOWING";
+                                    followsMe: boolean;
+                                    /** @enum {string} */
+                                    friend: "NONE" | "SENT" | "RECEIVED" | "FRIENDS";
+                                    muted: boolean;
+                                };
+                            }[];
+                            meta: {
+                                nextCursor: string | null;
+                            };
+                        };
+                    };
+                };
+                /** @description Invalid input */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Not logged in */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description PROFILE_NOT_OWNED */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/profiles/{id}/follow": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Follow, or ask a private profile */
+        put: {
+            parameters: {
+                query?: never;
+                header: {
+                    "X-Profile-Id": string;
+                };
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: {
+                                /** Format: uuid */
+                                id: string;
+                                /** @enum {string} */
+                                kind: "PET" | "PAGE";
+                                handle: string;
+                                name: string;
+                                avatarUrl: string | null;
+                                ownerName: string | null;
+                                /** @enum {string|null} */
+                                species: "CAT" | "DOG" | "BIRD" | "RABBIT" | "OTHER" | null;
+                                breed: string | null;
+                                /** @enum {string|null} */
+                                pageCategory: "PET_SHOP" | "FOOD_SELLER" | "VET_CLINIC" | "SHELTER" | "GROOMER" | "TRAINER" | "OTHER" | null;
+                                verified: boolean;
+                                isPrivate: boolean;
+                                relation: {
+                                    isOwn: boolean;
+                                    /** @enum {string} */
+                                    follow: "NONE" | "REQUESTED" | "FOLLOWING";
+                                    followsMe: boolean;
+                                    /** @enum {string} */
+                                    friend: "NONE" | "SENT" | "RECEIVED" | "FRIENDS";
+                                    muted: boolean;
+                                };
+                                bio: string | null;
+                                /** @enum {string|null} */
+                                gender: "MALE" | "FEMALE" | "UNKNOWN" | null;
+                                birthDate: string | null;
+                                traits: string[];
+                                place: string | null;
+                                postCount: number;
+                                followerCount: number;
+                                followingCount: number;
+                                friendCount: number;
+                                canSeeContent: boolean;
+                            };
+                        };
+                    };
+                };
+                /** @description OWN_PROFILE or PAGES_HAVE_NO_FRIENDS */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Not logged in */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description PROFILE_NOT_OWNED */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description RATE_LIMITED */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        /** Unfollow, or take the request back */
+        delete: {
+            parameters: {
+                query?: never;
+                header: {
+                    "X-Profile-Id": string;
+                };
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: {
+                                /** Format: uuid */
+                                id: string;
+                                /** @enum {string} */
+                                kind: "PET" | "PAGE";
+                                handle: string;
+                                name: string;
+                                avatarUrl: string | null;
+                                ownerName: string | null;
+                                /** @enum {string|null} */
+                                species: "CAT" | "DOG" | "BIRD" | "RABBIT" | "OTHER" | null;
+                                breed: string | null;
+                                /** @enum {string|null} */
+                                pageCategory: "PET_SHOP" | "FOOD_SELLER" | "VET_CLINIC" | "SHELTER" | "GROOMER" | "TRAINER" | "OTHER" | null;
+                                verified: boolean;
+                                isPrivate: boolean;
+                                relation: {
+                                    isOwn: boolean;
+                                    /** @enum {string} */
+                                    follow: "NONE" | "REQUESTED" | "FOLLOWING";
+                                    followsMe: boolean;
+                                    /** @enum {string} */
+                                    friend: "NONE" | "SENT" | "RECEIVED" | "FRIENDS";
+                                    muted: boolean;
+                                };
+                                bio: string | null;
+                                /** @enum {string|null} */
+                                gender: "MALE" | "FEMALE" | "UNKNOWN" | null;
+                                birthDate: string | null;
+                                traits: string[];
+                                place: string | null;
+                                postCount: number;
+                                followerCount: number;
+                                followingCount: number;
+                                friendCount: number;
+                                canSeeContent: boolean;
+                            };
+                        };
+                    };
+                };
+                /** @description OWN_PROFILE or PAGES_HAVE_NO_FRIENDS */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Not logged in */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description PROFILE_NOT_OWNED */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description RATE_LIMITED */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/profiles/{id}/friend": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Send a friend request. Accepts one that is waiting */
+        put: {
+            parameters: {
+                query?: never;
+                header: {
+                    "X-Profile-Id": string;
+                };
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: {
+                                /** Format: uuid */
+                                id: string;
+                                /** @enum {string} */
+                                kind: "PET" | "PAGE";
+                                handle: string;
+                                name: string;
+                                avatarUrl: string | null;
+                                ownerName: string | null;
+                                /** @enum {string|null} */
+                                species: "CAT" | "DOG" | "BIRD" | "RABBIT" | "OTHER" | null;
+                                breed: string | null;
+                                /** @enum {string|null} */
+                                pageCategory: "PET_SHOP" | "FOOD_SELLER" | "VET_CLINIC" | "SHELTER" | "GROOMER" | "TRAINER" | "OTHER" | null;
+                                verified: boolean;
+                                isPrivate: boolean;
+                                relation: {
+                                    isOwn: boolean;
+                                    /** @enum {string} */
+                                    follow: "NONE" | "REQUESTED" | "FOLLOWING";
+                                    followsMe: boolean;
+                                    /** @enum {string} */
+                                    friend: "NONE" | "SENT" | "RECEIVED" | "FRIENDS";
+                                    muted: boolean;
+                                };
+                                bio: string | null;
+                                /** @enum {string|null} */
+                                gender: "MALE" | "FEMALE" | "UNKNOWN" | null;
+                                birthDate: string | null;
+                                traits: string[];
+                                place: string | null;
+                                postCount: number;
+                                followerCount: number;
+                                followingCount: number;
+                                friendCount: number;
+                                canSeeContent: boolean;
+                            };
+                        };
+                    };
+                };
+                /** @description OWN_PROFILE or PAGES_HAVE_NO_FRIENDS */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Not logged in */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description PROFILE_NOT_OWNED */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description RATE_LIMITED */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        /** Unfriend, or take the request back */
+        delete: {
+            parameters: {
+                query?: never;
+                header: {
+                    "X-Profile-Id": string;
+                };
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: {
+                                /** Format: uuid */
+                                id: string;
+                                /** @enum {string} */
+                                kind: "PET" | "PAGE";
+                                handle: string;
+                                name: string;
+                                avatarUrl: string | null;
+                                ownerName: string | null;
+                                /** @enum {string|null} */
+                                species: "CAT" | "DOG" | "BIRD" | "RABBIT" | "OTHER" | null;
+                                breed: string | null;
+                                /** @enum {string|null} */
+                                pageCategory: "PET_SHOP" | "FOOD_SELLER" | "VET_CLINIC" | "SHELTER" | "GROOMER" | "TRAINER" | "OTHER" | null;
+                                verified: boolean;
+                                isPrivate: boolean;
+                                relation: {
+                                    isOwn: boolean;
+                                    /** @enum {string} */
+                                    follow: "NONE" | "REQUESTED" | "FOLLOWING";
+                                    followsMe: boolean;
+                                    /** @enum {string} */
+                                    friend: "NONE" | "SENT" | "RECEIVED" | "FRIENDS";
+                                    muted: boolean;
+                                };
+                                bio: string | null;
+                                /** @enum {string|null} */
+                                gender: "MALE" | "FEMALE" | "UNKNOWN" | null;
+                                birthDate: string | null;
+                                traits: string[];
+                                place: string | null;
+                                postCount: number;
+                                followerCount: number;
+                                followingCount: number;
+                                friendCount: number;
+                                canSeeContent: boolean;
+                            };
+                        };
+                    };
+                };
+                /** @description OWN_PROFILE or PAGES_HAVE_NO_FRIENDS */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Not logged in */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description PROFILE_NOT_OWNED */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description RATE_LIMITED */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/profiles/{id}/mute": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Hide posts and stories of this profile */
+        put: {
+            parameters: {
+                query?: never;
+                header: {
+                    "X-Profile-Id": string;
+                };
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: {
+                                /** Format: uuid */
+                                id: string;
+                                /** @enum {string} */
+                                kind: "PET" | "PAGE";
+                                handle: string;
+                                name: string;
+                                avatarUrl: string | null;
+                                ownerName: string | null;
+                                /** @enum {string|null} */
+                                species: "CAT" | "DOG" | "BIRD" | "RABBIT" | "OTHER" | null;
+                                breed: string | null;
+                                /** @enum {string|null} */
+                                pageCategory: "PET_SHOP" | "FOOD_SELLER" | "VET_CLINIC" | "SHELTER" | "GROOMER" | "TRAINER" | "OTHER" | null;
+                                verified: boolean;
+                                isPrivate: boolean;
+                                relation: {
+                                    isOwn: boolean;
+                                    /** @enum {string} */
+                                    follow: "NONE" | "REQUESTED" | "FOLLOWING";
+                                    followsMe: boolean;
+                                    /** @enum {string} */
+                                    friend: "NONE" | "SENT" | "RECEIVED" | "FRIENDS";
+                                    muted: boolean;
+                                };
+                                bio: string | null;
+                                /** @enum {string|null} */
+                                gender: "MALE" | "FEMALE" | "UNKNOWN" | null;
+                                birthDate: string | null;
+                                traits: string[];
+                                place: string | null;
+                                postCount: number;
+                                followerCount: number;
+                                followingCount: number;
+                                friendCount: number;
+                                canSeeContent: boolean;
+                            };
+                        };
+                    };
+                };
+                /** @description OWN_PROFILE or PAGES_HAVE_NO_FRIENDS */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Not logged in */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description PROFILE_NOT_OWNED */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description RATE_LIMITED */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        /** Stop muting */
+        delete: {
+            parameters: {
+                query?: never;
+                header: {
+                    "X-Profile-Id": string;
+                };
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: {
+                                /** Format: uuid */
+                                id: string;
+                                /** @enum {string} */
+                                kind: "PET" | "PAGE";
+                                handle: string;
+                                name: string;
+                                avatarUrl: string | null;
+                                ownerName: string | null;
+                                /** @enum {string|null} */
+                                species: "CAT" | "DOG" | "BIRD" | "RABBIT" | "OTHER" | null;
+                                breed: string | null;
+                                /** @enum {string|null} */
+                                pageCategory: "PET_SHOP" | "FOOD_SELLER" | "VET_CLINIC" | "SHELTER" | "GROOMER" | "TRAINER" | "OTHER" | null;
+                                verified: boolean;
+                                isPrivate: boolean;
+                                relation: {
+                                    isOwn: boolean;
+                                    /** @enum {string} */
+                                    follow: "NONE" | "REQUESTED" | "FOLLOWING";
+                                    followsMe: boolean;
+                                    /** @enum {string} */
+                                    friend: "NONE" | "SENT" | "RECEIVED" | "FRIENDS";
+                                    muted: boolean;
+                                };
+                                bio: string | null;
+                                /** @enum {string|null} */
+                                gender: "MALE" | "FEMALE" | "UNKNOWN" | null;
+                                birthDate: string | null;
+                                traits: string[];
+                                place: string | null;
+                                postCount: number;
+                                followerCount: number;
+                                followingCount: number;
+                                friendCount: number;
+                                canSeeContent: boolean;
+                            };
+                        };
+                    };
+                };
+                /** @description OWN_PROFILE or PAGES_HAVE_NO_FRIENDS */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Not logged in */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description PROFILE_NOT_OWNED */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description RATE_LIMITED */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/requests/friends/{id}/accept": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Accept the friend request of this profile */
+        post: {
+            parameters: {
+                query?: never;
+                header: {
+                    "X-Profile-Id": string;
+                };
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: {
+                                /** Format: uuid */
+                                id: string;
+                                /** @enum {string} */
+                                kind: "PET" | "PAGE";
+                                handle: string;
+                                name: string;
+                                avatarUrl: string | null;
+                                ownerName: string | null;
+                                /** @enum {string|null} */
+                                species: "CAT" | "DOG" | "BIRD" | "RABBIT" | "OTHER" | null;
+                                breed: string | null;
+                                /** @enum {string|null} */
+                                pageCategory: "PET_SHOP" | "FOOD_SELLER" | "VET_CLINIC" | "SHELTER" | "GROOMER" | "TRAINER" | "OTHER" | null;
+                                verified: boolean;
+                                isPrivate: boolean;
+                                relation: {
+                                    isOwn: boolean;
+                                    /** @enum {string} */
+                                    follow: "NONE" | "REQUESTED" | "FOLLOWING";
+                                    followsMe: boolean;
+                                    /** @enum {string} */
+                                    friend: "NONE" | "SENT" | "RECEIVED" | "FRIENDS";
+                                    muted: boolean;
+                                };
+                                bio: string | null;
+                                /** @enum {string|null} */
+                                gender: "MALE" | "FEMALE" | "UNKNOWN" | null;
+                                birthDate: string | null;
+                                traits: string[];
+                                place: string | null;
+                                postCount: number;
+                                followerCount: number;
+                                followingCount: number;
+                                friendCount: number;
+                                canSeeContent: boolean;
+                            };
+                        };
+                    };
+                };
+                /** @description OWN_PROFILE or PAGES_HAVE_NO_FRIENDS */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Not logged in */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description PROFILE_NOT_OWNED */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description RATE_LIMITED */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/requests/friends/{id}/decline": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Decline the friend request of this profile */
+        post: {
+            parameters: {
+                query?: never;
+                header: {
+                    "X-Profile-Id": string;
+                };
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: {
+                                /** Format: uuid */
+                                id: string;
+                                /** @enum {string} */
+                                kind: "PET" | "PAGE";
+                                handle: string;
+                                name: string;
+                                avatarUrl: string | null;
+                                ownerName: string | null;
+                                /** @enum {string|null} */
+                                species: "CAT" | "DOG" | "BIRD" | "RABBIT" | "OTHER" | null;
+                                breed: string | null;
+                                /** @enum {string|null} */
+                                pageCategory: "PET_SHOP" | "FOOD_SELLER" | "VET_CLINIC" | "SHELTER" | "GROOMER" | "TRAINER" | "OTHER" | null;
+                                verified: boolean;
+                                isPrivate: boolean;
+                                relation: {
+                                    isOwn: boolean;
+                                    /** @enum {string} */
+                                    follow: "NONE" | "REQUESTED" | "FOLLOWING";
+                                    followsMe: boolean;
+                                    /** @enum {string} */
+                                    friend: "NONE" | "SENT" | "RECEIVED" | "FRIENDS";
+                                    muted: boolean;
+                                };
+                                bio: string | null;
+                                /** @enum {string|null} */
+                                gender: "MALE" | "FEMALE" | "UNKNOWN" | null;
+                                birthDate: string | null;
+                                traits: string[];
+                                place: string | null;
+                                postCount: number;
+                                followerCount: number;
+                                followingCount: number;
+                                friendCount: number;
+                                canSeeContent: boolean;
+                            };
+                        };
+                    };
+                };
+                /** @description OWN_PROFILE or PAGES_HAVE_NO_FRIENDS */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Not logged in */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description PROFILE_NOT_OWNED */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description RATE_LIMITED */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/requests/followers/{id}/accept": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Let this profile follow */
+        post: {
+            parameters: {
+                query?: never;
+                header: {
+                    "X-Profile-Id": string;
+                };
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: {
+                                /** Format: uuid */
+                                id: string;
+                                /** @enum {string} */
+                                kind: "PET" | "PAGE";
+                                handle: string;
+                                name: string;
+                                avatarUrl: string | null;
+                                ownerName: string | null;
+                                /** @enum {string|null} */
+                                species: "CAT" | "DOG" | "BIRD" | "RABBIT" | "OTHER" | null;
+                                breed: string | null;
+                                /** @enum {string|null} */
+                                pageCategory: "PET_SHOP" | "FOOD_SELLER" | "VET_CLINIC" | "SHELTER" | "GROOMER" | "TRAINER" | "OTHER" | null;
+                                verified: boolean;
+                                isPrivate: boolean;
+                                relation: {
+                                    isOwn: boolean;
+                                    /** @enum {string} */
+                                    follow: "NONE" | "REQUESTED" | "FOLLOWING";
+                                    followsMe: boolean;
+                                    /** @enum {string} */
+                                    friend: "NONE" | "SENT" | "RECEIVED" | "FRIENDS";
+                                    muted: boolean;
+                                };
+                                bio: string | null;
+                                /** @enum {string|null} */
+                                gender: "MALE" | "FEMALE" | "UNKNOWN" | null;
+                                birthDate: string | null;
+                                traits: string[];
+                                place: string | null;
+                                postCount: number;
+                                followerCount: number;
+                                followingCount: number;
+                                friendCount: number;
+                                canSeeContent: boolean;
+                            };
+                        };
+                    };
+                };
+                /** @description OWN_PROFILE or PAGES_HAVE_NO_FRIENDS */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Not logged in */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description PROFILE_NOT_OWNED */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description RATE_LIMITED */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/requests/followers/{id}/decline": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Refuse this follower */
+        post: {
+            parameters: {
+                query?: never;
+                header: {
+                    "X-Profile-Id": string;
+                };
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: {
+                                /** Format: uuid */
+                                id: string;
+                                /** @enum {string} */
+                                kind: "PET" | "PAGE";
+                                handle: string;
+                                name: string;
+                                avatarUrl: string | null;
+                                ownerName: string | null;
+                                /** @enum {string|null} */
+                                species: "CAT" | "DOG" | "BIRD" | "RABBIT" | "OTHER" | null;
+                                breed: string | null;
+                                /** @enum {string|null} */
+                                pageCategory: "PET_SHOP" | "FOOD_SELLER" | "VET_CLINIC" | "SHELTER" | "GROOMER" | "TRAINER" | "OTHER" | null;
+                                verified: boolean;
+                                isPrivate: boolean;
+                                relation: {
+                                    isOwn: boolean;
+                                    /** @enum {string} */
+                                    follow: "NONE" | "REQUESTED" | "FOLLOWING";
+                                    followsMe: boolean;
+                                    /** @enum {string} */
+                                    friend: "NONE" | "SENT" | "RECEIVED" | "FRIENDS";
+                                    muted: boolean;
+                                };
+                                bio: string | null;
+                                /** @enum {string|null} */
+                                gender: "MALE" | "FEMALE" | "UNKNOWN" | null;
+                                birthDate: string | null;
+                                traits: string[];
+                                place: string | null;
+                                postCount: number;
+                                followerCount: number;
+                                followingCount: number;
+                                friendCount: number;
+                                canSeeContent: boolean;
+                            };
+                        };
+                    };
+                };
+                /** @description OWN_PROFILE or PAGES_HAVE_NO_FRIENDS */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Not logged in */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description PROFILE_NOT_OWNED */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description RATE_LIMITED */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/profiles/{id}/block": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Block the owner of this profile with all their pets and pages */
+        post: {
+            parameters: {
+                query?: never;
+                header: {
+                    "X-Profile-Id": string;
+                };
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Done */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Not logged in */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description PROFILE_NOT_OWNED */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Tell the moderators about something */
+        post: {
+            parameters: {
+                query?: never;
+                header: {
+                    "X-Profile-Id": string;
+                };
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        target: "PROFILE";
+                        /** Format: uuid */
+                        targetId: string;
+                        /** @enum {string} */
+                        reason: "SPAM" | "HARASSMENT" | "ANIMAL_CRUELTY" | "ILLEGAL_WILDLIFE" | "SCAM" | "NUDITY_OR_VIOLENCE" | "IMPERSONATION" | "OTHER";
+                        details?: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Done */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Invalid input */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Not logged in */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description PROFILE_NOT_OWNED */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description RATE_LIMITED */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/search/profiles": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Pets and pages by name, handle or owner */
+        get: {
+            parameters: {
+                query: {
+                    cursor?: string;
+                    limit?: number;
+                    q: string;
+                    kind?: "PET" | "PAGE";
+                    species?: "CAT" | "DOG" | "BIRD" | "RABBIT" | "OTHER";
+                };
+                header: {
+                    "X-Profile-Id": string;
+                };
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: {
+                                /** Format: uuid */
+                                id: string;
+                                /** @enum {string} */
+                                kind: "PET" | "PAGE";
+                                handle: string;
+                                name: string;
+                                avatarUrl: string | null;
+                                ownerName: string | null;
+                                /** @enum {string|null} */
+                                species: "CAT" | "DOG" | "BIRD" | "RABBIT" | "OTHER" | null;
+                                breed: string | null;
+                                /** @enum {string|null} */
+                                pageCategory: "PET_SHOP" | "FOOD_SELLER" | "VET_CLINIC" | "SHELTER" | "GROOMER" | "TRAINER" | "OTHER" | null;
+                                verified: boolean;
+                                isPrivate: boolean;
+                                relation: {
+                                    isOwn: boolean;
+                                    /** @enum {string} */
+                                    follow: "NONE" | "REQUESTED" | "FOLLOWING";
+                                    followsMe: boolean;
+                                    /** @enum {string} */
+                                    friend: "NONE" | "SENT" | "RECEIVED" | "FRIENDS";
+                                    muted: boolean;
+                                };
+                            }[];
+                            meta: {
+                                nextCursor: string | null;
+                            };
+                        };
+                    };
+                };
+                /** @description Invalid input */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Not logged in */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description PROFILE_NOT_OWNED */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/search/suggested": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Profiles this one may like to follow */
+        get: {
+            parameters: {
+                query?: {
+                    limit?: number;
+                };
+                header: {
+                    "X-Profile-Id": string;
+                };
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: {
+                                /** Format: uuid */
+                                id: string;
+                                /** @enum {string} */
+                                kind: "PET" | "PAGE";
+                                handle: string;
+                                name: string;
+                                avatarUrl: string | null;
+                                ownerName: string | null;
+                                /** @enum {string|null} */
+                                species: "CAT" | "DOG" | "BIRD" | "RABBIT" | "OTHER" | null;
+                                breed: string | null;
+                                /** @enum {string|null} */
+                                pageCategory: "PET_SHOP" | "FOOD_SELLER" | "VET_CLINIC" | "SHELTER" | "GROOMER" | "TRAINER" | "OTHER" | null;
+                                verified: boolean;
+                                isPrivate: boolean;
+                                relation: {
+                                    isOwn: boolean;
+                                    /** @enum {string} */
+                                    follow: "NONE" | "REQUESTED" | "FOLLOWING";
+                                    followsMe: boolean;
+                                    /** @enum {string} */
+                                    friend: "NONE" | "SENT" | "RECEIVED" | "FRIENDS";
+                                    muted: boolean;
+                                };
+                            }[];
+                        };
+                    };
+                };
+                /** @description Invalid input */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Not logged in */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description PROFILE_NOT_OWNED */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/blocks": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Owners this user has blocked */
+        get: {
+            parameters: {
+                query?: {
+                    cursor?: string;
+                    limit?: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: {
+                                /** Format: uuid */
+                                userId: string;
+                                ownerName: string | null;
+                                profileNames: string[];
+                                /** Format: date-time */
+                                blockedAt: string;
+                            }[];
+                            meta: {
+                                nextCursor: string | null;
+                            };
+                        };
+                    };
+                };
+                /** @description Invalid input */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Not logged in */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/blocks/{userId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Unblock */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    userId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Done */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Not logged in */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/me": {
         parameters: {
             query?: never;
@@ -1810,8 +4894,17 @@ export interface paths {
                                     gender: "MALE" | "FEMALE" | "UNKNOWN" | null;
                                     birthDate: string | null;
                                     traits: string[];
+                                    /** @enum {string|null} */
+                                    pageCategory: "PET_SHOP" | "FOOD_SELLER" | "VET_CLINIC" | "SHELTER" | "GROOMER" | "TRAINER" | "OTHER" | null;
                                     isPrimary: boolean;
+                                    isPrivate: boolean;
+                                    /** @enum {string} */
+                                    messagePolicy: "EVERYONE" | "FRIENDS" | "NOBODY";
+                                    hidden: boolean;
                                 }[];
+                                hasPassword: boolean;
+                                /** Format: date-time */
+                                deleteAfter: string | null;
                                 /** @enum {string} */
                                 nextStep: "OWNER_PROFILE" | "PET_PROFILE" | "DONE";
                             };
@@ -1896,8 +4989,17 @@ export interface paths {
                                     gender: "MALE" | "FEMALE" | "UNKNOWN" | null;
                                     birthDate: string | null;
                                     traits: string[];
+                                    /** @enum {string|null} */
+                                    pageCategory: "PET_SHOP" | "FOOD_SELLER" | "VET_CLINIC" | "SHELTER" | "GROOMER" | "TRAINER" | "OTHER" | null;
                                     isPrimary: boolean;
+                                    isPrivate: boolean;
+                                    /** @enum {string} */
+                                    messagePolicy: "EVERYONE" | "FRIENDS" | "NOBODY";
+                                    hidden: boolean;
                                 }[];
+                                hasPassword: boolean;
+                                /** Format: date-time */
+                                deleteAfter: string | null;
                                 /** @enum {string} */
                                 nextStep: "OWNER_PROFILE" | "PET_PROFILE" | "DONE";
                             };
@@ -1985,7 +5087,13 @@ export interface paths {
                                 gender: "MALE" | "FEMALE" | "UNKNOWN" | null;
                                 birthDate: string | null;
                                 traits: string[];
+                                /** @enum {string|null} */
+                                pageCategory: "PET_SHOP" | "FOOD_SELLER" | "VET_CLINIC" | "SHELTER" | "GROOMER" | "TRAINER" | "OTHER" | null;
                                 isPrimary: boolean;
+                                isPrivate: boolean;
+                                /** @enum {string} */
+                                messagePolicy: "EVERYONE" | "FRIENDS" | "NOBODY";
+                                hidden: boolean;
                             };
                         };
                     };
@@ -2108,6 +5216,472 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content?: never;
+                };
+                /** @description Not logged in */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/pages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Create a page for a shop, clinic or shelter */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        name: string;
+                        /** @enum {string} */
+                        pageCategory: "PET_SHOP" | "FOOD_SELLER" | "VET_CLINIC" | "SHELTER" | "GROOMER" | "TRAINER" | "OTHER";
+                        bio?: string;
+                        /** Format: uuid */
+                        avatarMediaId?: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description OK */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: {
+                                /** Format: uuid */
+                                id: string;
+                                /** @enum {string} */
+                                kind: "PET" | "PAGE";
+                                handle: string;
+                                name: string;
+                                avatarUrl: string | null;
+                                bio: string | null;
+                                /** @enum {string|null} */
+                                species: "CAT" | "DOG" | "BIRD" | "RABBIT" | "OTHER" | null;
+                                breed: string | null;
+                                /** @enum {string|null} */
+                                gender: "MALE" | "FEMALE" | "UNKNOWN" | null;
+                                birthDate: string | null;
+                                traits: string[];
+                                /** @enum {string|null} */
+                                pageCategory: "PET_SHOP" | "FOOD_SELLER" | "VET_CLINIC" | "SHELTER" | "GROOMER" | "TRAINER" | "OTHER" | null;
+                                isPrimary: boolean;
+                                isPrivate: boolean;
+                                /** @enum {string} */
+                                messagePolicy: "EVERYONE" | "FRIENDS" | "NOBODY";
+                                hidden: boolean;
+                            };
+                        };
+                    };
+                };
+                /** @description Invalid input */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Not logged in */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description MEDIA_NOT_READY or PAGE_LIMIT */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/profiles/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Edit an own pet or page */
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        name?: string;
+                        /** @enum {string} */
+                        species?: "CAT" | "DOG" | "BIRD" | "RABBIT" | "OTHER";
+                        breed?: string | null;
+                        bio?: string | null;
+                        /** @enum {string|null} */
+                        gender?: "MALE" | "FEMALE" | "UNKNOWN" | null;
+                        /** Format: date */
+                        birthDate?: string | null;
+                        traits?: string[];
+                        /** @enum {string} */
+                        pageCategory?: "PET_SHOP" | "FOOD_SELLER" | "VET_CLINIC" | "SHELTER" | "GROOMER" | "TRAINER" | "OTHER";
+                        isPrivate?: boolean;
+                        /** @enum {string} */
+                        messagePolicy?: "EVERYONE" | "FRIENDS" | "NOBODY";
+                        /** Format: uuid */
+                        avatarMediaId?: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: {
+                                /** Format: uuid */
+                                id: string;
+                                /** @enum {string} */
+                                kind: "PET" | "PAGE";
+                                handle: string;
+                                name: string;
+                                avatarUrl: string | null;
+                                bio: string | null;
+                                /** @enum {string|null} */
+                                species: "CAT" | "DOG" | "BIRD" | "RABBIT" | "OTHER" | null;
+                                breed: string | null;
+                                /** @enum {string|null} */
+                                gender: "MALE" | "FEMALE" | "UNKNOWN" | null;
+                                birthDate: string | null;
+                                traits: string[];
+                                /** @enum {string|null} */
+                                pageCategory: "PET_SHOP" | "FOOD_SELLER" | "VET_CLINIC" | "SHELTER" | "GROOMER" | "TRAINER" | "OTHER" | null;
+                                isPrimary: boolean;
+                                isPrivate: boolean;
+                                /** @enum {string} */
+                                messagePolicy: "EVERYONE" | "FRIENDS" | "NOBODY";
+                                hidden: boolean;
+                            };
+                        };
+                    };
+                };
+                /** @description Invalid input */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Not logged in */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description PROFILE_NOT_OWNED */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        trace?: never;
+    };
+    "/api/v1/me/active-profile": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Remember which profile acts, also on other phones */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        profileId: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: {
+                                /** Format: uuid */
+                                id: string;
+                                /** Format: email */
+                                email: string;
+                                fullName: string | null;
+                                avatarUrl: string | null;
+                                bio: string | null;
+                                city: {
+                                    id: number;
+                                    name: string;
+                                } | null;
+                                area: {
+                                    id: number;
+                                    name: string;
+                                } | null;
+                                /** Format: uuid */
+                                activeProfileId: string | null;
+                                profiles: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    /** @enum {string} */
+                                    kind: "PET" | "PAGE";
+                                    handle: string;
+                                    name: string;
+                                    avatarUrl: string | null;
+                                    bio: string | null;
+                                    /** @enum {string|null} */
+                                    species: "CAT" | "DOG" | "BIRD" | "RABBIT" | "OTHER" | null;
+                                    breed: string | null;
+                                    /** @enum {string|null} */
+                                    gender: "MALE" | "FEMALE" | "UNKNOWN" | null;
+                                    birthDate: string | null;
+                                    traits: string[];
+                                    /** @enum {string|null} */
+                                    pageCategory: "PET_SHOP" | "FOOD_SELLER" | "VET_CLINIC" | "SHELTER" | "GROOMER" | "TRAINER" | "OTHER" | null;
+                                    isPrimary: boolean;
+                                    isPrivate: boolean;
+                                    /** @enum {string} */
+                                    messagePolicy: "EVERYONE" | "FRIENDS" | "NOBODY";
+                                    hidden: boolean;
+                                }[];
+                                hasPassword: boolean;
+                                /** Format: date-time */
+                                deleteAfter: string | null;
+                                /** @enum {string} */
+                                nextStep: "OWNER_PROFILE" | "PET_PROFILE" | "DONE";
+                            };
+                        };
+                    };
+                };
+                /** @description Invalid input */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Not logged in */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description PROFILE_NOT_OWNED */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/deletion": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Delete the account after 14 days and log out everywhere */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        password?: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Done */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description PASSWORD_WRONG */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Not logged in */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        /** Keep the account after all */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: {
+                                /** Format: uuid */
+                                id: string;
+                                /** Format: email */
+                                email: string;
+                                fullName: string | null;
+                                avatarUrl: string | null;
+                                bio: string | null;
+                                city: {
+                                    id: number;
+                                    name: string;
+                                } | null;
+                                area: {
+                                    id: number;
+                                    name: string;
+                                } | null;
+                                /** Format: uuid */
+                                activeProfileId: string | null;
+                                profiles: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    /** @enum {string} */
+                                    kind: "PET" | "PAGE";
+                                    handle: string;
+                                    name: string;
+                                    avatarUrl: string | null;
+                                    bio: string | null;
+                                    /** @enum {string|null} */
+                                    species: "CAT" | "DOG" | "BIRD" | "RABBIT" | "OTHER" | null;
+                                    breed: string | null;
+                                    /** @enum {string|null} */
+                                    gender: "MALE" | "FEMALE" | "UNKNOWN" | null;
+                                    birthDate: string | null;
+                                    traits: string[];
+                                    /** @enum {string|null} */
+                                    pageCategory: "PET_SHOP" | "FOOD_SELLER" | "VET_CLINIC" | "SHELTER" | "GROOMER" | "TRAINER" | "OTHER" | null;
+                                    isPrimary: boolean;
+                                    isPrivate: boolean;
+                                    /** @enum {string} */
+                                    messagePolicy: "EVERYONE" | "FRIENDS" | "NOBODY";
+                                    hidden: boolean;
+                                }[];
+                                hasPassword: boolean;
+                                /** Format: date-time */
+                                deleteAfter: string | null;
+                                /** @enum {string} */
+                                nextStep: "OWNER_PROFILE" | "PET_PROFILE" | "DONE";
+                            };
+                        };
+                    };
                 };
                 /** @description Not logged in */
                 401: {

@@ -1,14 +1,7 @@
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { fileSrc, type UserStatus } from "@/lib/api/client";
-
-export const statusNames: Record<UserStatus, string> = {
-  ACTIVE: "Active",
-  SUSPENDED: "Suspended",
-  BANNED: "Banned",
-  PENDING_DELETION: "Deletion requested",
-  DELETED: "Deleted",
-};
+import { statusNames } from "@/lib/names";
 
 export function StatusBadge({ status }: { status: UserStatus }) {
   const variant =

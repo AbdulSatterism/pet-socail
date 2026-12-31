@@ -30,6 +30,18 @@ export function LoginForm() {
     if (session.data) router.replace("/");
   }, [session.data, router]);
 
+  // Next.js keeps a page alive after leaving it. Without this, the QR code would stay in
+  // the document and a later logout would come back to the old code step.
+  const forgetPassword = password.reset;
+  const forgetCode = code.reset;
+  useEffect(
+    () => () => {
+      forgetPassword();
+      forgetCode();
+    },
+    [forgetPassword, forgetCode],
+  );
+
   function submitPassword(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
