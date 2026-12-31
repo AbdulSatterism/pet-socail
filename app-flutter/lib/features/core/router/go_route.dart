@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -69,11 +70,22 @@ String? redirectFor(AsyncValue<SessionState> session, String path) {
   }
 }
 
+/// The parts of the session that [redirectFor] reads. A refresh runs only when one of them
+/// changes: refreshing after an edit could bring back the page that is just closing.
+Object? _redirectInputs(AsyncValue<SessionState> session) => (
+  session.hasError,
+  switch (session.value) {
+    SignedIn(:final me) => (me.nextStep, me.deleteAfter != null),
+    SignedOut(:final welcomed, :final draft) => (welcomed, draft != null, draft?.token != null),
+    null => null,
+  },
+);
+
 @Riverpod(keepAlive: true)
 GoRouter router(Ref ref) {
   final changes = ValueNotifier(0);
   ref
-    ..listen(sessionProvider, (_, _) => changes.value++)
+    ..listen(sessionProvider.select(_redirectInputs), (_, _) => changes.value++)
     ..onDispose(changes.dispose);
   AsyncValue<SessionState> session() => ref.read(sessionProvider);
   // Redirects run first, so these pages always find what they need. During the change

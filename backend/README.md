@@ -8,7 +8,7 @@ Start the databases first (`docker compose up -d` in the root folder), then:
 npm install
 cp .env.example .env
 npm run prisma:deploy   # apply migrations
-npm run seed            # cities, areas, admins and, outside production, demo owners
+npm run seed            # cities, areas, admins and, outside production, demo owners, pages and ties
 npm run dev:api         # http://localhost:4000, docs on /docs
 npm run dev:worker      # background jobs, in a second terminal
 ```

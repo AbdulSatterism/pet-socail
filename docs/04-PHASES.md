@@ -50,10 +50,10 @@ Read: 01 §3, §8; 02 §3, §4. Pictures 10 to 12.
 - Admin: Profiles & pages, first version of the Reports queue, warn / suspend / ban with reason.
 
 **Done when**
-- [ ] Two test accounts can follow, become friends, unfriend, mute, block and report each other
-- [ ] After a block, neither side finds the other in search, lists or by direct link, with any of their pets
-- [ ] Switching from pet A to pet B changes who acts; using a profile you do not own returns 403
-- [ ] A report appears in admin and can be resolved
+- [x] Two test accounts can follow, become friends, unfriend, mute, block and report each other
+- [x] After a block, neither side finds the other in search, lists or by direct link, with any of their pets
+- [x] Switching from pet A to pet B changes who acts; using a profile you do not own returns 403
+- [x] A report appears in admin and can be resolved
 
 ---
 

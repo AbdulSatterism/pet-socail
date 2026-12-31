@@ -4,8 +4,8 @@
 |---|---|---|
 | 0 Foundation | done, 30 Dec 2026 | Branch `phase-0`. All four "Done when" lines tested on this computer. iOS not tested (needs a Mac) |
 | 1 Sign-up and login | done, 30 Dec 2026 | Branch `phase-1`. All four "Done when" lines tested on the Android emulator and in Chrome. Google login and iOS not tested |
-| 2 Social graph | next | |
-| 3 Feed and stories | not started | |
+| 2 Social graph | done, 31 Dec 2026 | Branch `phase-2`. All four "Done when" lines tested with two accounts on the Android emulator, and in Chrome. iOS not tested |
+| 3 Feed and stories | next | |
 | 4 Chat and notifications | not started | |
 | 5 Reels | not started | |
 | 6 Pet Hub | not started | |
@@ -97,13 +97,23 @@ Keep these folder names. Where the docs say `mobile/` or `admin/`, read `app-flu
 - Phase 1: limits (codes per hour, logins, pets per account) are in `AppSetting`, with defaults in `backend/src/util/settings.ts`. The dev seed raises the limits per address.
 - Phase 1: the sign-up text says "I accept the terms", without a link. The terms and privacy pages come in Phase 10 and the link must be added then.
 - Phase 1: in production, `ENCRYPTION_KEY` must be set once and kept safe. Changing it makes every admin set up two-step login again.
+- Phase 2: a friend is two pets; pages have followers only, on both sides. One owner's own profiles cannot follow or befriend each other.
+- Phase 2: unfriending keeps the follows; blocking removes everything. Only the side that blocked can unblock.
+- Phase 2: an owner with a suspended, banned or deleting account is invisible to others, with all pets and pages.
+- Phase 2: a moderator can hide one profile; the owner still sees it, but it cannot act. The other pets stay visible.
+- Phase 2: one decision on a report closes all open reports about the same profile. Reporting again later opens a new one.
+- Phase 2: a warning goes out by email. In-app notifications come in Phase 4.
+- Phase 2: the Message button and "who may message me" come with chat in Phase 4, and posts on the profile in Phase 3, so no button does nothing.
+- Phase 2: there is no "delete one pet" yet; the plan does not list it.
+- Phase 2: after the 14 days an empty user row stays, because payments and moderation records point to it. All personal data and files are removed.
+- Phase 2: search uses the PostgreSQL extension `pg_trgm`; the migration creates it. The production database user must be allowed to.
 
 ## Needs the owner
 
 | What | Needed by | Done |
 |---|---|---|
 | Agree to one git repository at the root (removes `admin-dashboard/.git`) | Phase 0 | yes, 30 Dec 2026 |
-| Assets exported from Figma into `docs/design/assets/` | before Phase 2 (owner will send them); Phase 1 uses placeholders | |
+| Assets exported from Figma into `docs/design/assets/` | later (owner, 31 Dec 2026); placeholders until then | |
 | Confirm the app id `com.barksocial.app` | before Google login and Firebase are set up | |
 | Google OAuth client ids | later; Phase 1 leaves them empty and hides the Google button until they are set | |
 | Firebase project (push) | Phase 4 | |
