@@ -1,7 +1,7 @@
 "use client";
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { Flag, Images, LayoutDashboard, LogOut, PawPrint, Users, type LucideIcon } from "lucide-react";
+import { Flag, Images, LayoutDashboard, LogOut, Megaphone, PawPrint, Users, type LucideIcon } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
@@ -26,6 +26,7 @@ const items: { href: string; label: string; icon: LucideIcon; roles?: Admin["rol
   { href: "/profiles", label: "Profiles & pages", icon: PawPrint, roles: moderation },
   { href: "/content", label: "Content", icon: Images, roles: moderation },
   { href: "/reports", label: "Reports", icon: Flag, roles: moderation },
+  { href: "/announcements", label: "Announcements", icon: Megaphone, roles: ["MODERATOR"] },
 ];
 
 const roleNames: Record<Admin["role"], string> = {

@@ -15,7 +15,11 @@ import { SeverityBadge } from "../severity-badge";
 
 type Choice = Omit<Parameters<typeof ReasonDialog>[0], "onSubmit"> & { decision: Decision };
 
-const targetNames: Record<string, string> = { ...contentNames, PROFILE: "Profile" };
+const targetNames: Record<string, string> = {
+  ...contentNames,
+  PROFILE: "Profile",
+  MESSAGE: "Message",
+};
 
 /** Decisions that make sense now. The API checks them again. */
 function choicesFor({ preview, target }: ReportDetail): Choice[] {
@@ -169,7 +173,7 @@ export function ReportDetailView({ id }: { id: string }) {
               </div>
               <p className="break-words whitespace-pre-wrap">{preview.text ?? "No text."}</p>
               <Pictures pictures={preview.pictures} />
-              {report.target !== "PROFILE" && (
+              {report.target in contentNames && (
                 <Link
                   href={`/content/${report.target}/${report.targetId}`}
                   className="w-fit hover:underline"

@@ -227,6 +227,410 @@
         }
       }
     },
+    "/api/v1/admin/announcements": {
+      "get": {
+        "tags": [
+          "Admin announcements"
+        ],
+        "summary": "Newest first",
+        "security": [
+          {
+            "adminCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100000,
+              "default": 1
+            },
+            "required": false,
+            "name": "page",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20
+            },
+            "required": false,
+            "name": "pageSize",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "title": {
+                            "type": "string"
+                          },
+                          "body": {
+                            "type": "string"
+                          },
+                          "city": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "species": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "enum": [
+                              "CAT",
+                              "DOG",
+                              "BIRD",
+                              "RABBIT",
+                              "OTHER",
+                              null
+                            ]
+                          },
+                          "recipients": {
+                            "type": "integer"
+                          },
+                          "sentAt": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "createdAt": {
+                            "type": "string"
+                          },
+                          "adminName": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "title",
+                          "body",
+                          "city",
+                          "species",
+                          "recipients",
+                          "sentAt",
+                          "createdAt",
+                          "adminName"
+                        ]
+                      }
+                    },
+                    "meta": {
+                      "type": "object",
+                      "properties": {
+                        "page": {
+                          "type": "integer"
+                        },
+                        "pageSize": {
+                          "type": "integer"
+                        },
+                        "total": {
+                          "type": "integer"
+                        }
+                      },
+                      "required": [
+                        "page",
+                        "pageSize",
+                        "total"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not logged in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Admin announcements"
+        ],
+        "summary": "Send a push and an in-app message to a segment",
+        "security": [
+          {
+            "adminCookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "title": {
+                    "type": "string",
+                    "minLength": 3,
+                    "maxLength": 80
+                  },
+                  "body": {
+                    "type": "string",
+                    "minLength": 3,
+                    "maxLength": 500
+                  },
+                  "cityId": {
+                    "type": "integer",
+                    "exclusiveMinimum": 0
+                  },
+                  "species": {
+                    "type": "string",
+                    "enum": [
+                      "CAT",
+                      "DOG",
+                      "BIRD",
+                      "RABBIT",
+                      "OTHER"
+                    ]
+                  }
+                },
+                "required": [
+                  "title",
+                  "body"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "format": "uuid"
+                        },
+                        "title": {
+                          "type": "string"
+                        },
+                        "body": {
+                          "type": "string"
+                        },
+                        "city": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "species": {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "enum": [
+                            "CAT",
+                            "DOG",
+                            "BIRD",
+                            "RABBIT",
+                            "OTHER",
+                            null
+                          ]
+                        },
+                        "recipients": {
+                          "type": "integer"
+                        },
+                        "sentAt": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "createdAt": {
+                          "type": "string"
+                        },
+                        "adminName": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "title",
+                        "body",
+                        "city",
+                        "species",
+                        "recipients",
+                        "sentAt",
+                        "createdAt",
+                        "adminName"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not logged in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Role not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/announcements/audience": {
+      "get": {
+        "tags": [
+          "Admin announcements"
+        ],
+        "summary": "How many owners a segment has now",
+        "security": [
+          {
+            "adminCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "integer",
+              "exclusiveMinimum": 0
+            },
+            "required": false,
+            "name": "cityId",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "CAT",
+                "DOG",
+                "BIRD",
+                "RABBIT",
+                "OTHER"
+              ]
+            },
+            "required": false,
+            "name": "species",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "owners": {
+                          "type": "integer"
+                        }
+                      },
+                      "required": [
+                        "owners"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not logged in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/admin/content": {
       "get": {
         "tags": [
@@ -6819,6 +7223,3534 @@
                   "required": [
                     "data"
                   ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not logged in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/conversations": {
+      "get": {
+        "tags": [
+          "Chat"
+        ],
+        "summary": "Chats of the acting profile, or requests of strangers. Messages are sent over the socket",
+        "security": [
+          {
+            "userToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 300
+            },
+            "required": false,
+            "name": "cursor",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50,
+              "default": 20
+            },
+            "required": false,
+            "name": "limit",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "inbox",
+                "requests"
+              ],
+              "default": "inbox"
+            },
+            "required": false,
+            "name": "kind",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 60
+            },
+            "required": false,
+            "name": "q",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "X-Profile-Id",
+            "in": "header"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "other": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string",
+                                "format": "uuid"
+                              },
+                              "kind": {
+                                "type": "string",
+                                "enum": [
+                                  "PET",
+                                  "PAGE"
+                                ]
+                              },
+                              "handle": {
+                                "type": "string"
+                              },
+                              "name": {
+                                "type": "string"
+                              },
+                              "avatarUrl": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "ownerName": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "species": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ],
+                                "enum": [
+                                  "CAT",
+                                  "DOG",
+                                  "BIRD",
+                                  "RABBIT",
+                                  "OTHER",
+                                  null
+                                ]
+                              },
+                              "breed": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "pageCategory": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ],
+                                "enum": [
+                                  "PET_SHOP",
+                                  "FOOD_SELLER",
+                                  "VET_CLINIC",
+                                  "SHELTER",
+                                  "GROOMER",
+                                  "TRAINER",
+                                  "OTHER",
+                                  null
+                                ]
+                              },
+                              "verified": {
+                                "type": "boolean"
+                              },
+                              "isPrivate": {
+                                "type": "boolean"
+                              },
+                              "relation": {
+                                "type": "object",
+                                "properties": {
+                                  "isOwn": {
+                                    "type": "boolean"
+                                  },
+                                  "follow": {
+                                    "type": "string",
+                                    "enum": [
+                                      "NONE",
+                                      "REQUESTED",
+                                      "FOLLOWING"
+                                    ]
+                                  },
+                                  "followsMe": {
+                                    "type": "boolean"
+                                  },
+                                  "friend": {
+                                    "type": "string",
+                                    "enum": [
+                                      "NONE",
+                                      "SENT",
+                                      "RECEIVED",
+                                      "FRIENDS"
+                                    ]
+                                  },
+                                  "muted": {
+                                    "type": "boolean"
+                                  }
+                                },
+                                "required": [
+                                  "isOwn",
+                                  "follow",
+                                  "followsMe",
+                                  "friend",
+                                  "muted"
+                                ]
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "kind",
+                              "handle",
+                              "name",
+                              "avatarUrl",
+                              "ownerName",
+                              "species",
+                              "breed",
+                              "pageCategory",
+                              "verified",
+                              "isPrivate",
+                              "relation"
+                            ]
+                          },
+                          "lastMessage": {
+                            "type": [
+                              "object",
+                              "null"
+                            ],
+                            "properties": {
+                              "id": {
+                                "type": "string",
+                                "format": "uuid"
+                              },
+                              "clientId": {
+                                "type": "string"
+                              },
+                              "conversationId": {
+                                "type": "string",
+                                "format": "uuid"
+                              },
+                              "senderId": {
+                                "type": "string",
+                                "format": "uuid"
+                              },
+                              "type": {
+                                "type": "string",
+                                "enum": [
+                                  "TEXT",
+                                  "IMAGE",
+                                  "POST",
+                                  "LISTING",
+                                  "STORY_REPLY",
+                                  "PAYMENT_DETAILS",
+                                  "PAYMENT_PROOF",
+                                  "SYSTEM"
+                                ]
+                              },
+                              "body": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "picture": {
+                                "type": [
+                                  "object",
+                                  "null"
+                                ],
+                                "properties": {
+                                  "id": {
+                                    "type": "string",
+                                    "format": "uuid"
+                                  },
+                                  "url": {
+                                    "type": "string"
+                                  },
+                                  "thumbUrl": {
+                                    "type": "string"
+                                  },
+                                  "width": {
+                                    "type": "integer"
+                                  },
+                                  "height": {
+                                    "type": "integer"
+                                  }
+                                },
+                                "required": [
+                                  "id",
+                                  "url",
+                                  "thumbUrl",
+                                  "width",
+                                  "height"
+                                ]
+                              },
+                              "card": {
+                                "type": [
+                                  "object",
+                                  "null"
+                                ],
+                                "properties": {
+                                  "id": {
+                                    "type": "string",
+                                    "format": "uuid"
+                                  },
+                                  "authorName": {
+                                    "type": "string"
+                                  },
+                                  "authorAvatarUrl": {
+                                    "type": [
+                                      "string",
+                                      "null"
+                                    ]
+                                  },
+                                  "text": {
+                                    "type": [
+                                      "string",
+                                      "null"
+                                    ]
+                                  },
+                                  "thumbUrl": {
+                                    "type": [
+                                      "string",
+                                      "null"
+                                    ]
+                                  }
+                                },
+                                "required": [
+                                  "id",
+                                  "authorName",
+                                  "authorAvatarUrl",
+                                  "text",
+                                  "thumbUrl"
+                                ]
+                              },
+                              "removed": {
+                                "type": "boolean"
+                              },
+                              "createdAt": {
+                                "type": "string",
+                                "format": "date-time"
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "clientId",
+                              "conversationId",
+                              "senderId",
+                              "type",
+                              "body",
+                              "picture",
+                              "card",
+                              "removed",
+                              "createdAt"
+                            ]
+                          },
+                          "unreadCount": {
+                            "type": "integer"
+                          },
+                          "isRequest": {
+                            "type": "boolean"
+                          },
+                          "isWaiting": {
+                            "type": "boolean"
+                          },
+                          "muted": {
+                            "type": "boolean"
+                          },
+                          "online": {
+                            "type": "boolean"
+                          },
+                          "otherReadAt": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "format": "date-time"
+                          },
+                          "lastMessageAt": {
+                            "type": "string",
+                            "format": "date-time"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "other",
+                          "lastMessage",
+                          "unreadCount",
+                          "isRequest",
+                          "isWaiting",
+                          "muted",
+                          "online",
+                          "otherReadAt",
+                          "lastMessageAt"
+                        ]
+                      }
+                    },
+                    "meta": {
+                      "type": "object",
+                      "properties": {
+                        "nextCursor": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "nextCursor"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not logged in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "PROFILE_NOT_OWNED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/conversations/with/{id}": {
+      "get": {
+        "tags": [
+          "Chat"
+        ],
+        "summary": "The chat with a profile, if there is one",
+        "security": [
+          {
+            "userToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "X-Profile-Id",
+            "in": "header"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "other": {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "string",
+                              "format": "uuid"
+                            },
+                            "kind": {
+                              "type": "string",
+                              "enum": [
+                                "PET",
+                                "PAGE"
+                              ]
+                            },
+                            "handle": {
+                              "type": "string"
+                            },
+                            "name": {
+                              "type": "string"
+                            },
+                            "avatarUrl": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "ownerName": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "species": {
+                              "type": [
+                                "string",
+                                "null"
+                              ],
+                              "enum": [
+                                "CAT",
+                                "DOG",
+                                "BIRD",
+                                "RABBIT",
+                                "OTHER",
+                                null
+                              ]
+                            },
+                            "breed": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "pageCategory": {
+                              "type": [
+                                "string",
+                                "null"
+                              ],
+                              "enum": [
+                                "PET_SHOP",
+                                "FOOD_SELLER",
+                                "VET_CLINIC",
+                                "SHELTER",
+                                "GROOMER",
+                                "TRAINER",
+                                "OTHER",
+                                null
+                              ]
+                            },
+                            "verified": {
+                              "type": "boolean"
+                            },
+                            "isPrivate": {
+                              "type": "boolean"
+                            },
+                            "relation": {
+                              "type": "object",
+                              "properties": {
+                                "isOwn": {
+                                  "type": "boolean"
+                                },
+                                "follow": {
+                                  "type": "string",
+                                  "enum": [
+                                    "NONE",
+                                    "REQUESTED",
+                                    "FOLLOWING"
+                                  ]
+                                },
+                                "followsMe": {
+                                  "type": "boolean"
+                                },
+                                "friend": {
+                                  "type": "string",
+                                  "enum": [
+                                    "NONE",
+                                    "SENT",
+                                    "RECEIVED",
+                                    "FRIENDS"
+                                  ]
+                                },
+                                "muted": {
+                                  "type": "boolean"
+                                }
+                              },
+                              "required": [
+                                "isOwn",
+                                "follow",
+                                "followsMe",
+                                "friend",
+                                "muted"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "kind",
+                            "handle",
+                            "name",
+                            "avatarUrl",
+                            "ownerName",
+                            "species",
+                            "breed",
+                            "pageCategory",
+                            "verified",
+                            "isPrivate",
+                            "relation"
+                          ]
+                        },
+                        "chat": {
+                          "type": [
+                            "object",
+                            "null"
+                          ],
+                          "properties": {
+                            "id": {
+                              "type": "string",
+                              "format": "uuid"
+                            },
+                            "other": {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "string",
+                                  "format": "uuid"
+                                },
+                                "kind": {
+                                  "type": "string",
+                                  "enum": [
+                                    "PET",
+                                    "PAGE"
+                                  ]
+                                },
+                                "handle": {
+                                  "type": "string"
+                                },
+                                "name": {
+                                  "type": "string"
+                                },
+                                "avatarUrl": {
+                                  "type": [
+                                    "string",
+                                    "null"
+                                  ]
+                                },
+                                "ownerName": {
+                                  "type": [
+                                    "string",
+                                    "null"
+                                  ]
+                                },
+                                "species": {
+                                  "type": [
+                                    "string",
+                                    "null"
+                                  ],
+                                  "enum": [
+                                    "CAT",
+                                    "DOG",
+                                    "BIRD",
+                                    "RABBIT",
+                                    "OTHER",
+                                    null
+                                  ]
+                                },
+                                "breed": {
+                                  "type": [
+                                    "string",
+                                    "null"
+                                  ]
+                                },
+                                "pageCategory": {
+                                  "type": [
+                                    "string",
+                                    "null"
+                                  ],
+                                  "enum": [
+                                    "PET_SHOP",
+                                    "FOOD_SELLER",
+                                    "VET_CLINIC",
+                                    "SHELTER",
+                                    "GROOMER",
+                                    "TRAINER",
+                                    "OTHER",
+                                    null
+                                  ]
+                                },
+                                "verified": {
+                                  "type": "boolean"
+                                },
+                                "isPrivate": {
+                                  "type": "boolean"
+                                },
+                                "relation": {
+                                  "type": "object",
+                                  "properties": {
+                                    "isOwn": {
+                                      "type": "boolean"
+                                    },
+                                    "follow": {
+                                      "type": "string",
+                                      "enum": [
+                                        "NONE",
+                                        "REQUESTED",
+                                        "FOLLOWING"
+                                      ]
+                                    },
+                                    "followsMe": {
+                                      "type": "boolean"
+                                    },
+                                    "friend": {
+                                      "type": "string",
+                                      "enum": [
+                                        "NONE",
+                                        "SENT",
+                                        "RECEIVED",
+                                        "FRIENDS"
+                                      ]
+                                    },
+                                    "muted": {
+                                      "type": "boolean"
+                                    }
+                                  },
+                                  "required": [
+                                    "isOwn",
+                                    "follow",
+                                    "followsMe",
+                                    "friend",
+                                    "muted"
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "id",
+                                "kind",
+                                "handle",
+                                "name",
+                                "avatarUrl",
+                                "ownerName",
+                                "species",
+                                "breed",
+                                "pageCategory",
+                                "verified",
+                                "isPrivate",
+                                "relation"
+                              ]
+                            },
+                            "lastMessage": {
+                              "type": [
+                                "object",
+                                "null"
+                              ],
+                              "properties": {
+                                "id": {
+                                  "type": "string",
+                                  "format": "uuid"
+                                },
+                                "clientId": {
+                                  "type": "string"
+                                },
+                                "conversationId": {
+                                  "type": "string",
+                                  "format": "uuid"
+                                },
+                                "senderId": {
+                                  "type": "string",
+                                  "format": "uuid"
+                                },
+                                "type": {
+                                  "type": "string",
+                                  "enum": [
+                                    "TEXT",
+                                    "IMAGE",
+                                    "POST",
+                                    "LISTING",
+                                    "STORY_REPLY",
+                                    "PAYMENT_DETAILS",
+                                    "PAYMENT_PROOF",
+                                    "SYSTEM"
+                                  ]
+                                },
+                                "body": {
+                                  "type": [
+                                    "string",
+                                    "null"
+                                  ]
+                                },
+                                "picture": {
+                                  "type": [
+                                    "object",
+                                    "null"
+                                  ],
+                                  "properties": {
+                                    "id": {
+                                      "type": "string",
+                                      "format": "uuid"
+                                    },
+                                    "url": {
+                                      "type": "string"
+                                    },
+                                    "thumbUrl": {
+                                      "type": "string"
+                                    },
+                                    "width": {
+                                      "type": "integer"
+                                    },
+                                    "height": {
+                                      "type": "integer"
+                                    }
+                                  },
+                                  "required": [
+                                    "id",
+                                    "url",
+                                    "thumbUrl",
+                                    "width",
+                                    "height"
+                                  ]
+                                },
+                                "card": {
+                                  "type": [
+                                    "object",
+                                    "null"
+                                  ],
+                                  "properties": {
+                                    "id": {
+                                      "type": "string",
+                                      "format": "uuid"
+                                    },
+                                    "authorName": {
+                                      "type": "string"
+                                    },
+                                    "authorAvatarUrl": {
+                                      "type": [
+                                        "string",
+                                        "null"
+                                      ]
+                                    },
+                                    "text": {
+                                      "type": [
+                                        "string",
+                                        "null"
+                                      ]
+                                    },
+                                    "thumbUrl": {
+                                      "type": [
+                                        "string",
+                                        "null"
+                                      ]
+                                    }
+                                  },
+                                  "required": [
+                                    "id",
+                                    "authorName",
+                                    "authorAvatarUrl",
+                                    "text",
+                                    "thumbUrl"
+                                  ]
+                                },
+                                "removed": {
+                                  "type": "boolean"
+                                },
+                                "createdAt": {
+                                  "type": "string",
+                                  "format": "date-time"
+                                }
+                              },
+                              "required": [
+                                "id",
+                                "clientId",
+                                "conversationId",
+                                "senderId",
+                                "type",
+                                "body",
+                                "picture",
+                                "card",
+                                "removed",
+                                "createdAt"
+                              ]
+                            },
+                            "unreadCount": {
+                              "type": "integer"
+                            },
+                            "isRequest": {
+                              "type": "boolean"
+                            },
+                            "isWaiting": {
+                              "type": "boolean"
+                            },
+                            "muted": {
+                              "type": "boolean"
+                            },
+                            "online": {
+                              "type": "boolean"
+                            },
+                            "otherReadAt": {
+                              "type": [
+                                "string",
+                                "null"
+                              ],
+                              "format": "date-time"
+                            },
+                            "lastMessageAt": {
+                              "type": "string",
+                              "format": "date-time"
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "other",
+                            "lastMessage",
+                            "unreadCount",
+                            "isRequest",
+                            "isWaiting",
+                            "muted",
+                            "online",
+                            "otherReadAt",
+                            "lastMessageAt"
+                          ]
+                        },
+                        "canWrite": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "other",
+                        "chat",
+                        "canWrite"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not logged in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "PROFILE_NOT_OWNED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/conversations/{id}": {
+      "get": {
+        "tags": [
+          "Chat"
+        ],
+        "summary": "One chat",
+        "security": [
+          {
+            "userToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "X-Profile-Id",
+            "in": "header"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "format": "uuid"
+                        },
+                        "other": {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "string",
+                              "format": "uuid"
+                            },
+                            "kind": {
+                              "type": "string",
+                              "enum": [
+                                "PET",
+                                "PAGE"
+                              ]
+                            },
+                            "handle": {
+                              "type": "string"
+                            },
+                            "name": {
+                              "type": "string"
+                            },
+                            "avatarUrl": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "ownerName": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "species": {
+                              "type": [
+                                "string",
+                                "null"
+                              ],
+                              "enum": [
+                                "CAT",
+                                "DOG",
+                                "BIRD",
+                                "RABBIT",
+                                "OTHER",
+                                null
+                              ]
+                            },
+                            "breed": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "pageCategory": {
+                              "type": [
+                                "string",
+                                "null"
+                              ],
+                              "enum": [
+                                "PET_SHOP",
+                                "FOOD_SELLER",
+                                "VET_CLINIC",
+                                "SHELTER",
+                                "GROOMER",
+                                "TRAINER",
+                                "OTHER",
+                                null
+                              ]
+                            },
+                            "verified": {
+                              "type": "boolean"
+                            },
+                            "isPrivate": {
+                              "type": "boolean"
+                            },
+                            "relation": {
+                              "type": "object",
+                              "properties": {
+                                "isOwn": {
+                                  "type": "boolean"
+                                },
+                                "follow": {
+                                  "type": "string",
+                                  "enum": [
+                                    "NONE",
+                                    "REQUESTED",
+                                    "FOLLOWING"
+                                  ]
+                                },
+                                "followsMe": {
+                                  "type": "boolean"
+                                },
+                                "friend": {
+                                  "type": "string",
+                                  "enum": [
+                                    "NONE",
+                                    "SENT",
+                                    "RECEIVED",
+                                    "FRIENDS"
+                                  ]
+                                },
+                                "muted": {
+                                  "type": "boolean"
+                                }
+                              },
+                              "required": [
+                                "isOwn",
+                                "follow",
+                                "followsMe",
+                                "friend",
+                                "muted"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "kind",
+                            "handle",
+                            "name",
+                            "avatarUrl",
+                            "ownerName",
+                            "species",
+                            "breed",
+                            "pageCategory",
+                            "verified",
+                            "isPrivate",
+                            "relation"
+                          ]
+                        },
+                        "lastMessage": {
+                          "type": [
+                            "object",
+                            "null"
+                          ],
+                          "properties": {
+                            "id": {
+                              "type": "string",
+                              "format": "uuid"
+                            },
+                            "clientId": {
+                              "type": "string"
+                            },
+                            "conversationId": {
+                              "type": "string",
+                              "format": "uuid"
+                            },
+                            "senderId": {
+                              "type": "string",
+                              "format": "uuid"
+                            },
+                            "type": {
+                              "type": "string",
+                              "enum": [
+                                "TEXT",
+                                "IMAGE",
+                                "POST",
+                                "LISTING",
+                                "STORY_REPLY",
+                                "PAYMENT_DETAILS",
+                                "PAYMENT_PROOF",
+                                "SYSTEM"
+                              ]
+                            },
+                            "body": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "picture": {
+                              "type": [
+                                "object",
+                                "null"
+                              ],
+                              "properties": {
+                                "id": {
+                                  "type": "string",
+                                  "format": "uuid"
+                                },
+                                "url": {
+                                  "type": "string"
+                                },
+                                "thumbUrl": {
+                                  "type": "string"
+                                },
+                                "width": {
+                                  "type": "integer"
+                                },
+                                "height": {
+                                  "type": "integer"
+                                }
+                              },
+                              "required": [
+                                "id",
+                                "url",
+                                "thumbUrl",
+                                "width",
+                                "height"
+                              ]
+                            },
+                            "card": {
+                              "type": [
+                                "object",
+                                "null"
+                              ],
+                              "properties": {
+                                "id": {
+                                  "type": "string",
+                                  "format": "uuid"
+                                },
+                                "authorName": {
+                                  "type": "string"
+                                },
+                                "authorAvatarUrl": {
+                                  "type": [
+                                    "string",
+                                    "null"
+                                  ]
+                                },
+                                "text": {
+                                  "type": [
+                                    "string",
+                                    "null"
+                                  ]
+                                },
+                                "thumbUrl": {
+                                  "type": [
+                                    "string",
+                                    "null"
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "id",
+                                "authorName",
+                                "authorAvatarUrl",
+                                "text",
+                                "thumbUrl"
+                              ]
+                            },
+                            "removed": {
+                              "type": "boolean"
+                            },
+                            "createdAt": {
+                              "type": "string",
+                              "format": "date-time"
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "clientId",
+                            "conversationId",
+                            "senderId",
+                            "type",
+                            "body",
+                            "picture",
+                            "card",
+                            "removed",
+                            "createdAt"
+                          ]
+                        },
+                        "unreadCount": {
+                          "type": "integer"
+                        },
+                        "isRequest": {
+                          "type": "boolean"
+                        },
+                        "isWaiting": {
+                          "type": "boolean"
+                        },
+                        "muted": {
+                          "type": "boolean"
+                        },
+                        "online": {
+                          "type": "boolean"
+                        },
+                        "otherReadAt": {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "format": "date-time"
+                        },
+                        "lastMessageAt": {
+                          "type": "string",
+                          "format": "date-time"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "other",
+                        "lastMessage",
+                        "unreadCount",
+                        "isRequest",
+                        "isWaiting",
+                        "muted",
+                        "online",
+                        "otherReadAt",
+                        "lastMessageAt"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not logged in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "PROFILE_NOT_OWNED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Chat"
+        ],
+        "summary": "Delete the chat for this side only",
+        "security": [
+          {
+            "userToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "X-Profile-Id",
+            "in": "header"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Done"
+          },
+          "401": {
+            "description": "Not logged in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "PROFILE_NOT_OWNED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/conversations/{id}/messages": {
+      "get": {
+        "tags": [
+          "Chat"
+        ],
+        "summary": "Newest first. With `after`: the ones since then, oldest first",
+        "security": [
+          {
+            "userToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 300
+            },
+            "required": false,
+            "name": "cursor",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50,
+              "default": 20
+            },
+            "required": false,
+            "name": "limit",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "required": false,
+            "name": "after",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "X-Profile-Id",
+            "in": "header"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "clientId": {
+                            "type": "string"
+                          },
+                          "conversationId": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "senderId": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "type": {
+                            "type": "string",
+                            "enum": [
+                              "TEXT",
+                              "IMAGE",
+                              "POST",
+                              "LISTING",
+                              "STORY_REPLY",
+                              "PAYMENT_DETAILS",
+                              "PAYMENT_PROOF",
+                              "SYSTEM"
+                            ]
+                          },
+                          "body": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "picture": {
+                            "type": [
+                              "object",
+                              "null"
+                            ],
+                            "properties": {
+                              "id": {
+                                "type": "string",
+                                "format": "uuid"
+                              },
+                              "url": {
+                                "type": "string"
+                              },
+                              "thumbUrl": {
+                                "type": "string"
+                              },
+                              "width": {
+                                "type": "integer"
+                              },
+                              "height": {
+                                "type": "integer"
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "url",
+                              "thumbUrl",
+                              "width",
+                              "height"
+                            ]
+                          },
+                          "card": {
+                            "type": [
+                              "object",
+                              "null"
+                            ],
+                            "properties": {
+                              "id": {
+                                "type": "string",
+                                "format": "uuid"
+                              },
+                              "authorName": {
+                                "type": "string"
+                              },
+                              "authorAvatarUrl": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "text": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "thumbUrl": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "authorName",
+                              "authorAvatarUrl",
+                              "text",
+                              "thumbUrl"
+                            ]
+                          },
+                          "removed": {
+                            "type": "boolean"
+                          },
+                          "createdAt": {
+                            "type": "string",
+                            "format": "date-time"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "clientId",
+                          "conversationId",
+                          "senderId",
+                          "type",
+                          "body",
+                          "picture",
+                          "card",
+                          "removed",
+                          "createdAt"
+                        ]
+                      }
+                    },
+                    "meta": {
+                      "type": "object",
+                      "properties": {
+                        "nextCursor": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "nextCursor"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not logged in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "PROFILE_NOT_OWNED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/conversations/{id}/accept": {
+      "post": {
+        "tags": [
+          "Chat"
+        ],
+        "summary": "Accept a message request",
+        "security": [
+          {
+            "userToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "X-Profile-Id",
+            "in": "header"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "format": "uuid"
+                        },
+                        "other": {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "string",
+                              "format": "uuid"
+                            },
+                            "kind": {
+                              "type": "string",
+                              "enum": [
+                                "PET",
+                                "PAGE"
+                              ]
+                            },
+                            "handle": {
+                              "type": "string"
+                            },
+                            "name": {
+                              "type": "string"
+                            },
+                            "avatarUrl": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "ownerName": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "species": {
+                              "type": [
+                                "string",
+                                "null"
+                              ],
+                              "enum": [
+                                "CAT",
+                                "DOG",
+                                "BIRD",
+                                "RABBIT",
+                                "OTHER",
+                                null
+                              ]
+                            },
+                            "breed": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "pageCategory": {
+                              "type": [
+                                "string",
+                                "null"
+                              ],
+                              "enum": [
+                                "PET_SHOP",
+                                "FOOD_SELLER",
+                                "VET_CLINIC",
+                                "SHELTER",
+                                "GROOMER",
+                                "TRAINER",
+                                "OTHER",
+                                null
+                              ]
+                            },
+                            "verified": {
+                              "type": "boolean"
+                            },
+                            "isPrivate": {
+                              "type": "boolean"
+                            },
+                            "relation": {
+                              "type": "object",
+                              "properties": {
+                                "isOwn": {
+                                  "type": "boolean"
+                                },
+                                "follow": {
+                                  "type": "string",
+                                  "enum": [
+                                    "NONE",
+                                    "REQUESTED",
+                                    "FOLLOWING"
+                                  ]
+                                },
+                                "followsMe": {
+                                  "type": "boolean"
+                                },
+                                "friend": {
+                                  "type": "string",
+                                  "enum": [
+                                    "NONE",
+                                    "SENT",
+                                    "RECEIVED",
+                                    "FRIENDS"
+                                  ]
+                                },
+                                "muted": {
+                                  "type": "boolean"
+                                }
+                              },
+                              "required": [
+                                "isOwn",
+                                "follow",
+                                "followsMe",
+                                "friend",
+                                "muted"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "kind",
+                            "handle",
+                            "name",
+                            "avatarUrl",
+                            "ownerName",
+                            "species",
+                            "breed",
+                            "pageCategory",
+                            "verified",
+                            "isPrivate",
+                            "relation"
+                          ]
+                        },
+                        "lastMessage": {
+                          "type": [
+                            "object",
+                            "null"
+                          ],
+                          "properties": {
+                            "id": {
+                              "type": "string",
+                              "format": "uuid"
+                            },
+                            "clientId": {
+                              "type": "string"
+                            },
+                            "conversationId": {
+                              "type": "string",
+                              "format": "uuid"
+                            },
+                            "senderId": {
+                              "type": "string",
+                              "format": "uuid"
+                            },
+                            "type": {
+                              "type": "string",
+                              "enum": [
+                                "TEXT",
+                                "IMAGE",
+                                "POST",
+                                "LISTING",
+                                "STORY_REPLY",
+                                "PAYMENT_DETAILS",
+                                "PAYMENT_PROOF",
+                                "SYSTEM"
+                              ]
+                            },
+                            "body": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "picture": {
+                              "type": [
+                                "object",
+                                "null"
+                              ],
+                              "properties": {
+                                "id": {
+                                  "type": "string",
+                                  "format": "uuid"
+                                },
+                                "url": {
+                                  "type": "string"
+                                },
+                                "thumbUrl": {
+                                  "type": "string"
+                                },
+                                "width": {
+                                  "type": "integer"
+                                },
+                                "height": {
+                                  "type": "integer"
+                                }
+                              },
+                              "required": [
+                                "id",
+                                "url",
+                                "thumbUrl",
+                                "width",
+                                "height"
+                              ]
+                            },
+                            "card": {
+                              "type": [
+                                "object",
+                                "null"
+                              ],
+                              "properties": {
+                                "id": {
+                                  "type": "string",
+                                  "format": "uuid"
+                                },
+                                "authorName": {
+                                  "type": "string"
+                                },
+                                "authorAvatarUrl": {
+                                  "type": [
+                                    "string",
+                                    "null"
+                                  ]
+                                },
+                                "text": {
+                                  "type": [
+                                    "string",
+                                    "null"
+                                  ]
+                                },
+                                "thumbUrl": {
+                                  "type": [
+                                    "string",
+                                    "null"
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "id",
+                                "authorName",
+                                "authorAvatarUrl",
+                                "text",
+                                "thumbUrl"
+                              ]
+                            },
+                            "removed": {
+                              "type": "boolean"
+                            },
+                            "createdAt": {
+                              "type": "string",
+                              "format": "date-time"
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "clientId",
+                            "conversationId",
+                            "senderId",
+                            "type",
+                            "body",
+                            "picture",
+                            "card",
+                            "removed",
+                            "createdAt"
+                          ]
+                        },
+                        "unreadCount": {
+                          "type": "integer"
+                        },
+                        "isRequest": {
+                          "type": "boolean"
+                        },
+                        "isWaiting": {
+                          "type": "boolean"
+                        },
+                        "muted": {
+                          "type": "boolean"
+                        },
+                        "online": {
+                          "type": "boolean"
+                        },
+                        "otherReadAt": {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "format": "date-time"
+                        },
+                        "lastMessageAt": {
+                          "type": "string",
+                          "format": "date-time"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "other",
+                        "lastMessage",
+                        "unreadCount",
+                        "isRequest",
+                        "isWaiting",
+                        "muted",
+                        "online",
+                        "otherReadAt",
+                        "lastMessageAt"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not logged in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "PROFILE_NOT_OWNED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/messages/{id}": {
+      "delete": {
+        "tags": [
+          "Chat"
+        ],
+        "summary": "Delete a message for this side only",
+        "security": [
+          {
+            "userToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "X-Profile-Id",
+            "in": "header"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Done"
+          },
+          "401": {
+            "description": "Not logged in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "PROFILE_NOT_OWNED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/conversations/{id}/mute": {
+      "put": {
+        "tags": [
+          "Chat"
+        ],
+        "summary": "No push for this chat",
+        "security": [
+          {
+            "userToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "X-Profile-Id",
+            "in": "header"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "format": "uuid"
+                        },
+                        "other": {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "string",
+                              "format": "uuid"
+                            },
+                            "kind": {
+                              "type": "string",
+                              "enum": [
+                                "PET",
+                                "PAGE"
+                              ]
+                            },
+                            "handle": {
+                              "type": "string"
+                            },
+                            "name": {
+                              "type": "string"
+                            },
+                            "avatarUrl": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "ownerName": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "species": {
+                              "type": [
+                                "string",
+                                "null"
+                              ],
+                              "enum": [
+                                "CAT",
+                                "DOG",
+                                "BIRD",
+                                "RABBIT",
+                                "OTHER",
+                                null
+                              ]
+                            },
+                            "breed": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "pageCategory": {
+                              "type": [
+                                "string",
+                                "null"
+                              ],
+                              "enum": [
+                                "PET_SHOP",
+                                "FOOD_SELLER",
+                                "VET_CLINIC",
+                                "SHELTER",
+                                "GROOMER",
+                                "TRAINER",
+                                "OTHER",
+                                null
+                              ]
+                            },
+                            "verified": {
+                              "type": "boolean"
+                            },
+                            "isPrivate": {
+                              "type": "boolean"
+                            },
+                            "relation": {
+                              "type": "object",
+                              "properties": {
+                                "isOwn": {
+                                  "type": "boolean"
+                                },
+                                "follow": {
+                                  "type": "string",
+                                  "enum": [
+                                    "NONE",
+                                    "REQUESTED",
+                                    "FOLLOWING"
+                                  ]
+                                },
+                                "followsMe": {
+                                  "type": "boolean"
+                                },
+                                "friend": {
+                                  "type": "string",
+                                  "enum": [
+                                    "NONE",
+                                    "SENT",
+                                    "RECEIVED",
+                                    "FRIENDS"
+                                  ]
+                                },
+                                "muted": {
+                                  "type": "boolean"
+                                }
+                              },
+                              "required": [
+                                "isOwn",
+                                "follow",
+                                "followsMe",
+                                "friend",
+                                "muted"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "kind",
+                            "handle",
+                            "name",
+                            "avatarUrl",
+                            "ownerName",
+                            "species",
+                            "breed",
+                            "pageCategory",
+                            "verified",
+                            "isPrivate",
+                            "relation"
+                          ]
+                        },
+                        "lastMessage": {
+                          "type": [
+                            "object",
+                            "null"
+                          ],
+                          "properties": {
+                            "id": {
+                              "type": "string",
+                              "format": "uuid"
+                            },
+                            "clientId": {
+                              "type": "string"
+                            },
+                            "conversationId": {
+                              "type": "string",
+                              "format": "uuid"
+                            },
+                            "senderId": {
+                              "type": "string",
+                              "format": "uuid"
+                            },
+                            "type": {
+                              "type": "string",
+                              "enum": [
+                                "TEXT",
+                                "IMAGE",
+                                "POST",
+                                "LISTING",
+                                "STORY_REPLY",
+                                "PAYMENT_DETAILS",
+                                "PAYMENT_PROOF",
+                                "SYSTEM"
+                              ]
+                            },
+                            "body": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "picture": {
+                              "type": [
+                                "object",
+                                "null"
+                              ],
+                              "properties": {
+                                "id": {
+                                  "type": "string",
+                                  "format": "uuid"
+                                },
+                                "url": {
+                                  "type": "string"
+                                },
+                                "thumbUrl": {
+                                  "type": "string"
+                                },
+                                "width": {
+                                  "type": "integer"
+                                },
+                                "height": {
+                                  "type": "integer"
+                                }
+                              },
+                              "required": [
+                                "id",
+                                "url",
+                                "thumbUrl",
+                                "width",
+                                "height"
+                              ]
+                            },
+                            "card": {
+                              "type": [
+                                "object",
+                                "null"
+                              ],
+                              "properties": {
+                                "id": {
+                                  "type": "string",
+                                  "format": "uuid"
+                                },
+                                "authorName": {
+                                  "type": "string"
+                                },
+                                "authorAvatarUrl": {
+                                  "type": [
+                                    "string",
+                                    "null"
+                                  ]
+                                },
+                                "text": {
+                                  "type": [
+                                    "string",
+                                    "null"
+                                  ]
+                                },
+                                "thumbUrl": {
+                                  "type": [
+                                    "string",
+                                    "null"
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "id",
+                                "authorName",
+                                "authorAvatarUrl",
+                                "text",
+                                "thumbUrl"
+                              ]
+                            },
+                            "removed": {
+                              "type": "boolean"
+                            },
+                            "createdAt": {
+                              "type": "string",
+                              "format": "date-time"
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "clientId",
+                            "conversationId",
+                            "senderId",
+                            "type",
+                            "body",
+                            "picture",
+                            "card",
+                            "removed",
+                            "createdAt"
+                          ]
+                        },
+                        "unreadCount": {
+                          "type": "integer"
+                        },
+                        "isRequest": {
+                          "type": "boolean"
+                        },
+                        "isWaiting": {
+                          "type": "boolean"
+                        },
+                        "muted": {
+                          "type": "boolean"
+                        },
+                        "online": {
+                          "type": "boolean"
+                        },
+                        "otherReadAt": {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "format": "date-time"
+                        },
+                        "lastMessageAt": {
+                          "type": "string",
+                          "format": "date-time"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "other",
+                        "lastMessage",
+                        "unreadCount",
+                        "isRequest",
+                        "isWaiting",
+                        "muted",
+                        "online",
+                        "otherReadAt",
+                        "lastMessageAt"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not logged in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "PROFILE_NOT_OWNED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Chat"
+        ],
+        "summary": "Push again",
+        "security": [
+          {
+            "userToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "X-Profile-Id",
+            "in": "header"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "format": "uuid"
+                        },
+                        "other": {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "string",
+                              "format": "uuid"
+                            },
+                            "kind": {
+                              "type": "string",
+                              "enum": [
+                                "PET",
+                                "PAGE"
+                              ]
+                            },
+                            "handle": {
+                              "type": "string"
+                            },
+                            "name": {
+                              "type": "string"
+                            },
+                            "avatarUrl": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "ownerName": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "species": {
+                              "type": [
+                                "string",
+                                "null"
+                              ],
+                              "enum": [
+                                "CAT",
+                                "DOG",
+                                "BIRD",
+                                "RABBIT",
+                                "OTHER",
+                                null
+                              ]
+                            },
+                            "breed": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "pageCategory": {
+                              "type": [
+                                "string",
+                                "null"
+                              ],
+                              "enum": [
+                                "PET_SHOP",
+                                "FOOD_SELLER",
+                                "VET_CLINIC",
+                                "SHELTER",
+                                "GROOMER",
+                                "TRAINER",
+                                "OTHER",
+                                null
+                              ]
+                            },
+                            "verified": {
+                              "type": "boolean"
+                            },
+                            "isPrivate": {
+                              "type": "boolean"
+                            },
+                            "relation": {
+                              "type": "object",
+                              "properties": {
+                                "isOwn": {
+                                  "type": "boolean"
+                                },
+                                "follow": {
+                                  "type": "string",
+                                  "enum": [
+                                    "NONE",
+                                    "REQUESTED",
+                                    "FOLLOWING"
+                                  ]
+                                },
+                                "followsMe": {
+                                  "type": "boolean"
+                                },
+                                "friend": {
+                                  "type": "string",
+                                  "enum": [
+                                    "NONE",
+                                    "SENT",
+                                    "RECEIVED",
+                                    "FRIENDS"
+                                  ]
+                                },
+                                "muted": {
+                                  "type": "boolean"
+                                }
+                              },
+                              "required": [
+                                "isOwn",
+                                "follow",
+                                "followsMe",
+                                "friend",
+                                "muted"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "kind",
+                            "handle",
+                            "name",
+                            "avatarUrl",
+                            "ownerName",
+                            "species",
+                            "breed",
+                            "pageCategory",
+                            "verified",
+                            "isPrivate",
+                            "relation"
+                          ]
+                        },
+                        "lastMessage": {
+                          "type": [
+                            "object",
+                            "null"
+                          ],
+                          "properties": {
+                            "id": {
+                              "type": "string",
+                              "format": "uuid"
+                            },
+                            "clientId": {
+                              "type": "string"
+                            },
+                            "conversationId": {
+                              "type": "string",
+                              "format": "uuid"
+                            },
+                            "senderId": {
+                              "type": "string",
+                              "format": "uuid"
+                            },
+                            "type": {
+                              "type": "string",
+                              "enum": [
+                                "TEXT",
+                                "IMAGE",
+                                "POST",
+                                "LISTING",
+                                "STORY_REPLY",
+                                "PAYMENT_DETAILS",
+                                "PAYMENT_PROOF",
+                                "SYSTEM"
+                              ]
+                            },
+                            "body": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "picture": {
+                              "type": [
+                                "object",
+                                "null"
+                              ],
+                              "properties": {
+                                "id": {
+                                  "type": "string",
+                                  "format": "uuid"
+                                },
+                                "url": {
+                                  "type": "string"
+                                },
+                                "thumbUrl": {
+                                  "type": "string"
+                                },
+                                "width": {
+                                  "type": "integer"
+                                },
+                                "height": {
+                                  "type": "integer"
+                                }
+                              },
+                              "required": [
+                                "id",
+                                "url",
+                                "thumbUrl",
+                                "width",
+                                "height"
+                              ]
+                            },
+                            "card": {
+                              "type": [
+                                "object",
+                                "null"
+                              ],
+                              "properties": {
+                                "id": {
+                                  "type": "string",
+                                  "format": "uuid"
+                                },
+                                "authorName": {
+                                  "type": "string"
+                                },
+                                "authorAvatarUrl": {
+                                  "type": [
+                                    "string",
+                                    "null"
+                                  ]
+                                },
+                                "text": {
+                                  "type": [
+                                    "string",
+                                    "null"
+                                  ]
+                                },
+                                "thumbUrl": {
+                                  "type": [
+                                    "string",
+                                    "null"
+                                  ]
+                                }
+                              },
+                              "required": [
+                                "id",
+                                "authorName",
+                                "authorAvatarUrl",
+                                "text",
+                                "thumbUrl"
+                              ]
+                            },
+                            "removed": {
+                              "type": "boolean"
+                            },
+                            "createdAt": {
+                              "type": "string",
+                              "format": "date-time"
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "clientId",
+                            "conversationId",
+                            "senderId",
+                            "type",
+                            "body",
+                            "picture",
+                            "card",
+                            "removed",
+                            "createdAt"
+                          ]
+                        },
+                        "unreadCount": {
+                          "type": "integer"
+                        },
+                        "isRequest": {
+                          "type": "boolean"
+                        },
+                        "isWaiting": {
+                          "type": "boolean"
+                        },
+                        "muted": {
+                          "type": "boolean"
+                        },
+                        "online": {
+                          "type": "boolean"
+                        },
+                        "otherReadAt": {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "format": "date-time"
+                        },
+                        "lastMessageAt": {
+                          "type": "string",
+                          "format": "date-time"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "other",
+                        "lastMessage",
+                        "unreadCount",
+                        "isRequest",
+                        "isWaiting",
+                        "muted",
+                        "online",
+                        "otherReadAt",
+                        "lastMessageAt"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not logged in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "PROFILE_NOT_OWNED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/notifications": {
+      "get": {
+        "tags": [
+          "Notifications"
+        ],
+        "summary": "For all own profiles, newest first",
+        "security": [
+          {
+            "userToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 300
+            },
+            "required": false,
+            "name": "cursor",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50,
+              "default": 20
+            },
+            "required": false,
+            "name": "limit",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "type": {
+                            "type": "string",
+                            "enum": [
+                              "FOLLOW",
+                              "FRIEND_REQUEST",
+                              "FRIEND_ACCEPTED",
+                              "POST_REACTION",
+                              "COMMENT",
+                              "COMMENT_REPLY",
+                              "MENTION",
+                              "EVENT_REMINDER",
+                              "EVENT_CHANGED",
+                              "LISTING_APPROVED",
+                              "LISTING_REJECTED",
+                              "LISTING_EXPIRING",
+                              "LOST_PET_NEARBY",
+                              "SUBSCRIPTION",
+                              "MODERATION",
+                              "ANNOUNCEMENT"
+                            ]
+                          },
+                          "profileId": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "format": "uuid"
+                          },
+                          "actor": {
+                            "type": [
+                              "object",
+                              "null"
+                            ],
+                            "properties": {
+                              "id": {
+                                "type": "string",
+                                "format": "uuid"
+                              },
+                              "name": {
+                                "type": "string"
+                              },
+                              "avatarUrl": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "name",
+                              "avatarUrl"
+                            ]
+                          },
+                          "othersCount": {
+                            "type": "integer"
+                          },
+                          "entityType": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "entityId": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "format": "uuid"
+                          },
+                          "title": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "body": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "read": {
+                            "type": "boolean"
+                          },
+                          "createdAt": {
+                            "type": "string",
+                            "format": "date-time"
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "type",
+                          "profileId",
+                          "actor",
+                          "othersCount",
+                          "entityType",
+                          "entityId",
+                          "title",
+                          "body",
+                          "read",
+                          "createdAt"
+                        ]
+                      }
+                    },
+                    "meta": {
+                      "type": "object",
+                      "properties": {
+                        "nextCursor": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "nextCursor"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not logged in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/notifications/read": {
+      "post": {
+        "tags": [
+          "Notifications"
+        ],
+        "summary": "Mark one, or all up to a moment, as read",
+        "security": [
+          {
+            "userToken": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "before": {
+                    "type": "string",
+                    "format": "date-time"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Done"
+          },
+          "400": {
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not logged in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/counters": {
+      "get": {
+        "tags": [
+          "Notifications"
+        ],
+        "summary": "Unread numbers for the badges",
+        "security": [
+          {
+            "userToken": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "notifications": {
+                          "type": "integer"
+                        },
+                        "profiles": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "profileId": {
+                                "type": "string",
+                                "format": "uuid"
+                              },
+                              "chats": {
+                                "type": "integer"
+                              },
+                              "requests": {
+                                "type": "integer"
+                              }
+                            },
+                            "required": [
+                              "profileId",
+                              "chats",
+                              "requests"
+                            ]
+                          }
+                        }
+                      },
+                      "required": [
+                        "notifications",
+                        "profiles"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not logged in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/me/push-settings": {
+      "get": {
+        "tags": [
+          "Notifications"
+        ],
+        "summary": "Which push messages are on",
+        "security": [
+          {
+            "userToken": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "MESSAGES": {
+                          "type": "boolean"
+                        },
+                        "FRIENDS": {
+                          "type": "boolean"
+                        },
+                        "REACTIONS": {
+                          "type": "boolean"
+                        },
+                        "COMMENTS": {
+                          "type": "boolean"
+                        },
+                        "ANNOUNCEMENTS": {
+                          "type": "boolean"
+                        }
+                      }
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not logged in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "Notifications"
+        ],
+        "summary": "Turn push messages on or off",
+        "security": [
+          {
+            "userToken": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "MESSAGES": {
+                    "type": "boolean"
+                  },
+                  "FRIENDS": {
+                    "type": "boolean"
+                  },
+                  "REACTIONS": {
+                    "type": "boolean"
+                  },
+                  "COMMENTS": {
+                    "type": "boolean"
+                  },
+                  "ANNOUNCEMENTS": {
+                    "type": "boolean"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "MESSAGES": {
+                          "type": "boolean"
+                        },
+                        "FRIENDS": {
+                          "type": "boolean"
+                        },
+                        "REACTIONS": {
+                          "type": "boolean"
+                        },
+                        "COMMENTS": {
+                          "type": "boolean"
+                        },
+                        "ANNOUNCEMENTS": {
+                          "type": "boolean"
+                        }
+                      }
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not logged in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/me/devices": {
+      "put": {
+        "tags": [
+          "Notifications"
+        ],
+        "summary": "Register this phone for push",
+        "security": [
+          {
+            "userToken": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "token": {
+                    "type": "string",
+                    "minLength": 10,
+                    "maxLength": 4096
+                  },
+                  "platform": {
+                    "type": "string",
+                    "enum": [
+                      "ANDROID",
+                      "IOS"
+                    ]
+                  }
+                },
+                "required": [
+                  "token",
+                  "platform"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Done"
+          },
+          "400": {
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not logged in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/me/devices/remove": {
+      "post": {
+        "tags": [
+          "Notifications"
+        ],
+        "summary": "No more push to this phone",
+        "security": [
+          {
+            "userToken": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "token": {
+                    "type": "string",
+                    "minLength": 10,
+                    "maxLength": 4096
+                  }
+                },
+                "required": [
+                  "token"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Done"
+          },
+          "400": {
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
                 }
               }
             }
@@ -17921,7 +21853,8 @@
                       "PROFILE",
                       "POST",
                       "COMMENT",
-                      "STORY"
+                      "STORY",
+                      "MESSAGE"
                     ]
                   },
                   "targetId": {

@@ -15,7 +15,7 @@ import { SeverityBadge } from "./severity-badge";
 const { OPEN, ACTIONED, DISMISSED } = reportStatusNames;
 const statuses = { OPEN, ACTIONED, DISMISSED };
 
-const contentTarget: Record<string, string> = contentNames;
+const contentTarget: Record<string, string> = { ...contentNames, MESSAGE: "Message" };
 
 export function ReportsTable() {
   const { values, page, set } = useFilters("status", "reason");
