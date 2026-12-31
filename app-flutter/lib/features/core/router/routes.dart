@@ -25,6 +25,13 @@ abstract final class Routes {
   static const reels = '/reels';
   static const profile = '/profile';
 
+  static const newPost = '/new/post';
+  static const newStory = '/new/story';
+  static const saved = '/saved';
+  static String post(String id) => '/post/$id';
+  static String editPost(String id) => '/post/$id/edit';
+  static String tag(String tag) => '/tag/${Uri.encodeComponent(tag)}';
+
   static const search = '/search';
   static const requests = '/requests';
   static const newPet = '/new/pet';

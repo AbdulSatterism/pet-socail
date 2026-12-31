@@ -6,6 +6,9 @@ import '../../../auth/data/models.dart';
 import '../../../auth/presentation/providers/session.dart';
 import '../../../core/services/app_storage.dart';
 import '../../../core/services/dio_client.dart';
+import '../../../posts/presentation/providers/comments.dart';
+import '../../../posts/presentation/providers/posts.dart';
+import '../../../stories/presentation/providers/stories.dart';
 import '../../data/models.dart';
 import 'paged_list.dart';
 
@@ -75,13 +78,11 @@ class ProfileDetail extends _$ProfileDetail {
       ..invalidate(profileListProvider)
       ..invalidate(suggestedProvider)
       ..invalidate(recentProfilesProvider)
+      ..invalidate(postListProvider)
+      ..invalidate(commentListProvider)
+      ..invalidate(storyRowProvider)
       ..invalidate(profileDetailProvider);
   });
-
-  Future<void> report(ReportReason reason, String details) => _client.post<void>(
-    '/reports',
-    body: {'target': 'PROFILE', 'targetId': id, 'reason': reason.code, 'details': details},
-  );
 
   Future<void> _apply(Future<Json> request) async {
     final profile = Profile.fromJson(await request);
@@ -97,6 +98,23 @@ class ProfileDetail extends _$ProfileDetail {
     await _apply(request);
     ref.invalidate(profileListProvider);
   });
+}
+
+typedef ReportSender =
+    Future<void> Function(ReportTarget target, String id, ReportReason reason, String details);
+
+@Riverpod(keepAlive: true)
+ReportSender sendReport(Ref ref) {
+  final client = ref.watch(dioClientProvider);
+  return (target, id, reason, details) => client.post<void>(
+    '/reports',
+    body: {
+      'target': target.code,
+      'targetId': id,
+      'reason': reason.code,
+      'details': details,
+    },
+  );
 }
 
 @riverpod

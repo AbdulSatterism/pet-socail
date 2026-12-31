@@ -6,7 +6,7 @@
   "tabReels": "Reels",
   "tabProfile": "Profile",
   "homeEmptyTitle": "No posts yet",
-  "homeEmptyBody": "Posts from pets will show up here.",
+  "homeEmptyBody": "Follow other pets or share your first post.",
   "eventsEmptyTitle": "No events yet",
   "eventsEmptyBody": "Pet meetups near you will show up here.",
   "petHubEmptyTitle": "No listings yet",
@@ -342,5 +342,204 @@
       }
     }
   },
-  "restoreButton": "Keep my account"
+  "restoreButton": "Keep my account",
+  "errorCommentsLocked": "Comments are closed on this post.",
+  "errorPicture": "This picture could not be used. Choose another one.",
+  "shareHint": "Share a bark or meow...",
+  "postNew": "Create post",
+  "postEdit": "Edit post",
+  "postHint": "What has your pet been up to?",
+  "postPublish": "Publish",
+  "postDelete": "Delete post",
+  "postDeleteQuestion": "Delete this post?",
+  "postDeleted": "The post is deleted.",
+  "postOne": "Post",
+  "postGone": "This post is not available.",
+  "postEdited": "edited",
+  "picturesAdd": "Add photos",
+  "pictureRemove": "Remove photo {number}",
+  "@pictureRemove": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "pictureOf": "Photo {number} of {count}",
+  "@pictureOf": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "picturesMax": "{count} of 10 photos",
+  "@picturesMax": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "audience": "Who can see it",
+  "audienceName": "{audience, select, PUBLIC{Everyone} FOLLOWERS{Followers} other{Friends}}",
+  "@audienceName": {
+    "placeholders": {
+      "audience": {
+        "type": "String"
+      }
+    }
+  },
+  "commentsAllowed": "Allow comments",
+  "discardTitle": "Discard this post?",
+  "discard": "Discard",
+  "keepEditing": "Keep editing",
+  "delete": "Delete",
+  "edit": "Edit",
+  "more": "more",
+  "less": "less",
+  "share": "Share",
+  "uploadPost": "Publishing your post",
+  "uploadStory": "Publishing your story",
+  "uploadStep": "Photo {number} of {count}",
+  "@uploadStep": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "uploadWaiting": "No connection. Trying again…",
+  "uploadFailed": "This was not published.",
+  "paw": "Give a paw",
+  "pawUndo": "Take the paw back",
+  "pawCount": "{count, plural, =1{1 paw} other{{count} paws}}",
+  "@pawCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "commentCount": "{count, plural, =1{1 comment} other{{count} comments}}",
+  "@commentCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "save_post": "Save post",
+  "unsave_post": "Remove from saved",
+  "reactions": "Reactions",
+  "likedBy": "Liked by",
+  "reactionsEmpty": "No paws yet",
+  "comments": "Comments",
+  "commentsEmptyTitle": "No comments yet",
+  "commentsEmptyBody": "Be the first to say something.",
+  "commentAs": "Comment as {name}...",
+  "@commentAs": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "replyAs": "Reply as {name}...",
+  "@replyAs": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "replyingTo": "Replying to {name}",
+  "@replyingTo": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "reply": "Reply",
+  "send": "Send",
+  "repliesView": "{count, plural, =1{View 1 reply} other{View {count} replies}}",
+  "@repliesView": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "repliesMore": "View more replies",
+  "repliesHide": "Hide replies",
+  "commentDelete": "Delete comment",
+  "timeNow": "now",
+  "timeMinutes": "{count}m",
+  "@timeMinutes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "timeHours": "{count}h",
+  "@timeHours": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "timeDays": "{count}d",
+  "@timeDays": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "saved_title": "Saved posts",
+  "savedEmptyBody": "Posts you save will show up here.",
+  "searchPosts": "Posts",
+  "storyYours": "Your story",
+  "storyAdd": "Add to your story",
+  "storyNew": "New story",
+  "storyCaption": "Text on the story (optional)",
+  "storyShare": "Share for 24 hours",
+  "storyOf": "Story of {name}",
+  "@storyOf": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "storySeenBy": "{count, plural, =0{Nobody has seen it yet} =1{Seen by 1} other{Seen by {count}}}",
+  "@storySeenBy": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "storyViewers": "Seen by",
+  "storyDelete": "Delete story",
+  "storyNext": "Next story",
+  "storyPrevious": "Previous story",
+  "close": "Close",
+  "aboutProfile": "More about {name}",
+  "@aboutProfile": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  }
 }

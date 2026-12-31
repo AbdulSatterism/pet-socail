@@ -57,7 +57,7 @@ const router = express.Router();
 router.post(
   '/presign',
   requireUser,
-  rateLimit({ name: 'upload', limit: 100, windowSeconds: 3600 }),
+  rateLimit({ name: 'upload', limit: 300, windowSeconds: 3600 }),
   async (req, res) => {
     const { sizeBytes } = presignSchema.parse(req.body);
     respond(

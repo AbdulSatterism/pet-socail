@@ -8,6 +8,7 @@ import '../../../../l10n/app_localizations.dart';
 import '../../../core/data/constants/color_constants.dart';
 import '../../../core/presentation/widgets/state_views.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../posts/presentation/widgets/post_grid.dart';
 import '../../data/models.dart';
 import '../providers/social.dart';
 import '../widgets/profile_list_view.dart';
@@ -53,7 +54,7 @@ class _SearchPageState extends ConsumerState<SearchPage> {
     // Kept while the page is open, so remembering works from the results too.
     ref.watch(recentProfilesProvider);
     return DefaultTabController(
-      length: 2,
+      length: 3,
       child: Scaffold(
         appBar: AppBar(
           titleSpacing: 0,
@@ -93,6 +94,7 @@ class _SearchPageState extends ConsumerState<SearchPage> {
                   tabs: [
                     Tab(text: l10n.searchPets),
                     Tab(text: l10n.searchPages),
+                    Tab(text: l10n.searchPosts),
                   ],
                 ),
         ),
@@ -110,6 +112,14 @@ class _SearchPageState extends ConsumerState<SearchPage> {
                       emptyBody: l10n.searchEmptyBody,
                       onOpen: _remember,
                     ),
+                  PostGrid(
+                    path: Uri(
+                      path: '/search/posts',
+                      queryParameters: {'q': _query},
+                    ).toString(),
+                    emptyTitle: l10n.searchEmptyTitle,
+                    emptyBody: l10n.searchEmptyBody,
+                  ),
                 ],
               ),
       ),

@@ -11,20 +11,21 @@ import '../../../core/presentation/widgets/run_action.dart';
 import '../../data/models.dart';
 import '../providers/social.dart';
 
-Future<void> showReportSheet(BuildContext context, Profile profile) async {
+Future<void> showReportSheet(BuildContext context, ReportTarget target, String id) async {
   final l10n = AppLocalizations.of(context);
   final sent = await showAppSheet<bool>(
     context,
     title: l10n.reportTitle,
-    builder: (_) => _ReportForm(profileId: profile.id),
+    builder: (_) => _ReportForm(target: target, id: id),
   );
   if ((sent ?? false) && context.mounted) showNotice(context, l10n.reportDone);
 }
 
 class _ReportForm extends ConsumerStatefulWidget {
-  const _ReportForm({required this.profileId});
+  const _ReportForm({required this.target, required this.id});
 
-  final String profileId;
+  final ReportTarget target;
+  final String id;
 
   @override
   ConsumerState<_ReportForm> createState() => _ReportFormState();
@@ -45,8 +46,11 @@ class _ReportFormState extends ConsumerState<_ReportForm> with FormAction {
     setState(() => _checked = true);
     final reason = _reason;
     if (reason == null) return;
-    final report = ref.read(profileDetailProvider(widget.profileId).notifier).report;
-    if (await submit(() => report(reason, _details.text.trim())) && mounted) {
+    final send = ref.read(sendReportProvider);
+    final sent = await submit(
+      () => send(widget.target, widget.id, reason, _details.text.trim()),
+    );
+    if (sent && mounted) {
       Navigator.of(context).pop(true);
     }
   }
@@ -54,8 +58,6 @@ class _ReportFormState extends ConsumerState<_ReportForm> with FormAction {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    // Keeps the provider while the sheet is open.
-    ref.watch(profileDetailProvider(widget.profileId));
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [

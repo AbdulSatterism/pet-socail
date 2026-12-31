@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
+import '../../../l10n/app_localizations.dart';
 import '../../auth/data/models.dart';
 import '../../auth/presentation/pages/code_page.dart';
 import '../../auth/presentation/pages/email_page.dart';
@@ -18,6 +19,10 @@ import '../../auth/presentation/providers/session.dart';
 import '../../events/presentation/pages/events_page.dart';
 import '../../home/presentation/pages/home_page.dart';
 import '../../pethub/presentation/pages/pet_hub_page.dart';
+import '../../posts/presentation/pages/composer_page.dart';
+import '../../posts/presentation/pages/post_grid_page.dart';
+import '../../posts/presentation/pages/post_page.dart';
+import '../../posts/presentation/providers/posts.dart';
 import '../../profile/presentation/pages/profile_page.dart';
 import '../../reels/presentation/pages/reels_page.dart';
 import '../../settings/presentation/pages/blocked_page.dart';
@@ -30,6 +35,7 @@ import '../../social/presentation/pages/profile_form_page.dart';
 import '../../social/presentation/pages/requests_page.dart';
 import '../../social/presentation/pages/search_page.dart';
 import '../../social/presentation/pages/ties_page.dart';
+import '../../stories/presentation/pages/story_composer_page.dart';
 import '../presentation/widgets/app_shell.dart';
 import 'routes.dart';
 
@@ -103,9 +109,19 @@ GoRouter router(Ref ref) {
   StatefulShellBranch tab(String path, GoRouterWidgetBuilder builder) =>
       StatefulShellBranch(routes: [GoRoute(path: path, builder: builder)]);
 
+  String? waiting;
   final router = GoRouter(
     refreshListenable: changes,
-    redirect: (_, state) => redirectFor(session(), state.uri.path),
+    redirect: (_, state) {
+      final path = state.uri.path;
+      final target = redirectFor(session(), path);
+      // A shared link that arrives before the session is read opens afterwards.
+      if (target == Routes.splash && path.startsWith('/post/')) waiting = path;
+      if (target != Routes.home || waiting == null) return target;
+      final link = waiting;
+      waiting = null;
+      return link;
+    },
     routes: [
       GoRoute(path: Routes.splash, builder: (_, _) => const SplashPage()),
       GoRoute(path: Routes.welcome, builder: (_, _) => const WelcomePage()),
@@ -151,6 +167,43 @@ GoRouter router(Ref ref) {
         routes: [GoRoute(path: 'pet', builder: (_, _) => const PetSetupPage())],
       ),
       GoRoute(path: Routes.restore, builder: (_, _) => const RestorePage()),
+      GoRoute(path: Routes.newPost, builder: (_, _) => const ComposerPage()),
+      GoRoute(path: Routes.newStory, builder: (_, _) => const StoryComposerPage()),
+      GoRoute(
+        path: Routes.saved,
+        builder: (context, _) {
+          final l10n = AppLocalizations.of(context);
+          return PostGridPage(
+            title: l10n.saved_title,
+            path: '/saved',
+            emptyBody: l10n.savedEmptyBody,
+          );
+        },
+      ),
+      GoRoute(
+        path: '/tag/:tag',
+        builder: (_, state) {
+          final tag = state.pathParameters['tag']!;
+          return PostGridPage(
+            title: '#$tag',
+            path: '/hashtags/${Uri.encodeComponent(tag)}/posts',
+          );
+        },
+      ),
+      GoRoute(
+        path: '/post/:id',
+        builder: (_, state) => PostPage(id: state.pathParameters['id']!),
+        routes: [
+          GoRoute(
+            path: 'edit',
+            builder: (_, state) =>
+                switch (ref.read(postStoreProvider)[state.pathParameters['id']]) {
+                  final post? => ComposerPage(post: post),
+                  null => PostPage(id: state.pathParameters['id']!),
+                },
+          ),
+        ],
+      ),
       GoRoute(path: Routes.search, builder: (_, _) => const SearchPage()),
       GoRoute(path: Routes.requests, builder: (_, _) => const RequestsPage()),
       GoRoute(

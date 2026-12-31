@@ -71,10 +71,9 @@ class ProfileTilesSkeleton extends StatelessWidget {
   const ProfileTilesSkeleton({super.key});
 
   @override
-  Widget build(BuildContext context) => ListView(
-    physics: const NeverScrollableScrollPhysics(),
+  Widget build(BuildContext context) => Column(
     children: [
-      for (var i = 0; i < 8; i++)
+      for (var i = 0; i < 6; i++)
         const ListTile(
           contentPadding: EdgeInsets.symmetric(horizontal: AppSizes.sidePadding),
           leading: AppSkeleton(width: 40, height: 40, radius: 20),

@@ -28,7 +28,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get homeEmptyTitle => 'No posts yet';
 
   @override
-  String get homeEmptyBody => 'Posts from pets will show up here.';
+  String get homeEmptyBody => 'Follow other pets or share your first post.';
 
   @override
   String get eventsEmptyTitle => 'No events yet';
@@ -774,4 +774,291 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get restoreButton => 'Keep my account';
+
+  @override
+  String get errorCommentsLocked => 'Comments are closed on this post.';
+
+  @override
+  String get errorPicture =>
+      'This picture could not be used. Choose another one.';
+
+  @override
+  String get shareHint => 'Share a bark or meow...';
+
+  @override
+  String get postNew => 'Create post';
+
+  @override
+  String get postEdit => 'Edit post';
+
+  @override
+  String get postHint => 'What has your pet been up to?';
+
+  @override
+  String get postPublish => 'Publish';
+
+  @override
+  String get postDelete => 'Delete post';
+
+  @override
+  String get postDeleteQuestion => 'Delete this post?';
+
+  @override
+  String get postDeleted => 'The post is deleted.';
+
+  @override
+  String get postOne => 'Post';
+
+  @override
+  String get postGone => 'This post is not available.';
+
+  @override
+  String get postEdited => 'edited';
+
+  @override
+  String get picturesAdd => 'Add photos';
+
+  @override
+  String pictureRemove(int number) {
+    return 'Remove photo $number';
+  }
+
+  @override
+  String pictureOf(int number, int count) {
+    return 'Photo $number of $count';
+  }
+
+  @override
+  String picturesMax(int count) {
+    return '$count of 10 photos';
+  }
+
+  @override
+  String get audience => 'Who can see it';
+
+  @override
+  String audienceName(String audience) {
+    String _temp0 = intl.Intl.selectLogic(audience, {
+      'PUBLIC': 'Everyone',
+      'FOLLOWERS': 'Followers',
+      'other': 'Friends',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get commentsAllowed => 'Allow comments';
+
+  @override
+  String get discardTitle => 'Discard this post?';
+
+  @override
+  String get discard => 'Discard';
+
+  @override
+  String get keepEditing => 'Keep editing';
+
+  @override
+  String get delete => 'Delete';
+
+  @override
+  String get edit => 'Edit';
+
+  @override
+  String get more => 'more';
+
+  @override
+  String get less => 'less';
+
+  @override
+  String get share => 'Share';
+
+  @override
+  String get uploadPost => 'Publishing your post';
+
+  @override
+  String get uploadStory => 'Publishing your story';
+
+  @override
+  String uploadStep(int number, int count) {
+    return 'Photo $number of $count';
+  }
+
+  @override
+  String get uploadWaiting => 'No connection. Trying again…';
+
+  @override
+  String get uploadFailed => 'This was not published.';
+
+  @override
+  String get paw => 'Give a paw';
+
+  @override
+  String get pawUndo => 'Take the paw back';
+
+  @override
+  String pawCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count paws',
+      one: '1 paw',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String commentCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count comments',
+      one: '1 comment',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get save_post => 'Save post';
+
+  @override
+  String get unsave_post => 'Remove from saved';
+
+  @override
+  String get reactions => 'Reactions';
+
+  @override
+  String get likedBy => 'Liked by';
+
+  @override
+  String get reactionsEmpty => 'No paws yet';
+
+  @override
+  String get comments => 'Comments';
+
+  @override
+  String get commentsEmptyTitle => 'No comments yet';
+
+  @override
+  String get commentsEmptyBody => 'Be the first to say something.';
+
+  @override
+  String commentAs(String name) {
+    return 'Comment as $name...';
+  }
+
+  @override
+  String replyAs(String name) {
+    return 'Reply as $name...';
+  }
+
+  @override
+  String replyingTo(String name) {
+    return 'Replying to $name';
+  }
+
+  @override
+  String get reply => 'Reply';
+
+  @override
+  String get send => 'Send';
+
+  @override
+  String repliesView(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'View $count replies',
+      one: 'View 1 reply',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get repliesMore => 'View more replies';
+
+  @override
+  String get repliesHide => 'Hide replies';
+
+  @override
+  String get commentDelete => 'Delete comment';
+
+  @override
+  String get timeNow => 'now';
+
+  @override
+  String timeMinutes(int count) {
+    return '${count}m';
+  }
+
+  @override
+  String timeHours(int count) {
+    return '${count}h';
+  }
+
+  @override
+  String timeDays(int count) {
+    return '${count}d';
+  }
+
+  @override
+  String get saved_title => 'Saved posts';
+
+  @override
+  String get savedEmptyBody => 'Posts you save will show up here.';
+
+  @override
+  String get searchPosts => 'Posts';
+
+  @override
+  String get storyYours => 'Your story';
+
+  @override
+  String get storyAdd => 'Add to your story';
+
+  @override
+  String get storyNew => 'New story';
+
+  @override
+  String get storyCaption => 'Text on the story (optional)';
+
+  @override
+  String get storyShare => 'Share for 24 hours';
+
+  @override
+  String storyOf(String name) {
+    return 'Story of $name';
+  }
+
+  @override
+  String storySeenBy(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Seen by $count',
+      one: 'Seen by 1',
+      zero: 'Nobody has seen it yet',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get storyViewers => 'Seen by';
+
+  @override
+  String get storyDelete => 'Delete story';
+
+  @override
+  String get storyNext => 'Next story';
+
+  @override
+  String get storyPrevious => 'Previous story';
+
+  @override
+  String get close => 'Close';
+
+  @override
+  String aboutProfile(String name) {
+    return 'More about $name';
+  }
 }

@@ -26,6 +26,7 @@ class SettingsPage extends ConsumerWidget {
       ),
       body: ListView(
         children: [
+          row(Iconsax.archive_tick_copy, l10n.saved_title, () => context.push(Routes.saved)),
           row(Iconsax.user_edit_copy, l10n.settingsOwner, () => context.push(Routes.editOwner)),
           row(Iconsax.lock_1_copy, l10n.settingsPrivacy, () => context.push(Routes.privacy)),
           row(Iconsax.slash_copy, l10n.settingsBlocked, () => context.push(Routes.blocked)),

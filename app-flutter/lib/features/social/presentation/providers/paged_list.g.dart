@@ -53,7 +53,7 @@ final class ProfileListProvider
   }
 }
 
-String _$profileListHash() => r'8c24096db29f04073cc9ec82f5b85272ebeb9ad5';
+String _$profileListHash() => r'3dbb413a2926e8befedaf0ccbef4ad2ab3355cef';
 
 /// Profiles from any list of the API, such as `/profiles/x/followers`.
 

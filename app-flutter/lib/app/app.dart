@@ -5,6 +5,7 @@ import '../features/auth/presentation/providers/session.dart';
 import '../features/core/router/go_route.dart';
 import '../features/core/services/socket_service.dart';
 import '../features/core/theme/app_theme.dart';
+import '../features/posts/presentation/providers/publisher.dart';
 import '../l10n/app_localizations.dart';
 
 class BarkSocialApp extends ConsumerStatefulWidget {
@@ -21,7 +22,10 @@ class _BarkSocialAppState extends ConsumerState<BarkSocialApp> {
   void initState() {
     super.initState();
     _lifecycle = AppLifecycleListener(
-      onResume: () => ref.read(sessionProvider.notifier).refresh(),
+      onResume: () {
+        ref.read(sessionProvider.notifier).refresh();
+        ref.read(publisherProvider.notifier).retryLost();
+      },
     );
   }
 
@@ -33,6 +37,8 @@ class _BarkSocialAppState extends ConsumerState<BarkSocialApp> {
 
   @override
   Widget build(BuildContext context) {
+    // Uploads go on whatever page is open.
+    ref.listen(publisherProvider, (_, _) {});
     // The live connection exists exactly as long as a login.
     final signedIn = ref.watch(sessionProvider.select((s) => s.value is SignedIn));
     if (signedIn) {

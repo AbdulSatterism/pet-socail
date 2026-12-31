@@ -3,7 +3,6 @@ import 'package:go_router/go_router.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../../app/config/env.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../auth/data/models.dart';
 import '../../../auth/presentation/providers/session.dart';
@@ -11,10 +10,16 @@ import '../../../core/data/constants/color_constants.dart';
 import '../../../core/presentation/widgets/app_avatar.dart';
 import '../../../core/presentation/widgets/app_button.dart';
 import '../../../core/presentation/widgets/app_skeleton.dart';
+import '../../../core/presentation/widgets/paged_view.dart';
 import '../../../core/presentation/widgets/run_action.dart';
 import '../../../core/presentation/widgets/state_views.dart';
 import '../../../core/router/routes.dart';
 import '../../../core/theme/app_theme.dart';
+import '../../../posts/presentation/widgets/post_grid.dart';
+import '../../../stories/data/models.dart';
+import '../../../stories/presentation/pages/story_viewer.dart';
+import '../../../stories/presentation/providers/stories.dart';
+import '../../../stories/presentation/widgets/story_ring.dart';
 import '../../data/models.dart';
 import '../providers/social.dart';
 import 'profile_actions.dart';
@@ -50,61 +55,65 @@ class ProfileView extends ConsumerWidget {
     final hidden =
         own &&
         (ref.watch(meProvider)?.profiles.any((p) => p.id == id && p.hidden) ?? false);
-    return RefreshIndicator(
-      onRefresh: () async {
-        ref.invalidate(provider);
-        await ref.read(provider.future).then((_) {}, onError: (_) {});
-      },
-      child: ListView(
-        padding: const EdgeInsets.all(AppSizes.sidePadding),
-        children: [
-          if (hidden)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 12),
-              child: Text(
-                l10n.hiddenNote,
-                style: text.titleSmall?.copyWith(color: AppColors.danger),
+    final header = [
+      Padding(
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (hidden)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 12),
+                child: Text(
+                  l10n.hiddenNote,
+                  style: text.titleSmall?.copyWith(color: AppColors.danger),
+                ),
               ),
-            ),
-          _Header(profile: profile),
-          if (profile.bio case final bio?) ...[const SizedBox(height: 12), Text(bio)],
-          const SizedBox(height: 12),
-          _Chips(profile: profile),
-          const SizedBox(height: 16),
-          own ? _OwnButtons(id: id) : _Buttons(profile: profile, onGone: onGone),
-          const SizedBox(height: 16),
-          const Divider(color: AppColors.field),
-          // The posts themselves come with the feed.
-          SizedBox(
-            height: 240,
-            child: profile.canSeeContent
-                ? EmptyView(
-                    icon: Iconsax.gallery,
-                    title: l10n.noPostsTitle,
-                    body: l10n.noPostsBody,
-                  )
-                : EmptyView(
-                    icon: Iconsax.lock_1,
-                    title: l10n.privateTitle,
-                    body: l10n.privateBody,
-                  ),
-          ),
-          ?footer,
-        ],
+            _Header(profile: profile),
+            if (profile.bio case final bio?) ...[const SizedBox(height: 12), Text(bio)],
+            const SizedBox(height: 12),
+            _Chips(profile: profile),
+            const SizedBox(height: 16),
+            own ? _OwnButtons(id: id) : _Buttons(profile: profile, onGone: onGone),
+          ],
+        ),
       ),
+      const Divider(color: AppColors.field),
+    ];
+    void refresh() => ref
+      ..invalidate(provider)
+      ..invalidate(profileStoriesProvider(id));
+    if (!profile.canSeeContent) {
+      return RefreshIndicator(
+        onRefresh: () => ref.refreshQuietly(provider.future),
+        child: ListView(
+          children: [
+            ...header,
+            EmptyView(icon: Iconsax.lock_1, title: l10n.privateTitle, body: l10n.privateBody),
+          ],
+        ),
+      );
+    }
+    return PostGrid(
+      path: '/profiles/$id/posts',
+      header: header,
+      footer: footer,
+      onRefresh: refresh,
     );
   }
 }
 
-class _Header extends StatelessWidget {
+class _Header extends ConsumerWidget {
   const _Header({required this.profile});
 
   final Profile profile;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final text = Theme.of(context).textTheme;
+    final stories = ref.watch(profileStoriesProvider(profile.id)).value ?? const [];
+    void play() => openStories(context, [StoryGroup(author: profile, stories: stories)], 0);
     Widget count(int value, String label, String? list) {
       final open = list != null && profile.canSeeContent;
       return Semantics(
@@ -140,7 +149,24 @@ class _Header extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       spacing: 16,
       children: [
-        AppAvatar(name: profile.name, size: 84, imageUrl: Env.resolveOrNull(profile.avatarUrl)),
+        if (stories.isEmpty)
+          AppAvatar(name: profile.name, size: 84, imageUrl: profile.avatarUrl)
+        else
+          Semantics(
+            button: true,
+            label: l10n.storyOf(profile.name),
+            excludeSemantics: true,
+            onTap: play,
+            child: GestureDetector(
+              onTap: play,
+              child: StoryRing(
+                name: profile.name,
+                size: 84,
+                imageUrl: profile.avatarUrl,
+                isNew: stories.any((story) => !story.seen),
+              ),
+            ),
+          ),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,

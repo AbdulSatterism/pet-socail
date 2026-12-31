@@ -2,6 +2,7 @@ import 'dart:typed_data';
 
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
+import '../../core/services/api_exception.dart';
 import '../../core/services/dio_client.dart';
 import 'models.dart';
 
@@ -87,11 +88,12 @@ class AuthApi {
     final id = target['id'] as String;
     await _client.upload(target['uploadUrl'] as String, bytes);
     var media = await _client.post<Json>('/media/$id/complete');
-    for (var i = 0; media['status'] == 'PROCESSING' && i < 40; i++) {
+    for (var i = 0; media['status'] == 'PROCESSING' && i < 60; i++) {
       await Future<void>.delayed(const Duration(milliseconds: 750));
       media = await _client.get<Json>('/media/$id');
     }
-    if (media['status'] != 'READY') throw Exception('The picture was not processed');
+    if (media['status'] == 'FAILED') throw const ApiException(ApiException.pictureRefused);
+    if (media['status'] != 'READY') throw const ApiException(ApiException.network);
     return id;
   }
 }

@@ -2,6 +2,7 @@ import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../data/constants/color_constants.dart';
+import 'app_picture.dart';
 
 /// A round picture with a paw while there is no image or it cannot load.
 class AppAvatar extends StatelessWidget {
@@ -18,7 +19,6 @@ class AppAvatar extends StatelessWidget {
       child: Icon(Iconsax.pet, size: size * 0.5, color: AppColors.primary),
     );
     final url = imageUrl;
-    final pixels = (size * MediaQuery.devicePixelRatioOf(context)).round();
 
     return Semantics(
       image: true,
@@ -29,12 +29,7 @@ class AppAvatar extends StatelessWidget {
             dimension: size,
             child: url == null
                 ? placeholder
-                : Image.network(
-                    url,
-                    fit: BoxFit.cover,
-                    cacheWidth: pixels,
-                    errorBuilder: (_, _, _) => placeholder,
-                  ),
+                : AppPicture(url, width: size, error: placeholder),
           ),
         ),
       ),

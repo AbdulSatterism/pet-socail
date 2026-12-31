@@ -3,12 +3,18 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:barksocial/app/app.dart';
+import 'package:barksocial/features/core/presentation/widgets/app_picture.dart';
 import 'package:barksocial/features/core/services/app_storage.dart';
 import 'package:barksocial/features/core/services/dio_client.dart';
 import 'package:barksocial/features/core/services/socket_service.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+
+/// A transparent PNG of one pixel.
+final onePixel = base64Decode(
+  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==',
+);
 
 class MemoryStorage implements AppStorage {
   MemoryStorage([Map<String, String>? values]) : values = {...?values};
@@ -55,6 +61,8 @@ class FakeServer implements DioClient {
     });
     on('/places/cities', (_) => cities);
     on('/search/suggested', (_) => <Object>[]);
+    on('/feed', (_) => <Object>[]);
+    on('/stories', (_) => <Object>[]);
     on('/profiles/p1', (_) => profileJson('p1', 'Milo', isOwn: true));
     on('/me', (body) {
       if (body is Map<String, dynamic>) {
@@ -149,6 +157,8 @@ class FakeServer implements DioClient {
     'profiles': [milo],
   };
 
+  static final _emptyList = RegExp(r'^/profiles/\w+/(posts|stories)$');
+
   final socket = FakeSocket();
   final sent = <(String, Object?)>[];
   final _handlers = <String, Handler>{};
@@ -162,6 +172,8 @@ class FakeServer implements DioClient {
 
   Future<T> _answer<T>(String path, Object? body, [String method = 'GET']) async {
     sent.add((method == 'GET' ? path : '$method $path', body));
+    // Profiles without posts and stories, unless a test gives them some.
+    if (!_handlers.containsKey(path) && _emptyList.hasMatch(path)) return jsonDecode('[]') as T;
     final handler = _handlers['$method $path'] ?? _handlers[path] ?? (throw StateError('No fake answer for $path'));
     final answer = handler(body);
     await Future<void>.delayed(const Duration(milliseconds: 5));
@@ -173,7 +185,8 @@ class FakeServer implements DioClient {
   Future<T> get<T>(String path, {Map<String, dynamic>? query}) => _answer(path, null);
 
   @override
-  Future<T> post<T>(String path, {Object? body}) => _answer(path, body, 'POST');
+  Future<T> post<T>(String path, {Object? body, String? actingAs}) =>
+      _answer(path, body, 'POST');
 
   @override
   Future<T> patch<T>(String path, {Object? body}) => _answer(path, body, 'PATCH');
@@ -208,6 +221,7 @@ Future<ProviderContainer> pumpApp(
   MemoryStorage? storage,
 }) async {
   final fake = server ?? FakeServer();
+  AppPicture.load = (_) => MemoryImage(onePixel);
   await tester.pumpWidget(
     ProviderScope(
       key: UniqueKey(), // a second call is a fresh start of the app

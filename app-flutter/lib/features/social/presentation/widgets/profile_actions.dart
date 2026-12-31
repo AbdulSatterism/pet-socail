@@ -23,7 +23,7 @@ Future<bool> showProfileActions(BuildContext context, String id) async {
   if (done == null || !context.mounted) return false;
   switch (done) {
     case _Report(:final profile):
-      await showReportSheet(context, profile);
+      await showReportSheet(context, ReportTarget.profile, profile.id);
       return false;
     case _Block(:final profile):
       return confirmBlock(context, profile);

@@ -22,6 +22,14 @@ class Relation {
     muted: json['muted'] as bool,
   );
 
+  static const own = Relation(
+    isOwn: true,
+    follow: FollowState.none,
+    followsMe: false,
+    friend: FriendState.none,
+    muted: false,
+  );
+
   final bool isOwn;
   final FollowState follow;
   final bool followsMe;
@@ -48,6 +56,7 @@ class ProfileSummary {
     this.avatarUrl,
     this.ownerName,
     this.category,
+    this.pawed = false,
   });
 
   factory ProfileSummary.fromJson(Json json) => ProfileSummary(
@@ -58,6 +67,7 @@ class ProfileSummary {
     avatarUrl: json['avatarUrl'] as String?,
     ownerName: json['ownerName'] as String?,
     category: json['pageCategory'] as String?,
+    pawed: json['pawed'] as bool? ?? false,
     relation: Relation.fromJson(json['relation'] as Json),
   );
 
@@ -68,6 +78,9 @@ class ProfileSummary {
   final String? avatarUrl;
   final String? ownerName;
   final String? category;
+
+  /// In the list of a story's viewers: gave a paw too.
+  final bool pawed;
   final Relation relation;
 }
 
@@ -185,6 +198,17 @@ class BlockedOwner {
   final String userId;
   final String? ownerName;
   final List<String> profileNames;
+}
+
+enum ReportTarget {
+  profile('PROFILE'),
+  post('POST'),
+  comment('COMMENT'),
+  story('STORY');
+
+  const ReportTarget(this.code);
+
+  final String code;
 }
 
 /// The names match the API. The most serious ones come first.

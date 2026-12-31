@@ -18,8 +18,14 @@ class DioClient {
   Future<T> get<T>(String path, {Map<String, dynamic>? query}) =>
       _send(() => _dio.get<dynamic>(path, queryParameters: query));
 
-  Future<T> post<T>(String path, {Object? body}) =>
-      _send(() => _dio.post<dynamic>(path, data: body));
+  /// [actingAs] keeps the profile that started a long upload, whoever acts now.
+  Future<T> post<T>(String path, {Object? body, String? actingAs}) => _send(
+    () => _dio.post<dynamic>(
+      path,
+      data: body,
+      options: Options(headers: {TokenInterceptor.profileHeader: ?actingAs}),
+    ),
+  );
 
   Future<T> patch<T>(String path, {Object? body}) =>
       _send(() => _dio.patch<dynamic>(path, data: body));
@@ -89,6 +95,7 @@ class TokenInterceptor extends Interceptor {
   static const skip = 'skipToken';
   static const _retried = 'retried';
   static const _header = 'Authorization';
+  static const profileHeader = 'X-Profile-Id';
 
   final Tokens _tokens;
   final ActingProfile _acting;
@@ -98,7 +105,7 @@ class TokenInterceptor extends Interceptor {
   void onRequest(RequestOptions options, RequestInterceptorHandler handler) {
     if (_tokens.access case final access? when options.extra[skip] != true) {
       options.headers[_header] = 'Bearer $access';
-      if (_acting.id case final id?) options.headers['X-Profile-Id'] = id;
+      if (_acting.id case final id?) options.headers.putIfAbsent(profileHeader, () => id);
     }
     handler.next(options);
   }

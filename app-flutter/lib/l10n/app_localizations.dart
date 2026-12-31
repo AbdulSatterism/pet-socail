@@ -130,7 +130,7 @@ abstract class AppLocalizations {
   /// No description provided for @homeEmptyBody.
   ///
   /// In en, this message translates to:
-  /// **'Posts from pets will show up here.'**
+  /// **'Follow other pets or share your first post.'**
   String get homeEmptyBody;
 
   /// No description provided for @eventsEmptyTitle.
@@ -1434,6 +1434,450 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Keep my account'**
   String get restoreButton;
+
+  /// No description provided for @errorCommentsLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Comments are closed on this post.'**
+  String get errorCommentsLocked;
+
+  /// No description provided for @errorPicture.
+  ///
+  /// In en, this message translates to:
+  /// **'This picture could not be used. Choose another one.'**
+  String get errorPicture;
+
+  /// No description provided for @shareHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Share a bark or meow...'**
+  String get shareHint;
+
+  /// No description provided for @postNew.
+  ///
+  /// In en, this message translates to:
+  /// **'Create post'**
+  String get postNew;
+
+  /// No description provided for @postEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit post'**
+  String get postEdit;
+
+  /// No description provided for @postHint.
+  ///
+  /// In en, this message translates to:
+  /// **'What has your pet been up to?'**
+  String get postHint;
+
+  /// No description provided for @postPublish.
+  ///
+  /// In en, this message translates to:
+  /// **'Publish'**
+  String get postPublish;
+
+  /// No description provided for @postDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete post'**
+  String get postDelete;
+
+  /// No description provided for @postDeleteQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this post?'**
+  String get postDeleteQuestion;
+
+  /// No description provided for @postDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'The post is deleted.'**
+  String get postDeleted;
+
+  /// No description provided for @postOne.
+  ///
+  /// In en, this message translates to:
+  /// **'Post'**
+  String get postOne;
+
+  /// No description provided for @postGone.
+  ///
+  /// In en, this message translates to:
+  /// **'This post is not available.'**
+  String get postGone;
+
+  /// No description provided for @postEdited.
+  ///
+  /// In en, this message translates to:
+  /// **'edited'**
+  String get postEdited;
+
+  /// No description provided for @picturesAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add photos'**
+  String get picturesAdd;
+
+  /// No description provided for @pictureRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove photo {number}'**
+  String pictureRemove(int number);
+
+  /// No description provided for @pictureOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo {number} of {count}'**
+  String pictureOf(int number, int count);
+
+  /// No description provided for @picturesMax.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} of 10 photos'**
+  String picturesMax(int count);
+
+  /// No description provided for @audience.
+  ///
+  /// In en, this message translates to:
+  /// **'Who can see it'**
+  String get audience;
+
+  /// No description provided for @audienceName.
+  ///
+  /// In en, this message translates to:
+  /// **'{audience, select, PUBLIC{Everyone} FOLLOWERS{Followers} other{Friends}}'**
+  String audienceName(String audience);
+
+  /// No description provided for @commentsAllowed.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow comments'**
+  String get commentsAllowed;
+
+  /// No description provided for @discardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard this post?'**
+  String get discardTitle;
+
+  /// No description provided for @discard.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard'**
+  String get discard;
+
+  /// No description provided for @keepEditing.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep editing'**
+  String get keepEditing;
+
+  /// No description provided for @delete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get delete;
+
+  /// No description provided for @edit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get edit;
+
+  /// No description provided for @more.
+  ///
+  /// In en, this message translates to:
+  /// **'more'**
+  String get more;
+
+  /// No description provided for @less.
+  ///
+  /// In en, this message translates to:
+  /// **'less'**
+  String get less;
+
+  /// No description provided for @share.
+  ///
+  /// In en, this message translates to:
+  /// **'Share'**
+  String get share;
+
+  /// No description provided for @uploadPost.
+  ///
+  /// In en, this message translates to:
+  /// **'Publishing your post'**
+  String get uploadPost;
+
+  /// No description provided for @uploadStory.
+  ///
+  /// In en, this message translates to:
+  /// **'Publishing your story'**
+  String get uploadStory;
+
+  /// No description provided for @uploadStep.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo {number} of {count}'**
+  String uploadStep(int number, int count);
+
+  /// No description provided for @uploadWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'No connection. Trying again…'**
+  String get uploadWaiting;
+
+  /// No description provided for @uploadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'This was not published.'**
+  String get uploadFailed;
+
+  /// No description provided for @paw.
+  ///
+  /// In en, this message translates to:
+  /// **'Give a paw'**
+  String get paw;
+
+  /// No description provided for @pawUndo.
+  ///
+  /// In en, this message translates to:
+  /// **'Take the paw back'**
+  String get pawUndo;
+
+  /// No description provided for @pawCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 paw} other{{count} paws}}'**
+  String pawCount(int count);
+
+  /// No description provided for @commentCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 comment} other{{count} comments}}'**
+  String commentCount(int count);
+
+  /// No description provided for @save_post.
+  ///
+  /// In en, this message translates to:
+  /// **'Save post'**
+  String get save_post;
+
+  /// No description provided for @unsave_post.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from saved'**
+  String get unsave_post;
+
+  /// No description provided for @reactions.
+  ///
+  /// In en, this message translates to:
+  /// **'Reactions'**
+  String get reactions;
+
+  /// No description provided for @likedBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Liked by'**
+  String get likedBy;
+
+  /// No description provided for @reactionsEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No paws yet'**
+  String get reactionsEmpty;
+
+  /// No description provided for @comments.
+  ///
+  /// In en, this message translates to:
+  /// **'Comments'**
+  String get comments;
+
+  /// No description provided for @commentsEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No comments yet'**
+  String get commentsEmptyTitle;
+
+  /// No description provided for @commentsEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Be the first to say something.'**
+  String get commentsEmptyBody;
+
+  /// No description provided for @commentAs.
+  ///
+  /// In en, this message translates to:
+  /// **'Comment as {name}...'**
+  String commentAs(String name);
+
+  /// No description provided for @replyAs.
+  ///
+  /// In en, this message translates to:
+  /// **'Reply as {name}...'**
+  String replyAs(String name);
+
+  /// No description provided for @replyingTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Replying to {name}'**
+  String replyingTo(String name);
+
+  /// No description provided for @reply.
+  ///
+  /// In en, this message translates to:
+  /// **'Reply'**
+  String get reply;
+
+  /// No description provided for @send.
+  ///
+  /// In en, this message translates to:
+  /// **'Send'**
+  String get send;
+
+  /// No description provided for @repliesView.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{View 1 reply} other{View {count} replies}}'**
+  String repliesView(int count);
+
+  /// No description provided for @repliesMore.
+  ///
+  /// In en, this message translates to:
+  /// **'View more replies'**
+  String get repliesMore;
+
+  /// No description provided for @repliesHide.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide replies'**
+  String get repliesHide;
+
+  /// No description provided for @commentDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete comment'**
+  String get commentDelete;
+
+  /// No description provided for @timeNow.
+  ///
+  /// In en, this message translates to:
+  /// **'now'**
+  String get timeNow;
+
+  /// No description provided for @timeMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{count}m'**
+  String timeMinutes(int count);
+
+  /// No description provided for @timeHours.
+  ///
+  /// In en, this message translates to:
+  /// **'{count}h'**
+  String timeHours(int count);
+
+  /// No description provided for @timeDays.
+  ///
+  /// In en, this message translates to:
+  /// **'{count}d'**
+  String timeDays(int count);
+
+  /// No description provided for @saved_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved posts'**
+  String get saved_title;
+
+  /// No description provided for @savedEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Posts you save will show up here.'**
+  String get savedEmptyBody;
+
+  /// No description provided for @searchPosts.
+  ///
+  /// In en, this message translates to:
+  /// **'Posts'**
+  String get searchPosts;
+
+  /// No description provided for @storyYours.
+  ///
+  /// In en, this message translates to:
+  /// **'Your story'**
+  String get storyYours;
+
+  /// No description provided for @storyAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to your story'**
+  String get storyAdd;
+
+  /// No description provided for @storyNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New story'**
+  String get storyNew;
+
+  /// No description provided for @storyCaption.
+  ///
+  /// In en, this message translates to:
+  /// **'Text on the story (optional)'**
+  String get storyCaption;
+
+  /// No description provided for @storyShare.
+  ///
+  /// In en, this message translates to:
+  /// **'Share for 24 hours'**
+  String get storyShare;
+
+  /// No description provided for @storyOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Story of {name}'**
+  String storyOf(String name);
+
+  /// No description provided for @storySeenBy.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Nobody has seen it yet} =1{Seen by 1} other{Seen by {count}}}'**
+  String storySeenBy(int count);
+
+  /// No description provided for @storyViewers.
+  ///
+  /// In en, this message translates to:
+  /// **'Seen by'**
+  String get storyViewers;
+
+  /// No description provided for @storyDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete story'**
+  String get storyDelete;
+
+  /// No description provided for @storyNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next story'**
+  String get storyNext;
+
+  /// No description provided for @storyPrevious.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous story'**
+  String get storyPrevious;
+
+  /// No description provided for @close.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get close;
+
+  /// No description provided for @aboutProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'More about {name}'**
+  String aboutProfile(String name);
 }
 
 class _AppLocalizationsDelegate

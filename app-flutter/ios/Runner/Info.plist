@@ -22,10 +22,21 @@
 	<string>????</string>
 	<key>CFBundleVersion</key>
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>com.barksocial.app</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>barksocial</string>
+			</array>
+		</dict>
+	</array>
 	<key>NSCameraUsageDescription</key>
-	<string>BarkSocial uses the camera when you take a profile picture.</string>
+	<string>BarkSocial uses the camera when you take a picture for a profile, post or story.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>BarkSocial opens your photos when you choose a profile picture.</string>
+	<string>BarkSocial opens your photos when you choose pictures for a profile, post or story.</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>UILaunchStoryboardName</key>

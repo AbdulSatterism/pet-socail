@@ -53,7 +53,7 @@ final class ProfileDetailProvider
   }
 }
 
-String _$profileDetailHash() => r'183221be77a2bc90f046aef87c9b2d830cddd394';
+String _$profileDetailHash() => r'ec70f3420f88ce3683f70b540601b9b7547e89e6';
 
 /// One profile, seen by the acting one. Every action answers with the new state.
 
@@ -106,6 +106,47 @@ abstract class _$ProfileDetail extends $AsyncNotifier<Profile> {
     return element.handleCreate(ref, () => build(_$args));
   }
 }
+
+@ProviderFor(sendReport)
+final sendReportProvider = SendReportProvider._();
+
+final class SendReportProvider
+    extends $FunctionalProvider<ReportSender, ReportSender, ReportSender>
+    with $Provider<ReportSender> {
+  SendReportProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'sendReportProvider',
+        isAutoDispose: false,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$sendReportHash();
+
+  @$internal
+  @override
+  $ProviderElement<ReportSender> $createElement($ProviderPointer pointer) =>
+      $ProviderElement(pointer);
+
+  @override
+  ReportSender create(Ref ref) {
+    return sendReport(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(ReportSender value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<ReportSender>(value),
+    );
+  }
+}
+
+String _$sendReportHash() => r'9e82418814b00c860797c6171f3f93f4e609edc4';
 
 @ProviderFor(suggested)
 final suggestedProvider = SuggestedProvider._();

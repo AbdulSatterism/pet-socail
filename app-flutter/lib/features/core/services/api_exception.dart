@@ -32,6 +32,9 @@ class ApiException implements Exception {
   static const emailTaken = 'EMAIL_TAKEN';
   static const resendTooSoon = 'RESEND_TOO_SOON';
 
+  /// The server could not read an uploaded picture.
+  static const pictureRefused = 'PICTURE_REFUSED';
+
   final String code;
   final int? status;
   final Object? details;
@@ -54,6 +57,8 @@ String apiErrorText(AppLocalizations l10n, Object error) =>
       ApiException.emailTaken => l10n.errorEmailTaken,
       'PET_LIMIT' => l10n.errorPetLimit,
       'PAGE_LIMIT' => l10n.errorPageLimit,
+      'COMMENTS_LOCKED' => l10n.errorCommentsLocked,
+      'MEDIA_NOT_READY' || ApiException.pictureRefused => l10n.errorPicture,
       'NOT_FOUND' => l10n.errorNotFound,
       'PROFILE_HIDDEN' => l10n.errorProfileHidden,
       'PASSWORD_WRONG' => l10n.errorPasswordWrong,
