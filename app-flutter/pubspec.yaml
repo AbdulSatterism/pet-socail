@@ -25,6 +25,7 @@ dependencies:
   image_picker: ^1.2.4
   google_sign_in: ^7.2.0
   cached_network_image: ^4.1.2
+  flutter_svg: ^2.0.17
   video_player: ^2.9.2
   visibility_detector: ^0.4.0+2
   share_plus: ^13.3.1
@@ -38,10 +39,15 @@ dev_dependencies:
   build_runner: ^2.8.0
   flutter_lints: ^6.0.0
   riverpod_generator: ^4.0.10
+  flutter_launcher_icons: ^0.14.4
+  flutter_native_splash: ^2.4.6
 
 flutter:
   generate: true
   uses-material-design: true
+
+  assets:
+    - assets/brand/
 
   fonts:
     - family: Plus Jakarta Sans
@@ -60,3 +66,25 @@ flutter:
     enable-windows-desktop: false
     enable-linux-desktop: false
     enable-macos-desktop: false
+
+# The app launcher icon, built from the BarkSocial mark. Regenerate after a change:
+#   dart run flutter_launcher_icons
+flutter_launcher_icons:
+  android: true
+  ios: true
+  image_path: "assets/brand/icon.png"
+  min_sdk_android: 21
+  remove_alpha_ios: true
+  adaptive_icon_background: "#F97316"
+  adaptive_icon_foreground: "assets/brand/icon_foreground.png"
+
+# The native splash shown before Flutter starts. Regenerate after a change:
+#   dart run flutter_native_splash:create
+flutter_native_splash:
+  color: "#F97316"
+  image: assets/brand/splash_mark.png
+  android: true
+  ios: true
+  android_12:
+    color: "#F97316"
+    image: assets/brand/splash_mark.png

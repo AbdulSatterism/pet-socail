@@ -137,6 +137,7 @@ Keep these folder names. Where the docs say `mobile/` or `admin/`, read `app-flu
 - Phase 5: a reel view is counted once per viewer per `reel.viewWindowHours` (Redis dedup, like the rate limits), never for the owner — no new table.
 - Phase 5: reels rank with their own weights and a `reels:` snapshot, separate from the feed; only the reel on screen plays, and the next one is preloaded (`video_player`).
 - Phase 5: the seed makes 20 short portrait reels as real H.264 MP4s (a looped pet drawing, no licence needed), so the vertical player and feed can be tried without an upload.
+- Assets (31 Dec 2026): the owner supplied the real logo. Brand files live in `app-flutter/assets/brand/` (`logo.svg` orange tile, `logo_light.svg` light tile, `paw.svg`, `welcome.webp` the dog-and-cat picture, plus `icon.png`/`icon_foreground.png`/`splash_mark.png` masters for the generators). `AppLogo` and the welcome page now use them. The launcher icon and native splash are generated with `flutter_launcher_icons` and `flutter_native_splash` (orange `#F97316` background, white mark); regenerate with `dart run flutter_launcher_icons` and `dart run flutter_native_splash:create`. Removed the unused starter `image_constants.dart`.
 
 ### Push and Google login
 
@@ -153,7 +154,7 @@ Google login works only in an app signed with a key whose SHA-1 is in Firebase. 
 | What | Needed by | Done |
 |---|---|---|
 | Agree to one git repository at the root (removes `admin-dashboard/.git`) | Phase 0 | yes, 30 Dec 2026 |
-| Assets exported from Figma into `docs/design/assets/` | later (owner, 31 Dec 2026); placeholders until then | |
+| Assets exported from Figma into `docs/design/assets/` | later (owner, 31 Dec 2026) | logo, launcher icon, splash and the welcome illustration supplied 31 Dec 2026; other screen art still placeholder |
 | Confirm the app id `com.barksocial.app` | before the first store release | used in the owner's Firebase project, 31 Dec 2026 |
 | Google OAuth client id (web) | Phase 4 | yes, 31 Dec 2026 |
 | Try Google login once with a real account: a new user, and an email that already has an account | before release | |
