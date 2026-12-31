@@ -12,7 +12,7 @@ import {
 import adminAuth, { currentAdmin } from '../../middlewares/adminAuth';
 import { AdminContentService } from './adminContent.service';
 
-const type = z.enum(['POST', 'COMMENT', 'STORY']);
+const type = z.enum(['POST', 'REEL', 'COMMENT', 'STORY']);
 const listQuery = z.object({
   type: type.default('POST'),
   status: z.enum(['ACTIVE', 'HIDDEN', 'DELETED']).default('ACTIVE'),
@@ -29,7 +29,13 @@ export const previewSchema = z.object({
   handle: z.string(),
   avatarUrl: z.string().nullable(),
   text: z.string().nullable(),
-  pictures: z.array(z.object({ url: z.string(), thumbUrl: z.string() })),
+  pictures: z.array(
+    z.object({
+      type: z.enum(['IMAGE', 'VIDEO']),
+      url: z.string(),
+      thumbUrl: z.string(),
+    }),
+  ),
   hidden: z.boolean(),
   owner: z.object({
     id: z.uuid(),

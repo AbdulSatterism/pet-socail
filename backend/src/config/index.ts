@@ -19,6 +19,8 @@ const config = {
   firebase_credentials_file: env.FIREBASE_CREDENTIALS_FILE,
   public_url: env.PUBLIC_URL,
   upload_dir: env.UPLOAD_DIR,
+  ffmpeg_path: env.FFMPEG_PATH,
+  ffprobe_path: env.FFPROBE_PATH,
   email: {
     from: env.EMAIL_FROM,
     user: env.SMTP_USER,

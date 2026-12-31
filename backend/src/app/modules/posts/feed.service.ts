@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { z } from 'zod';
-import { prisma } from '@/util/db';
+import { type PostKind, prisma } from '@/util/db';
 import { type CursorQuery, decodeCursor, encodeCursor } from '@/util/paging';
 import { redis } from '@/util/redis';
 import { getSetting } from '@/util/settings';
@@ -54,7 +54,7 @@ export const mixAuthors = <T extends { authorId: string }>(sorted: T[]) => {
   return mixed;
 };
 
-const rank = async (actor: Actor) => {
+const rank = async (actor: Actor, kind: PostKind) => {
   const me = actor.profile.id;
   const { cityId } = await prisma.user.findUniqueOrThrow({
     where: { id: actor.userId },
@@ -68,7 +68,7 @@ const rank = async (actor: Actor) => {
         AND: [
           visiblePosts(actor),
           {
-            kind: 'POST',
+            kind,
             author: { mutesReceived: { none: { muterId: me } } },
           },
           part,
@@ -144,8 +144,13 @@ const feedCursor = z.tuple([z.uuid(), z.number().int().min(0)]);
  * The first page ranks everything and keeps the order for half an hour, so the next pages
  * have no gaps or repeats. Each page checks again what may be seen.
  */
-const list = async (actor: Actor, { cursor, limit }: CursorQuery) => {
-  const key = (snapshot: string) => `feed:${actor.profile.id}:${snapshot}`;
+const listKind = async (
+  actor: Actor,
+  kind: PostKind,
+  { cursor, limit }: CursorQuery,
+) => {
+  const prefix = kind === 'REEL' ? 'reels' : 'feed';
+  const key = (snapshot: string) => `${prefix}:${actor.profile.id}:${snapshot}`;
   let [snapshot, offset] = cursor
     ? decodeCursor(cursor, feedCursor)
     : [randomUUID(), 0];
@@ -153,7 +158,7 @@ const list = async (actor: Actor, { cursor, limit }: CursorQuery) => {
   let ids: string[];
   if (saved) ids = JSON.parse(saved) as string[];
   else {
-    ids = await rank(actor);
+    ids = await rank(actor, kind);
     snapshot = randomUUID();
     await redis.set(key(snapshot), JSON.stringify(ids), 'EX', SNAPSHOT_SECONDS);
   }
@@ -173,4 +178,9 @@ const list = async (actor: Actor, { cursor, limit }: CursorQuery) => {
   };
 };
 
-export const FeedService = { list };
+const list = (actor: Actor, query: CursorQuery) =>
+  listKind(actor, 'POST', query);
+const reels = (actor: Actor, query: CursorQuery) =>
+  listKind(actor, 'REEL', query);
+
+export const FeedService = { list, reels };

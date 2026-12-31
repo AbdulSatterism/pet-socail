@@ -42,7 +42,8 @@ export const emailQueue = new Queue<EmailJob, void, EmailJob['template']>(
 
 export const MEDIA_QUEUE = 'media';
 export type MediaJob = { mediaId: string };
-export const mediaQueue = new Queue<MediaJob, void, 'image'>(MEDIA_QUEUE, {
+export type MediaJobName = 'image' | 'video';
+export const mediaQueue = new Queue<MediaJob, void, MediaJobName>(MEDIA_QUEUE, {
   connection: queueConnection,
   defaultJobOptions,
 });

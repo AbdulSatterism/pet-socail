@@ -9,7 +9,11 @@ import {
 } from '../app/modules/chat/chat.route';
 import { NotificationRoutes } from '../app/modules/notifications/notifications.route';
 import { CommentRoutes } from '../app/modules/comments/comments.route';
-import { PostRoutes, postLists } from '../app/modules/posts/posts.route';
+import {
+  PostRoutes,
+  postLists,
+  ReelRoutes,
+} from '../app/modules/posts/posts.route';
 import {
   profileStories,
   StoryRoutes,
@@ -37,6 +41,7 @@ router.use(NotificationRoutes);
 router.use('/conversations', ConversationRoutes);
 router.use('/messages', MessageRoutes);
 router.use('/posts', PostRoutes);
+router.use('/reels', ReelRoutes);
 router.use('/comments', CommentRoutes);
 router.use('/stories', StoryRoutes);
 router.use('/profiles', ProfileRoutes);

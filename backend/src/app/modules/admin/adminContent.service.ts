@@ -14,8 +14,14 @@ import { setHidden } from './adminProfiles.service';
 import { type AdminActor, audit } from './audit';
 
 export type ContentType = 'POST' | 'COMMENT' | 'STORY';
+/** How the admin UI groups content; a reel is a post with a video. */
+export type ListType = ContentType | 'REEL';
 /** Everything that can be hidden. */
 export type HideTarget = ContentType | 'PROFILE' | 'MESSAGE';
+
+/** Reels and posts are both Post rows, moderated and reported as POST. */
+const dbTarget = (type: ListType): ContentType =>
+  type === 'REEL' ? 'POST' : type;
 
 const owned = {
   include: {
@@ -43,6 +49,7 @@ const toPreview = (
   avatarUrl: fileUrl(author.avatarKey),
   text,
   pictures: media.map(m => ({
+    type: m.type,
     url: fileUrl(m.key)!,
     thumbUrl: fileUrl(m.thumbKey ?? m.key)!,
   })),
@@ -105,7 +112,7 @@ export const previewsOf = async (
 };
 
 type ListQuery = {
-  type: ContentType;
+  type: ListType;
   status: Exclude<ContentStatus, 'PROCESSING'>;
   q?: string;
   page: number;
@@ -133,12 +140,16 @@ const list = async ({ type, status, q, page, pageSize }: ListQuery) => {
   };
   const captioned = { status, ...(q && { OR: [{ caption: text }, author!] }) };
   const said = { status, ...(q && { OR: [{ body: text }, author!] }) };
+  const posted = {
+    ...captioned,
+    kind: type === 'REEL' ? ('REEL' as const) : ('POST' as const),
+  };
   const [total, rows] =
-    type === 'POST'
+    type === 'POST' || type === 'REEL'
       ? await Promise.all([
-          prisma.post.count({ where: captioned as Prisma.PostWhereInput }),
+          prisma.post.count({ where: posted as Prisma.PostWhereInput }),
           prisma.post.findMany({
-            where: captioned as Prisma.PostWhereInput,
+            where: posted as Prisma.PostWhereInput,
             ...paging,
           }),
         ])
@@ -158,7 +169,7 @@ const list = async ({ type, status, q, page, pageSize }: ListQuery) => {
             }),
           ]);
   const previews = await previewsOf(
-    rows.map(r => ({ target: type, targetId: r.id })),
+    rows.map(r => ({ target: dbTarget(type), targetId: r.id })),
   );
   return {
     items: rows.map(r => ({
@@ -172,27 +183,29 @@ const list = async ({ type, status, q, page, pageSize }: ListQuery) => {
   };
 };
 
-const find = (type: ContentType, id: string) => {
+const find = (type: ListType, id: string) => {
   const query = { where: { id } };
-  return type === 'POST'
+  const dt = dbTarget(type);
+  return dt === 'POST'
     ? prisma.post.findUnique(query)
-    : type === 'STORY'
+    : dt === 'STORY'
       ? prisma.story.findUnique(query)
       : prisma.comment.findUnique(query);
 };
 
-const get = async (type: ContentType, id: string) => {
+const get = async (type: ListType, id: string) => {
   const row = await find(type, id);
   if (!row) throw new AppError(404, 'Not found');
+  const target = dbTarget(type);
   const [previews, reports, history] = await Promise.all([
-    previewsOf([{ target: type, targetId: id }]),
+    previewsOf([{ target, targetId: id }]),
     prisma.report.findMany({
-      where: { target: type, targetId: id },
+      where: { target, targetId: id },
       orderBy: { createdAt: 'desc' },
       take: 50,
     }),
     prisma.moderationAction.findMany({
-      where: { target: type, targetId: id },
+      where: { target, targetId: id },
       include: { admin: { select: { name: true } } },
       orderBy: { createdAt: 'desc' },
       take: 50,
@@ -337,17 +350,18 @@ export const setTargetHidden = async (
 };
 
 const changeHidden = async (
-  type: ContentType,
+  type: ListType,
   id: string,
   actor: AdminActor,
   hide: boolean,
   reason: string,
 ) => {
+  const target = dbTarget(type);
   await prisma.$transaction(tx =>
-    setTargetHidden(tx, type, id, actor, hide, reason),
+    setTargetHidden(tx, target, id, actor, hide, reason),
   );
   const item = await get(type, id);
-  if (hide) await tellAuthor(type, id, item.preview.profileId);
+  if (hide) await tellAuthor(target, id, item.preview.profileId);
   return item;
 };
 

@@ -1,5 +1,6 @@
 import { Worker } from 'bullmq';
 import { processImage } from '@/app/modules/media/image.processor';
+import { processVideo } from '@/app/modules/media/video.processor';
 import {
   deliverAnnouncement,
   deliverNotification,
@@ -53,7 +54,10 @@ export const startWorkers = async () => {
   );
   const media = new Worker<MediaJob>(
     MEDIA_QUEUE,
-    job => processImage(job.data.mediaId),
+    job =>
+      job.name === 'video'
+        ? processVideo(job.data.mediaId)
+        : processImage(job.data.mediaId),
     {
       connection: queueConnection,
       concurrency: 2,

@@ -51,6 +51,9 @@ export const envSchema = z
       .transform(v => v.replace(/\/+$/, '')),
     // Folder of the local storage driver
     UPLOAD_DIR: z.string().min(1).default('uploads'),
+    // ffmpeg / ffprobe for video. Empty uses the bundled ffmpeg-static binaries
+    FFMPEG_PATH: z.string().default(''),
+    FFPROBE_PATH: z.string().default(''),
     SMTP_HOST: z.string().min(1),
     SMTP_PORT: z.coerce.number().int().positive(),
     SMTP_USER: z.string().default(''),

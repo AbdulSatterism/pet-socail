@@ -11,6 +11,7 @@ import { SystemService } from '../system/system.service';
 import { ADMIN_SESSION_HOURS, AdminAuthService } from './adminAuth.service';
 import { AdminAnnouncementRoutes } from './adminAnnouncements.route';
 import { AdminContentRoutes } from './adminContent.route';
+import { AdminMediaRoutes } from './adminMedia.route';
 import { AdminProfilesRoutes } from './adminProfiles.route';
 import { AdminReportsRoutes } from './adminReports.route';
 import { AdminUsersRoutes } from './adminUsers.route';
@@ -126,6 +127,7 @@ router.use('/users', AdminUsersRoutes);
 router.use('/profiles', AdminProfilesRoutes);
 router.use('/reports', AdminReportsRoutes);
 router.use('/content', AdminContentRoutes);
+router.use('/media', AdminMediaRoutes);
 router.use('/announcements', AdminAnnouncementRoutes);
 
 export const AdminRoutes = router;

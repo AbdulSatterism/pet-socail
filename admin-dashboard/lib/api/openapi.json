@@ -648,6 +648,7 @@
               "type": "string",
               "enum": [
                 "POST",
+                "REEL",
                 "COMMENT",
                 "STORY"
               ],
@@ -724,6 +725,7 @@
                             "type": "string",
                             "enum": [
                               "POST",
+                              "REEL",
                               "COMMENT",
                               "STORY"
                             ]
@@ -770,6 +772,13 @@
                                 "items": {
                                   "type": "object",
                                   "properties": {
+                                    "type": {
+                                      "type": "string",
+                                      "enum": [
+                                        "IMAGE",
+                                        "VIDEO"
+                                      ]
+                                    },
                                     "url": {
                                       "type": "string"
                                     },
@@ -778,6 +787,7 @@
                                     }
                                   },
                                   "required": [
+                                    "type",
                                     "url",
                                     "thumbUrl"
                                   ]
@@ -910,6 +920,7 @@
               "type": "string",
               "enum": [
                 "POST",
+                "REEL",
                 "COMMENT",
                 "STORY"
               ]
@@ -947,6 +958,7 @@
                           "type": "string",
                           "enum": [
                             "POST",
+                            "REEL",
                             "COMMENT",
                             "STORY"
                           ]
@@ -993,6 +1005,13 @@
                               "items": {
                                 "type": "object",
                                 "properties": {
+                                  "type": {
+                                    "type": "string",
+                                    "enum": [
+                                      "IMAGE",
+                                      "VIDEO"
+                                    ]
+                                  },
                                   "url": {
                                     "type": "string"
                                   },
@@ -1001,6 +1020,7 @@
                                   }
                                 },
                                 "required": [
+                                  "type",
                                   "url",
                                   "thumbUrl"
                                 ]
@@ -1237,6 +1257,7 @@
               "type": "string",
               "enum": [
                 "POST",
+                "REEL",
                 "COMMENT",
                 "STORY"
               ]
@@ -1294,6 +1315,7 @@
                           "type": "string",
                           "enum": [
                             "POST",
+                            "REEL",
                             "COMMENT",
                             "STORY"
                           ]
@@ -1340,6 +1362,13 @@
                               "items": {
                                 "type": "object",
                                 "properties": {
+                                  "type": {
+                                    "type": "string",
+                                    "enum": [
+                                      "IMAGE",
+                                      "VIDEO"
+                                    ]
+                                  },
                                   "url": {
                                     "type": "string"
                                   },
@@ -1348,6 +1377,7 @@
                                   }
                                 },
                                 "required": [
+                                  "type",
                                   "url",
                                   "thumbUrl"
                                 ]
@@ -1604,6 +1634,7 @@
               "type": "string",
               "enum": [
                 "POST",
+                "REEL",
                 "COMMENT",
                 "STORY"
               ]
@@ -1661,6 +1692,7 @@
                           "type": "string",
                           "enum": [
                             "POST",
+                            "REEL",
                             "COMMENT",
                             "STORY"
                           ]
@@ -1707,6 +1739,13 @@
                               "items": {
                                 "type": "object",
                                 "properties": {
+                                  "type": {
+                                    "type": "string",
+                                    "enum": [
+                                      "IMAGE",
+                                      "VIDEO"
+                                    ]
+                                  },
                                   "url": {
                                     "type": "string"
                                   },
@@ -1715,6 +1754,7 @@
                                   }
                                 },
                                 "required": [
+                                  "type",
                                   "url",
                                   "thumbUrl"
                                 ]
@@ -1943,6 +1983,245 @@
           },
           "409": {
             "description": "WRONG_STATUS",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/media/failed": {
+      "get": {
+        "tags": [
+          "Admin content"
+        ],
+        "summary": "Uploads whose processing failed, newest first",
+        "security": [
+          {
+            "adminCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100000,
+              "default": 1
+            },
+            "required": false,
+            "name": "page",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20
+            },
+            "required": false,
+            "name": "pageSize",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "type": {
+                            "type": "string",
+                            "enum": [
+                              "IMAGE",
+                              "VIDEO"
+                            ]
+                          },
+                          "sizeBytes": {
+                            "type": [
+                              "integer",
+                              "null"
+                            ]
+                          },
+                          "createdAt": {
+                            "type": "string"
+                          },
+                          "uploader": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string",
+                                "format": "uuid"
+                              },
+                              "email": {
+                                "type": "string"
+                              },
+                              "fullName": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "email",
+                              "fullName"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "type",
+                          "sizeBytes",
+                          "createdAt",
+                          "uploader"
+                        ]
+                      }
+                    },
+                    "meta": {
+                      "type": "object",
+                      "properties": {
+                        "page": {
+                          "type": "integer"
+                        },
+                        "pageSize": {
+                          "type": "integer"
+                        },
+                        "total": {
+                          "type": "integer"
+                        }
+                      },
+                      "required": [
+                        "page",
+                        "pageSize",
+                        "total"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not logged in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/media/{id}/retry": {
+      "post": {
+        "tags": [
+          "Admin content"
+        ],
+        "summary": "Process a failed upload again",
+        "security": [
+          {
+            "adminCookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "format": "uuid"
+                        },
+                        "status": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "status"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not logged in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "NOT_FAILED or UPLOAD_GONE",
             "content": {
               "application/json": {
                 "schema": {
@@ -3330,6 +3609,13 @@
                                 "items": {
                                   "type": "object",
                                   "properties": {
+                                    "type": {
+                                      "type": "string",
+                                      "enum": [
+                                        "IMAGE",
+                                        "VIDEO"
+                                      ]
+                                    },
                                     "url": {
                                       "type": "string"
                                     },
@@ -3338,6 +3624,7 @@
                                     }
                                   },
                                   "required": [
+                                    "type",
                                     "url",
                                     "thumbUrl"
                                   ]
@@ -3584,6 +3871,13 @@
                               "items": {
                                 "type": "object",
                                 "properties": {
+                                  "type": {
+                                    "type": "string",
+                                    "enum": [
+                                      "IMAGE",
+                                      "VIDEO"
+                                    ]
+                                  },
                                   "url": {
                                     "type": "string"
                                   },
@@ -3592,6 +3886,7 @@
                                   }
                                 },
                                 "required": [
+                                  "type",
                                   "url",
                                   "thumbUrl"
                                 ]
@@ -3888,6 +4183,13 @@
                               "items": {
                                 "type": "object",
                                 "properties": {
+                                  "type": {
+                                    "type": "string",
+                                    "enum": [
+                                      "IMAGE",
+                                      "VIDEO"
+                                    ]
+                                  },
                                   "url": {
                                     "type": "string"
                                   },
@@ -3896,6 +4198,7 @@
                                   }
                                 },
                                 "required": [
+                                  "type",
                                   "url",
                                   "thumbUrl"
                                 ]
@@ -6933,7 +7236,7 @@
         "tags": [
           "Media"
         ],
-        "summary": "Get an address to upload one picture to",
+        "summary": "Get an address to upload one picture or video to",
         "security": [
           {
             "userToken": []
@@ -6949,13 +7252,13 @@
                   "type": {
                     "type": "string",
                     "enum": [
-                      "IMAGE"
+                      "IMAGE",
+                      "VIDEO"
                     ]
                   },
                   "sizeBytes": {
                     "type": "integer",
-                    "exclusiveMinimum": 0,
-                    "maximum": 10485760
+                    "exclusiveMinimum": 0
                   }
                 },
                 "required": [
@@ -7050,6 +7353,23 @@
             "in": "path"
           }
         ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "coverMs": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 60000
+                  }
+                }
+              }
+            }
+          }
+        },
         "responses": {
           "200": {
             "description": "OK",
@@ -7064,6 +7384,13 @@
                         "id": {
                           "type": "string",
                           "format": "uuid"
+                        },
+                        "type": {
+                          "type": "string",
+                          "enum": [
+                            "IMAGE",
+                            "VIDEO"
+                          ]
                         },
                         "status": {
                           "type": "string",
@@ -7097,15 +7424,159 @@
                             "integer",
                             "null"
                           ]
+                        },
+                        "durationMs": {
+                          "type": [
+                            "integer",
+                            "null"
+                          ]
                         }
                       },
                       "required": [
                         "id",
+                        "type",
                         "status",
                         "url",
                         "thumbUrl",
                         "width",
-                        "height"
+                        "height",
+                        "durationMs"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not logged in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "UPLOAD_MISSING",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/media/{id}/retry": {
+      "post": {
+        "tags": [
+          "Media"
+        ],
+        "summary": "Process a failed upload again",
+        "security": [
+          {
+            "userToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "format": "uuid"
+                        },
+                        "type": {
+                          "type": "string",
+                          "enum": [
+                            "IMAGE",
+                            "VIDEO"
+                          ]
+                        },
+                        "status": {
+                          "type": "string",
+                          "enum": [
+                            "UPLOADING",
+                            "PROCESSING",
+                            "READY",
+                            "FAILED"
+                          ]
+                        },
+                        "url": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "thumbUrl": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "width": {
+                          "type": [
+                            "integer",
+                            "null"
+                          ]
+                        },
+                        "height": {
+                          "type": [
+                            "integer",
+                            "null"
+                          ]
+                        },
+                        "durationMs": {
+                          "type": [
+                            "integer",
+                            "null"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "type",
+                        "status",
+                        "url",
+                        "thumbUrl",
+                        "width",
+                        "height",
+                        "durationMs"
                       ]
                     }
                   },
@@ -7127,7 +7598,7 @@
             }
           },
           "409": {
-            "description": "UPLOAD_MISSING",
+            "description": "NOT_FAILED",
             "content": {
               "application/json": {
                 "schema": {
@@ -7176,6 +7647,13 @@
                           "type": "string",
                           "format": "uuid"
                         },
+                        "type": {
+                          "type": "string",
+                          "enum": [
+                            "IMAGE",
+                            "VIDEO"
+                          ]
+                        },
                         "status": {
                           "type": "string",
                           "enum": [
@@ -7208,15 +7686,23 @@
                             "integer",
                             "null"
                           ]
+                        },
+                        "durationMs": {
+                          "type": [
+                            "integer",
+                            "null"
+                          ]
                         }
                       },
                       "required": [
                         "id",
+                        "type",
                         "status",
                         "url",
                         "thumbUrl",
                         "width",
-                        "height"
+                        "height",
+                        "durationMs"
                       ]
                     }
                   },
@@ -11708,6 +12194,13 @@
                             "type": "string",
                             "format": "uuid"
                           },
+                          "kind": {
+                            "type": "string",
+                            "enum": [
+                              "POST",
+                              "REEL"
+                            ]
+                          },
                           "author": {
                             "type": "object",
                             "properties": {
@@ -11884,10 +12377,73 @@
                               ]
                             }
                           },
+                          "video": {
+                            "type": [
+                              "object",
+                              "null"
+                            ],
+                            "properties": {
+                              "mediaId": {
+                                "type": "string",
+                                "format": "uuid"
+                              },
+                              "status": {
+                                "type": "string",
+                                "enum": [
+                                  "UPLOADING",
+                                  "PROCESSING",
+                                  "READY",
+                                  "FAILED"
+                                ]
+                              },
+                              "url": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "poster": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "width": {
+                                "type": [
+                                  "integer",
+                                  "null"
+                                ]
+                              },
+                              "height": {
+                                "type": [
+                                  "integer",
+                                  "null"
+                                ]
+                              },
+                              "durationMs": {
+                                "type": [
+                                  "integer",
+                                  "null"
+                                ]
+                              }
+                            },
+                            "required": [
+                              "mediaId",
+                              "status",
+                              "url",
+                              "poster",
+                              "width",
+                              "height",
+                              "durationMs"
+                            ]
+                          },
                           "reactionCount": {
                             "type": "integer"
                           },
                           "commentCount": {
+                            "type": "integer"
+                          },
+                          "viewCount": {
                             "type": "integer"
                           },
                           "pawed": {
@@ -11897,7 +12453,10 @@
                             "type": "boolean"
                           },
                           "publishedAt": {
-                            "type": "string",
+                            "type": [
+                              "string",
+                              "null"
+                            ],
                             "format": "date-time"
                           },
                           "edited": {
@@ -11912,13 +12471,16 @@
                         },
                         "required": [
                           "id",
+                          "kind",
                           "author",
                           "caption",
                           "visibility",
                           "commentsLocked",
                           "pictures",
+                          "video",
                           "reactionCount",
                           "commentCount",
+                          "viewCount",
                           "pawed",
                           "saved",
                           "publishedAt",
@@ -12042,6 +12604,13 @@
                             "type": "string",
                             "format": "uuid"
                           },
+                          "kind": {
+                            "type": "string",
+                            "enum": [
+                              "POST",
+                              "REEL"
+                            ]
+                          },
                           "author": {
                             "type": "object",
                             "properties": {
@@ -12218,10 +12787,73 @@
                               ]
                             }
                           },
+                          "video": {
+                            "type": [
+                              "object",
+                              "null"
+                            ],
+                            "properties": {
+                              "mediaId": {
+                                "type": "string",
+                                "format": "uuid"
+                              },
+                              "status": {
+                                "type": "string",
+                                "enum": [
+                                  "UPLOADING",
+                                  "PROCESSING",
+                                  "READY",
+                                  "FAILED"
+                                ]
+                              },
+                              "url": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "poster": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "width": {
+                                "type": [
+                                  "integer",
+                                  "null"
+                                ]
+                              },
+                              "height": {
+                                "type": [
+                                  "integer",
+                                  "null"
+                                ]
+                              },
+                              "durationMs": {
+                                "type": [
+                                  "integer",
+                                  "null"
+                                ]
+                              }
+                            },
+                            "required": [
+                              "mediaId",
+                              "status",
+                              "url",
+                              "poster",
+                              "width",
+                              "height",
+                              "durationMs"
+                            ]
+                          },
                           "reactionCount": {
                             "type": "integer"
                           },
                           "commentCount": {
+                            "type": "integer"
+                          },
+                          "viewCount": {
                             "type": "integer"
                           },
                           "pawed": {
@@ -12231,7 +12863,10 @@
                             "type": "boolean"
                           },
                           "publishedAt": {
-                            "type": "string",
+                            "type": [
+                              "string",
+                              "null"
+                            ],
                             "format": "date-time"
                           },
                           "edited": {
@@ -12246,13 +12881,16 @@
                         },
                         "required": [
                           "id",
+                          "kind",
                           "author",
                           "caption",
                           "visibility",
                           "commentsLocked",
                           "pictures",
+                          "video",
                           "reactionCount",
                           "commentCount",
+                          "viewCount",
                           "pawed",
                           "saved",
                           "publishedAt",
@@ -12386,6 +13024,13 @@
                             "type": "string",
                             "format": "uuid"
                           },
+                          "kind": {
+                            "type": "string",
+                            "enum": [
+                              "POST",
+                              "REEL"
+                            ]
+                          },
                           "author": {
                             "type": "object",
                             "properties": {
@@ -12562,10 +13207,73 @@
                               ]
                             }
                           },
+                          "video": {
+                            "type": [
+                              "object",
+                              "null"
+                            ],
+                            "properties": {
+                              "mediaId": {
+                                "type": "string",
+                                "format": "uuid"
+                              },
+                              "status": {
+                                "type": "string",
+                                "enum": [
+                                  "UPLOADING",
+                                  "PROCESSING",
+                                  "READY",
+                                  "FAILED"
+                                ]
+                              },
+                              "url": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "poster": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "width": {
+                                "type": [
+                                  "integer",
+                                  "null"
+                                ]
+                              },
+                              "height": {
+                                "type": [
+                                  "integer",
+                                  "null"
+                                ]
+                              },
+                              "durationMs": {
+                                "type": [
+                                  "integer",
+                                  "null"
+                                ]
+                              }
+                            },
+                            "required": [
+                              "mediaId",
+                              "status",
+                              "url",
+                              "poster",
+                              "width",
+                              "height",
+                              "durationMs"
+                            ]
+                          },
                           "reactionCount": {
                             "type": "integer"
                           },
                           "commentCount": {
+                            "type": "integer"
+                          },
+                          "viewCount": {
                             "type": "integer"
                           },
                           "pawed": {
@@ -12575,7 +13283,10 @@
                             "type": "boolean"
                           },
                           "publishedAt": {
-                            "type": "string",
+                            "type": [
+                              "string",
+                              "null"
+                            ],
                             "format": "date-time"
                           },
                           "edited": {
@@ -12590,13 +13301,16 @@
                         },
                         "required": [
                           "id",
+                          "kind",
                           "author",
                           "caption",
                           "visibility",
                           "commentsLocked",
                           "pictures",
+                          "video",
                           "reactionCount",
                           "commentCount",
+                          "viewCount",
                           "pawed",
                           "saved",
                           "publishedAt",
@@ -12730,6 +13444,13 @@
                             "type": "string",
                             "format": "uuid"
                           },
+                          "kind": {
+                            "type": "string",
+                            "enum": [
+                              "POST",
+                              "REEL"
+                            ]
+                          },
                           "author": {
                             "type": "object",
                             "properties": {
@@ -12906,10 +13627,73 @@
                               ]
                             }
                           },
+                          "video": {
+                            "type": [
+                              "object",
+                              "null"
+                            ],
+                            "properties": {
+                              "mediaId": {
+                                "type": "string",
+                                "format": "uuid"
+                              },
+                              "status": {
+                                "type": "string",
+                                "enum": [
+                                  "UPLOADING",
+                                  "PROCESSING",
+                                  "READY",
+                                  "FAILED"
+                                ]
+                              },
+                              "url": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "poster": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "width": {
+                                "type": [
+                                  "integer",
+                                  "null"
+                                ]
+                              },
+                              "height": {
+                                "type": [
+                                  "integer",
+                                  "null"
+                                ]
+                              },
+                              "durationMs": {
+                                "type": [
+                                  "integer",
+                                  "null"
+                                ]
+                              }
+                            },
+                            "required": [
+                              "mediaId",
+                              "status",
+                              "url",
+                              "poster",
+                              "width",
+                              "height",
+                              "durationMs"
+                            ]
+                          },
                           "reactionCount": {
                             "type": "integer"
                           },
                           "commentCount": {
+                            "type": "integer"
+                          },
+                          "viewCount": {
                             "type": "integer"
                           },
                           "pawed": {
@@ -12919,7 +13703,10 @@
                             "type": "boolean"
                           },
                           "publishedAt": {
-                            "type": "string",
+                            "type": [
+                              "string",
+                              "null"
+                            ],
                             "format": "date-time"
                           },
                           "edited": {
@@ -12934,13 +13721,16 @@
                         },
                         "required": [
                           "id",
+                          "kind",
                           "author",
                           "caption",
                           "visibility",
                           "commentsLocked",
                           "pictures",
+                          "video",
                           "reactionCount",
                           "commentCount",
+                          "viewCount",
                           "pawed",
                           "saved",
                           "publishedAt",
@@ -13073,6 +13863,13 @@
                             "type": "string",
                             "format": "uuid"
                           },
+                          "kind": {
+                            "type": "string",
+                            "enum": [
+                              "POST",
+                              "REEL"
+                            ]
+                          },
                           "author": {
                             "type": "object",
                             "properties": {
@@ -13249,10 +14046,73 @@
                               ]
                             }
                           },
+                          "video": {
+                            "type": [
+                              "object",
+                              "null"
+                            ],
+                            "properties": {
+                              "mediaId": {
+                                "type": "string",
+                                "format": "uuid"
+                              },
+                              "status": {
+                                "type": "string",
+                                "enum": [
+                                  "UPLOADING",
+                                  "PROCESSING",
+                                  "READY",
+                                  "FAILED"
+                                ]
+                              },
+                              "url": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "poster": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "width": {
+                                "type": [
+                                  "integer",
+                                  "null"
+                                ]
+                              },
+                              "height": {
+                                "type": [
+                                  "integer",
+                                  "null"
+                                ]
+                              },
+                              "durationMs": {
+                                "type": [
+                                  "integer",
+                                  "null"
+                                ]
+                              }
+                            },
+                            "required": [
+                              "mediaId",
+                              "status",
+                              "url",
+                              "poster",
+                              "width",
+                              "height",
+                              "durationMs"
+                            ]
+                          },
                           "reactionCount": {
                             "type": "integer"
                           },
                           "commentCount": {
+                            "type": "integer"
+                          },
+                          "viewCount": {
                             "type": "integer"
                           },
                           "pawed": {
@@ -13262,7 +14122,10 @@
                             "type": "boolean"
                           },
                           "publishedAt": {
-                            "type": "string",
+                            "type": [
+                              "string",
+                              "null"
+                            ],
                             "format": "date-time"
                           },
                           "edited": {
@@ -13277,13 +14140,16 @@
                         },
                         "required": [
                           "id",
+                          "kind",
                           "author",
                           "caption",
                           "visibility",
                           "commentsLocked",
                           "pictures",
+                          "video",
                           "reactionCount",
                           "commentCount",
+                          "viewCount",
                           "pawed",
                           "saved",
                           "publishedAt",
@@ -13348,12 +14214,420 @@
         }
       }
     },
-    "/api/v1/posts": {
+    "/api/v1/reels": {
+      "get": {
+        "tags": [
+          "Posts"
+        ],
+        "summary": "Reels feed, ranked",
+        "security": [
+          {
+            "userToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 300
+            },
+            "required": false,
+            "name": "cursor",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50,
+              "default": 20
+            },
+            "required": false,
+            "name": "limit",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "X-Profile-Id",
+            "in": "header"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "kind": {
+                            "type": "string",
+                            "enum": [
+                              "POST",
+                              "REEL"
+                            ]
+                          },
+                          "author": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string",
+                                "format": "uuid"
+                              },
+                              "kind": {
+                                "type": "string",
+                                "enum": [
+                                  "PET",
+                                  "PAGE"
+                                ]
+                              },
+                              "handle": {
+                                "type": "string"
+                              },
+                              "name": {
+                                "type": "string"
+                              },
+                              "avatarUrl": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "ownerName": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "species": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ],
+                                "enum": [
+                                  "CAT",
+                                  "DOG",
+                                  "BIRD",
+                                  "RABBIT",
+                                  "OTHER",
+                                  null
+                                ]
+                              },
+                              "breed": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "pageCategory": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ],
+                                "enum": [
+                                  "PET_SHOP",
+                                  "FOOD_SELLER",
+                                  "VET_CLINIC",
+                                  "SHELTER",
+                                  "GROOMER",
+                                  "TRAINER",
+                                  "OTHER",
+                                  null
+                                ]
+                              },
+                              "verified": {
+                                "type": "boolean"
+                              },
+                              "isPrivate": {
+                                "type": "boolean"
+                              },
+                              "relation": {
+                                "type": "object",
+                                "properties": {
+                                  "isOwn": {
+                                    "type": "boolean"
+                                  },
+                                  "follow": {
+                                    "type": "string",
+                                    "enum": [
+                                      "NONE",
+                                      "REQUESTED",
+                                      "FOLLOWING"
+                                    ]
+                                  },
+                                  "followsMe": {
+                                    "type": "boolean"
+                                  },
+                                  "friend": {
+                                    "type": "string",
+                                    "enum": [
+                                      "NONE",
+                                      "SENT",
+                                      "RECEIVED",
+                                      "FRIENDS"
+                                    ]
+                                  },
+                                  "muted": {
+                                    "type": "boolean"
+                                  }
+                                },
+                                "required": [
+                                  "isOwn",
+                                  "follow",
+                                  "followsMe",
+                                  "friend",
+                                  "muted"
+                                ]
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "kind",
+                              "handle",
+                              "name",
+                              "avatarUrl",
+                              "ownerName",
+                              "species",
+                              "breed",
+                              "pageCategory",
+                              "verified",
+                              "isPrivate",
+                              "relation"
+                            ]
+                          },
+                          "caption": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "visibility": {
+                            "type": "string",
+                            "enum": [
+                              "PUBLIC",
+                              "FOLLOWERS",
+                              "FRIENDS"
+                            ]
+                          },
+                          "commentsLocked": {
+                            "type": "boolean"
+                          },
+                          "pictures": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "string",
+                                  "format": "uuid"
+                                },
+                                "url": {
+                                  "type": "string"
+                                },
+                                "thumbUrl": {
+                                  "type": "string"
+                                },
+                                "width": {
+                                  "type": "integer"
+                                },
+                                "height": {
+                                  "type": "integer"
+                                }
+                              },
+                              "required": [
+                                "id",
+                                "url",
+                                "thumbUrl",
+                                "width",
+                                "height"
+                              ]
+                            }
+                          },
+                          "video": {
+                            "type": [
+                              "object",
+                              "null"
+                            ],
+                            "properties": {
+                              "mediaId": {
+                                "type": "string",
+                                "format": "uuid"
+                              },
+                              "status": {
+                                "type": "string",
+                                "enum": [
+                                  "UPLOADING",
+                                  "PROCESSING",
+                                  "READY",
+                                  "FAILED"
+                                ]
+                              },
+                              "url": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "poster": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "width": {
+                                "type": [
+                                  "integer",
+                                  "null"
+                                ]
+                              },
+                              "height": {
+                                "type": [
+                                  "integer",
+                                  "null"
+                                ]
+                              },
+                              "durationMs": {
+                                "type": [
+                                  "integer",
+                                  "null"
+                                ]
+                              }
+                            },
+                            "required": [
+                              "mediaId",
+                              "status",
+                              "url",
+                              "poster",
+                              "width",
+                              "height",
+                              "durationMs"
+                            ]
+                          },
+                          "reactionCount": {
+                            "type": "integer"
+                          },
+                          "commentCount": {
+                            "type": "integer"
+                          },
+                          "viewCount": {
+                            "type": "integer"
+                          },
+                          "pawed": {
+                            "type": "boolean"
+                          },
+                          "saved": {
+                            "type": "boolean"
+                          },
+                          "publishedAt": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "format": "date-time"
+                          },
+                          "edited": {
+                            "type": "boolean"
+                          },
+                          "shareUrl": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "kind",
+                          "author",
+                          "caption",
+                          "visibility",
+                          "commentsLocked",
+                          "pictures",
+                          "video",
+                          "reactionCount",
+                          "commentCount",
+                          "viewCount",
+                          "pawed",
+                          "saved",
+                          "publishedAt",
+                          "edited",
+                          "shareUrl"
+                        ]
+                      }
+                    },
+                    "meta": {
+                      "type": "object",
+                      "properties": {
+                        "nextCursor": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "nextCursor"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not logged in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "PROFILE_NOT_OWNED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
       "post": {
         "tags": [
           "Posts"
         ],
-        "summary": "Publish. The same id again returns the same post",
+        "summary": "Publish a reel. It stays processing until the video is ready",
         "security": [
           {
             "userToken": []
@@ -13394,18 +14668,14 @@
                     ],
                     "default": "PUBLIC"
                   },
-                  "mediaIds": {
-                    "type": "array",
-                    "items": {
-                      "type": "string",
-                      "format": "uuid"
-                    },
-                    "maxItems": 10,
-                    "default": []
+                  "videoId": {
+                    "type": "string",
+                    "format": "uuid"
                   }
                 },
                 "required": [
-                  "id"
+                  "id",
+                  "videoId"
                 ]
               }
             }
@@ -13425,6 +14695,13 @@
                         "id": {
                           "type": "string",
                           "format": "uuid"
+                        },
+                        "kind": {
+                          "type": "string",
+                          "enum": [
+                            "POST",
+                            "REEL"
+                          ]
                         },
                         "author": {
                           "type": "object",
@@ -13602,10 +14879,73 @@
                             ]
                           }
                         },
+                        "video": {
+                          "type": [
+                            "object",
+                            "null"
+                          ],
+                          "properties": {
+                            "mediaId": {
+                              "type": "string",
+                              "format": "uuid"
+                            },
+                            "status": {
+                              "type": "string",
+                              "enum": [
+                                "UPLOADING",
+                                "PROCESSING",
+                                "READY",
+                                "FAILED"
+                              ]
+                            },
+                            "url": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "poster": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "width": {
+                              "type": [
+                                "integer",
+                                "null"
+                              ]
+                            },
+                            "height": {
+                              "type": [
+                                "integer",
+                                "null"
+                              ]
+                            },
+                            "durationMs": {
+                              "type": [
+                                "integer",
+                                "null"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "mediaId",
+                            "status",
+                            "url",
+                            "poster",
+                            "width",
+                            "height",
+                            "durationMs"
+                          ]
+                        },
                         "reactionCount": {
                           "type": "integer"
                         },
                         "commentCount": {
+                          "type": "integer"
+                        },
+                        "viewCount": {
                           "type": "integer"
                         },
                         "pawed": {
@@ -13615,7 +14955,10 @@
                           "type": "boolean"
                         },
                         "publishedAt": {
-                          "type": "string",
+                          "type": [
+                            "string",
+                            "null"
+                          ],
                           "format": "date-time"
                         },
                         "edited": {
@@ -13630,13 +14973,1249 @@
                       },
                       "required": [
                         "id",
+                        "kind",
                         "author",
                         "caption",
                         "visibility",
                         "commentsLocked",
                         "pictures",
+                        "video",
                         "reactionCount",
                         "commentCount",
+                        "viewCount",
+                        "pawed",
+                        "saved",
+                        "publishedAt",
+                        "edited",
+                        "shareUrl"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not logged in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "PROFILE_NOT_OWNED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "MEDIA_NOT_READY",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "RATE_LIMITED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/profiles/{id}/reels": {
+      "get": {
+        "tags": [
+          "Posts"
+        ],
+        "summary": "Reels of a profile; own profile also shows ones still processing",
+        "security": [
+          {
+            "userToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 300
+            },
+            "required": false,
+            "name": "cursor",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50,
+              "default": 20
+            },
+            "required": false,
+            "name": "limit",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "X-Profile-Id",
+            "in": "header"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "format": "uuid"
+                          },
+                          "kind": {
+                            "type": "string",
+                            "enum": [
+                              "POST",
+                              "REEL"
+                            ]
+                          },
+                          "author": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string",
+                                "format": "uuid"
+                              },
+                              "kind": {
+                                "type": "string",
+                                "enum": [
+                                  "PET",
+                                  "PAGE"
+                                ]
+                              },
+                              "handle": {
+                                "type": "string"
+                              },
+                              "name": {
+                                "type": "string"
+                              },
+                              "avatarUrl": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "ownerName": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "species": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ],
+                                "enum": [
+                                  "CAT",
+                                  "DOG",
+                                  "BIRD",
+                                  "RABBIT",
+                                  "OTHER",
+                                  null
+                                ]
+                              },
+                              "breed": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "pageCategory": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ],
+                                "enum": [
+                                  "PET_SHOP",
+                                  "FOOD_SELLER",
+                                  "VET_CLINIC",
+                                  "SHELTER",
+                                  "GROOMER",
+                                  "TRAINER",
+                                  "OTHER",
+                                  null
+                                ]
+                              },
+                              "verified": {
+                                "type": "boolean"
+                              },
+                              "isPrivate": {
+                                "type": "boolean"
+                              },
+                              "relation": {
+                                "type": "object",
+                                "properties": {
+                                  "isOwn": {
+                                    "type": "boolean"
+                                  },
+                                  "follow": {
+                                    "type": "string",
+                                    "enum": [
+                                      "NONE",
+                                      "REQUESTED",
+                                      "FOLLOWING"
+                                    ]
+                                  },
+                                  "followsMe": {
+                                    "type": "boolean"
+                                  },
+                                  "friend": {
+                                    "type": "string",
+                                    "enum": [
+                                      "NONE",
+                                      "SENT",
+                                      "RECEIVED",
+                                      "FRIENDS"
+                                    ]
+                                  },
+                                  "muted": {
+                                    "type": "boolean"
+                                  }
+                                },
+                                "required": [
+                                  "isOwn",
+                                  "follow",
+                                  "followsMe",
+                                  "friend",
+                                  "muted"
+                                ]
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "kind",
+                              "handle",
+                              "name",
+                              "avatarUrl",
+                              "ownerName",
+                              "species",
+                              "breed",
+                              "pageCategory",
+                              "verified",
+                              "isPrivate",
+                              "relation"
+                            ]
+                          },
+                          "caption": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "visibility": {
+                            "type": "string",
+                            "enum": [
+                              "PUBLIC",
+                              "FOLLOWERS",
+                              "FRIENDS"
+                            ]
+                          },
+                          "commentsLocked": {
+                            "type": "boolean"
+                          },
+                          "pictures": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "id": {
+                                  "type": "string",
+                                  "format": "uuid"
+                                },
+                                "url": {
+                                  "type": "string"
+                                },
+                                "thumbUrl": {
+                                  "type": "string"
+                                },
+                                "width": {
+                                  "type": "integer"
+                                },
+                                "height": {
+                                  "type": "integer"
+                                }
+                              },
+                              "required": [
+                                "id",
+                                "url",
+                                "thumbUrl",
+                                "width",
+                                "height"
+                              ]
+                            }
+                          },
+                          "video": {
+                            "type": [
+                              "object",
+                              "null"
+                            ],
+                            "properties": {
+                              "mediaId": {
+                                "type": "string",
+                                "format": "uuid"
+                              },
+                              "status": {
+                                "type": "string",
+                                "enum": [
+                                  "UPLOADING",
+                                  "PROCESSING",
+                                  "READY",
+                                  "FAILED"
+                                ]
+                              },
+                              "url": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "poster": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "width": {
+                                "type": [
+                                  "integer",
+                                  "null"
+                                ]
+                              },
+                              "height": {
+                                "type": [
+                                  "integer",
+                                  "null"
+                                ]
+                              },
+                              "durationMs": {
+                                "type": [
+                                  "integer",
+                                  "null"
+                                ]
+                              }
+                            },
+                            "required": [
+                              "mediaId",
+                              "status",
+                              "url",
+                              "poster",
+                              "width",
+                              "height",
+                              "durationMs"
+                            ]
+                          },
+                          "reactionCount": {
+                            "type": "integer"
+                          },
+                          "commentCount": {
+                            "type": "integer"
+                          },
+                          "viewCount": {
+                            "type": "integer"
+                          },
+                          "pawed": {
+                            "type": "boolean"
+                          },
+                          "saved": {
+                            "type": "boolean"
+                          },
+                          "publishedAt": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "format": "date-time"
+                          },
+                          "edited": {
+                            "type": "boolean"
+                          },
+                          "shareUrl": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "kind",
+                          "author",
+                          "caption",
+                          "visibility",
+                          "commentsLocked",
+                          "pictures",
+                          "video",
+                          "reactionCount",
+                          "commentCount",
+                          "viewCount",
+                          "pawed",
+                          "saved",
+                          "publishedAt",
+                          "edited",
+                          "shareUrl"
+                        ]
+                      }
+                    },
+                    "meta": {
+                      "type": "object",
+                      "properties": {
+                        "nextCursor": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "nextCursor"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not logged in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "PROFILE_NOT_OWNED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/reels/{id}/view": {
+      "post": {
+        "tags": [
+          "Posts"
+        ],
+        "summary": "Count that the acting profile watched this reel",
+        "security": [
+          {
+            "userToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "X-Profile-Id",
+            "in": "header"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "format": "uuid"
+                        },
+                        "kind": {
+                          "type": "string",
+                          "enum": [
+                            "POST",
+                            "REEL"
+                          ]
+                        },
+                        "author": {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "string",
+                              "format": "uuid"
+                            },
+                            "kind": {
+                              "type": "string",
+                              "enum": [
+                                "PET",
+                                "PAGE"
+                              ]
+                            },
+                            "handle": {
+                              "type": "string"
+                            },
+                            "name": {
+                              "type": "string"
+                            },
+                            "avatarUrl": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "ownerName": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "species": {
+                              "type": [
+                                "string",
+                                "null"
+                              ],
+                              "enum": [
+                                "CAT",
+                                "DOG",
+                                "BIRD",
+                                "RABBIT",
+                                "OTHER",
+                                null
+                              ]
+                            },
+                            "breed": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "pageCategory": {
+                              "type": [
+                                "string",
+                                "null"
+                              ],
+                              "enum": [
+                                "PET_SHOP",
+                                "FOOD_SELLER",
+                                "VET_CLINIC",
+                                "SHELTER",
+                                "GROOMER",
+                                "TRAINER",
+                                "OTHER",
+                                null
+                              ]
+                            },
+                            "verified": {
+                              "type": "boolean"
+                            },
+                            "isPrivate": {
+                              "type": "boolean"
+                            },
+                            "relation": {
+                              "type": "object",
+                              "properties": {
+                                "isOwn": {
+                                  "type": "boolean"
+                                },
+                                "follow": {
+                                  "type": "string",
+                                  "enum": [
+                                    "NONE",
+                                    "REQUESTED",
+                                    "FOLLOWING"
+                                  ]
+                                },
+                                "followsMe": {
+                                  "type": "boolean"
+                                },
+                                "friend": {
+                                  "type": "string",
+                                  "enum": [
+                                    "NONE",
+                                    "SENT",
+                                    "RECEIVED",
+                                    "FRIENDS"
+                                  ]
+                                },
+                                "muted": {
+                                  "type": "boolean"
+                                }
+                              },
+                              "required": [
+                                "isOwn",
+                                "follow",
+                                "followsMe",
+                                "friend",
+                                "muted"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "kind",
+                            "handle",
+                            "name",
+                            "avatarUrl",
+                            "ownerName",
+                            "species",
+                            "breed",
+                            "pageCategory",
+                            "verified",
+                            "isPrivate",
+                            "relation"
+                          ]
+                        },
+                        "caption": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "visibility": {
+                          "type": "string",
+                          "enum": [
+                            "PUBLIC",
+                            "FOLLOWERS",
+                            "FRIENDS"
+                          ]
+                        },
+                        "commentsLocked": {
+                          "type": "boolean"
+                        },
+                        "pictures": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string",
+                                "format": "uuid"
+                              },
+                              "url": {
+                                "type": "string"
+                              },
+                              "thumbUrl": {
+                                "type": "string"
+                              },
+                              "width": {
+                                "type": "integer"
+                              },
+                              "height": {
+                                "type": "integer"
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "url",
+                              "thumbUrl",
+                              "width",
+                              "height"
+                            ]
+                          }
+                        },
+                        "video": {
+                          "type": [
+                            "object",
+                            "null"
+                          ],
+                          "properties": {
+                            "mediaId": {
+                              "type": "string",
+                              "format": "uuid"
+                            },
+                            "status": {
+                              "type": "string",
+                              "enum": [
+                                "UPLOADING",
+                                "PROCESSING",
+                                "READY",
+                                "FAILED"
+                              ]
+                            },
+                            "url": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "poster": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "width": {
+                              "type": [
+                                "integer",
+                                "null"
+                              ]
+                            },
+                            "height": {
+                              "type": [
+                                "integer",
+                                "null"
+                              ]
+                            },
+                            "durationMs": {
+                              "type": [
+                                "integer",
+                                "null"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "mediaId",
+                            "status",
+                            "url",
+                            "poster",
+                            "width",
+                            "height",
+                            "durationMs"
+                          ]
+                        },
+                        "reactionCount": {
+                          "type": "integer"
+                        },
+                        "commentCount": {
+                          "type": "integer"
+                        },
+                        "viewCount": {
+                          "type": "integer"
+                        },
+                        "pawed": {
+                          "type": "boolean"
+                        },
+                        "saved": {
+                          "type": "boolean"
+                        },
+                        "publishedAt": {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "format": "date-time"
+                        },
+                        "edited": {
+                          "type": "boolean"
+                        },
+                        "shareUrl": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "kind",
+                        "author",
+                        "caption",
+                        "visibility",
+                        "commentsLocked",
+                        "pictures",
+                        "video",
+                        "reactionCount",
+                        "commentCount",
+                        "viewCount",
+                        "pawed",
+                        "saved",
+                        "publishedAt",
+                        "edited",
+                        "shareUrl"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not logged in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "PROFILE_NOT_OWNED",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found, hidden or not allowed to see",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/posts": {
+      "post": {
+        "tags": [
+          "Posts"
+        ],
+        "summary": "Publish. The same id again returns the same post",
+        "security": [
+          {
+            "userToken": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "X-Profile-Id",
+            "in": "header"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "caption": {
+                    "type": "string",
+                    "maxLength": 2200
+                  },
+                  "visibility": {
+                    "type": "string",
+                    "enum": [
+                      "PUBLIC",
+                      "FOLLOWERS",
+                      "FRIENDS"
+                    ],
+                    "default": "PUBLIC"
+                  },
+                  "mediaIds": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "format": "uuid"
+                    },
+                    "maxItems": 10,
+                    "default": []
+                  }
+                },
+                "required": [
+                  "id"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "format": "uuid"
+                        },
+                        "kind": {
+                          "type": "string",
+                          "enum": [
+                            "POST",
+                            "REEL"
+                          ]
+                        },
+                        "author": {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "string",
+                              "format": "uuid"
+                            },
+                            "kind": {
+                              "type": "string",
+                              "enum": [
+                                "PET",
+                                "PAGE"
+                              ]
+                            },
+                            "handle": {
+                              "type": "string"
+                            },
+                            "name": {
+                              "type": "string"
+                            },
+                            "avatarUrl": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "ownerName": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "species": {
+                              "type": [
+                                "string",
+                                "null"
+                              ],
+                              "enum": [
+                                "CAT",
+                                "DOG",
+                                "BIRD",
+                                "RABBIT",
+                                "OTHER",
+                                null
+                              ]
+                            },
+                            "breed": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "pageCategory": {
+                              "type": [
+                                "string",
+                                "null"
+                              ],
+                              "enum": [
+                                "PET_SHOP",
+                                "FOOD_SELLER",
+                                "VET_CLINIC",
+                                "SHELTER",
+                                "GROOMER",
+                                "TRAINER",
+                                "OTHER",
+                                null
+                              ]
+                            },
+                            "verified": {
+                              "type": "boolean"
+                            },
+                            "isPrivate": {
+                              "type": "boolean"
+                            },
+                            "relation": {
+                              "type": "object",
+                              "properties": {
+                                "isOwn": {
+                                  "type": "boolean"
+                                },
+                                "follow": {
+                                  "type": "string",
+                                  "enum": [
+                                    "NONE",
+                                    "REQUESTED",
+                                    "FOLLOWING"
+                                  ]
+                                },
+                                "followsMe": {
+                                  "type": "boolean"
+                                },
+                                "friend": {
+                                  "type": "string",
+                                  "enum": [
+                                    "NONE",
+                                    "SENT",
+                                    "RECEIVED",
+                                    "FRIENDS"
+                                  ]
+                                },
+                                "muted": {
+                                  "type": "boolean"
+                                }
+                              },
+                              "required": [
+                                "isOwn",
+                                "follow",
+                                "followsMe",
+                                "friend",
+                                "muted"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "id",
+                            "kind",
+                            "handle",
+                            "name",
+                            "avatarUrl",
+                            "ownerName",
+                            "species",
+                            "breed",
+                            "pageCategory",
+                            "verified",
+                            "isPrivate",
+                            "relation"
+                          ]
+                        },
+                        "caption": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "visibility": {
+                          "type": "string",
+                          "enum": [
+                            "PUBLIC",
+                            "FOLLOWERS",
+                            "FRIENDS"
+                          ]
+                        },
+                        "commentsLocked": {
+                          "type": "boolean"
+                        },
+                        "pictures": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string",
+                                "format": "uuid"
+                              },
+                              "url": {
+                                "type": "string"
+                              },
+                              "thumbUrl": {
+                                "type": "string"
+                              },
+                              "width": {
+                                "type": "integer"
+                              },
+                              "height": {
+                                "type": "integer"
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "url",
+                              "thumbUrl",
+                              "width",
+                              "height"
+                            ]
+                          }
+                        },
+                        "video": {
+                          "type": [
+                            "object",
+                            "null"
+                          ],
+                          "properties": {
+                            "mediaId": {
+                              "type": "string",
+                              "format": "uuid"
+                            },
+                            "status": {
+                              "type": "string",
+                              "enum": [
+                                "UPLOADING",
+                                "PROCESSING",
+                                "READY",
+                                "FAILED"
+                              ]
+                            },
+                            "url": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "poster": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "width": {
+                              "type": [
+                                "integer",
+                                "null"
+                              ]
+                            },
+                            "height": {
+                              "type": [
+                                "integer",
+                                "null"
+                              ]
+                            },
+                            "durationMs": {
+                              "type": [
+                                "integer",
+                                "null"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "mediaId",
+                            "status",
+                            "url",
+                            "poster",
+                            "width",
+                            "height",
+                            "durationMs"
+                          ]
+                        },
+                        "reactionCount": {
+                          "type": "integer"
+                        },
+                        "commentCount": {
+                          "type": "integer"
+                        },
+                        "viewCount": {
+                          "type": "integer"
+                        },
+                        "pawed": {
+                          "type": "boolean"
+                        },
+                        "saved": {
+                          "type": "boolean"
+                        },
+                        "publishedAt": {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "format": "date-time"
+                        },
+                        "edited": {
+                          "type": "boolean"
+                        },
+                        "shareUrl": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "kind",
+                        "author",
+                        "caption",
+                        "visibility",
+                        "commentsLocked",
+                        "pictures",
+                        "video",
+                        "reactionCount",
+                        "commentCount",
+                        "viewCount",
                         "pawed",
                         "saved",
                         "publishedAt",
@@ -13751,6 +16330,13 @@
                           "type": "string",
                           "format": "uuid"
                         },
+                        "kind": {
+                          "type": "string",
+                          "enum": [
+                            "POST",
+                            "REEL"
+                          ]
+                        },
                         "author": {
                           "type": "object",
                           "properties": {
@@ -13927,10 +16513,73 @@
                             ]
                           }
                         },
+                        "video": {
+                          "type": [
+                            "object",
+                            "null"
+                          ],
+                          "properties": {
+                            "mediaId": {
+                              "type": "string",
+                              "format": "uuid"
+                            },
+                            "status": {
+                              "type": "string",
+                              "enum": [
+                                "UPLOADING",
+                                "PROCESSING",
+                                "READY",
+                                "FAILED"
+                              ]
+                            },
+                            "url": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "poster": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "width": {
+                              "type": [
+                                "integer",
+                                "null"
+                              ]
+                            },
+                            "height": {
+                              "type": [
+                                "integer",
+                                "null"
+                              ]
+                            },
+                            "durationMs": {
+                              "type": [
+                                "integer",
+                                "null"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "mediaId",
+                            "status",
+                            "url",
+                            "poster",
+                            "width",
+                            "height",
+                            "durationMs"
+                          ]
+                        },
                         "reactionCount": {
                           "type": "integer"
                         },
                         "commentCount": {
+                          "type": "integer"
+                        },
+                        "viewCount": {
                           "type": "integer"
                         },
                         "pawed": {
@@ -13940,7 +16589,10 @@
                           "type": "boolean"
                         },
                         "publishedAt": {
-                          "type": "string",
+                          "type": [
+                            "string",
+                            "null"
+                          ],
                           "format": "date-time"
                         },
                         "edited": {
@@ -13955,13 +16607,16 @@
                       },
                       "required": [
                         "id",
+                        "kind",
                         "author",
                         "caption",
                         "visibility",
                         "commentsLocked",
                         "pictures",
+                        "video",
                         "reactionCount",
                         "commentCount",
+                        "viewCount",
                         "pawed",
                         "saved",
                         "publishedAt",
@@ -14084,6 +16739,13 @@
                           "type": "string",
                           "format": "uuid"
                         },
+                        "kind": {
+                          "type": "string",
+                          "enum": [
+                            "POST",
+                            "REEL"
+                          ]
+                        },
                         "author": {
                           "type": "object",
                           "properties": {
@@ -14260,10 +16922,73 @@
                             ]
                           }
                         },
+                        "video": {
+                          "type": [
+                            "object",
+                            "null"
+                          ],
+                          "properties": {
+                            "mediaId": {
+                              "type": "string",
+                              "format": "uuid"
+                            },
+                            "status": {
+                              "type": "string",
+                              "enum": [
+                                "UPLOADING",
+                                "PROCESSING",
+                                "READY",
+                                "FAILED"
+                              ]
+                            },
+                            "url": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "poster": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "width": {
+                              "type": [
+                                "integer",
+                                "null"
+                              ]
+                            },
+                            "height": {
+                              "type": [
+                                "integer",
+                                "null"
+                              ]
+                            },
+                            "durationMs": {
+                              "type": [
+                                "integer",
+                                "null"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "mediaId",
+                            "status",
+                            "url",
+                            "poster",
+                            "width",
+                            "height",
+                            "durationMs"
+                          ]
+                        },
                         "reactionCount": {
                           "type": "integer"
                         },
                         "commentCount": {
+                          "type": "integer"
+                        },
+                        "viewCount": {
                           "type": "integer"
                         },
                         "pawed": {
@@ -14273,7 +16998,10 @@
                           "type": "boolean"
                         },
                         "publishedAt": {
-                          "type": "string",
+                          "type": [
+                            "string",
+                            "null"
+                          ],
                           "format": "date-time"
                         },
                         "edited": {
@@ -14288,13 +17016,16 @@
                       },
                       "required": [
                         "id",
+                        "kind",
                         "author",
                         "caption",
                         "visibility",
                         "commentsLocked",
                         "pictures",
+                        "video",
                         "reactionCount",
                         "commentCount",
+                        "viewCount",
                         "pawed",
                         "saved",
                         "publishedAt",
@@ -15334,6 +18065,13 @@
                           "type": "string",
                           "format": "uuid"
                         },
+                        "kind": {
+                          "type": "string",
+                          "enum": [
+                            "POST",
+                            "REEL"
+                          ]
+                        },
                         "author": {
                           "type": "object",
                           "properties": {
@@ -15510,10 +18248,73 @@
                             ]
                           }
                         },
+                        "video": {
+                          "type": [
+                            "object",
+                            "null"
+                          ],
+                          "properties": {
+                            "mediaId": {
+                              "type": "string",
+                              "format": "uuid"
+                            },
+                            "status": {
+                              "type": "string",
+                              "enum": [
+                                "UPLOADING",
+                                "PROCESSING",
+                                "READY",
+                                "FAILED"
+                              ]
+                            },
+                            "url": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "poster": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "width": {
+                              "type": [
+                                "integer",
+                                "null"
+                              ]
+                            },
+                            "height": {
+                              "type": [
+                                "integer",
+                                "null"
+                              ]
+                            },
+                            "durationMs": {
+                              "type": [
+                                "integer",
+                                "null"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "mediaId",
+                            "status",
+                            "url",
+                            "poster",
+                            "width",
+                            "height",
+                            "durationMs"
+                          ]
+                        },
                         "reactionCount": {
                           "type": "integer"
                         },
                         "commentCount": {
+                          "type": "integer"
+                        },
+                        "viewCount": {
                           "type": "integer"
                         },
                         "pawed": {
@@ -15523,7 +18324,10 @@
                           "type": "boolean"
                         },
                         "publishedAt": {
-                          "type": "string",
+                          "type": [
+                            "string",
+                            "null"
+                          ],
                           "format": "date-time"
                         },
                         "edited": {
@@ -15538,13 +18342,16 @@
                       },
                       "required": [
                         "id",
+                        "kind",
                         "author",
                         "caption",
                         "visibility",
                         "commentsLocked",
                         "pictures",
+                        "video",
                         "reactionCount",
                         "commentCount",
+                        "viewCount",
                         "pawed",
                         "saved",
                         "publishedAt",
@@ -15637,6 +18444,13 @@
                           "type": "string",
                           "format": "uuid"
                         },
+                        "kind": {
+                          "type": "string",
+                          "enum": [
+                            "POST",
+                            "REEL"
+                          ]
+                        },
                         "author": {
                           "type": "object",
                           "properties": {
@@ -15813,10 +18627,73 @@
                             ]
                           }
                         },
+                        "video": {
+                          "type": [
+                            "object",
+                            "null"
+                          ],
+                          "properties": {
+                            "mediaId": {
+                              "type": "string",
+                              "format": "uuid"
+                            },
+                            "status": {
+                              "type": "string",
+                              "enum": [
+                                "UPLOADING",
+                                "PROCESSING",
+                                "READY",
+                                "FAILED"
+                              ]
+                            },
+                            "url": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "poster": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "width": {
+                              "type": [
+                                "integer",
+                                "null"
+                              ]
+                            },
+                            "height": {
+                              "type": [
+                                "integer",
+                                "null"
+                              ]
+                            },
+                            "durationMs": {
+                              "type": [
+                                "integer",
+                                "null"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "mediaId",
+                            "status",
+                            "url",
+                            "poster",
+                            "width",
+                            "height",
+                            "durationMs"
+                          ]
+                        },
                         "reactionCount": {
                           "type": "integer"
                         },
                         "commentCount": {
+                          "type": "integer"
+                        },
+                        "viewCount": {
                           "type": "integer"
                         },
                         "pawed": {
@@ -15826,7 +18703,10 @@
                           "type": "boolean"
                         },
                         "publishedAt": {
-                          "type": "string",
+                          "type": [
+                            "string",
+                            "null"
+                          ],
                           "format": "date-time"
                         },
                         "edited": {
@@ -15841,13 +18721,16 @@
                       },
                       "required": [
                         "id",
+                        "kind",
                         "author",
                         "caption",
                         "visibility",
                         "commentsLocked",
                         "pictures",
+                        "video",
                         "reactionCount",
                         "commentCount",
+                        "viewCount",
                         "pawed",
                         "saved",
                         "publishedAt",
@@ -15942,6 +18825,13 @@
                           "type": "string",
                           "format": "uuid"
                         },
+                        "kind": {
+                          "type": "string",
+                          "enum": [
+                            "POST",
+                            "REEL"
+                          ]
+                        },
                         "author": {
                           "type": "object",
                           "properties": {
@@ -16118,10 +19008,73 @@
                             ]
                           }
                         },
+                        "video": {
+                          "type": [
+                            "object",
+                            "null"
+                          ],
+                          "properties": {
+                            "mediaId": {
+                              "type": "string",
+                              "format": "uuid"
+                            },
+                            "status": {
+                              "type": "string",
+                              "enum": [
+                                "UPLOADING",
+                                "PROCESSING",
+                                "READY",
+                                "FAILED"
+                              ]
+                            },
+                            "url": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "poster": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "width": {
+                              "type": [
+                                "integer",
+                                "null"
+                              ]
+                            },
+                            "height": {
+                              "type": [
+                                "integer",
+                                "null"
+                              ]
+                            },
+                            "durationMs": {
+                              "type": [
+                                "integer",
+                                "null"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "mediaId",
+                            "status",
+                            "url",
+                            "poster",
+                            "width",
+                            "height",
+                            "durationMs"
+                          ]
+                        },
                         "reactionCount": {
                           "type": "integer"
                         },
                         "commentCount": {
+                          "type": "integer"
+                        },
+                        "viewCount": {
                           "type": "integer"
                         },
                         "pawed": {
@@ -16131,7 +19084,10 @@
                           "type": "boolean"
                         },
                         "publishedAt": {
-                          "type": "string",
+                          "type": [
+                            "string",
+                            "null"
+                          ],
                           "format": "date-time"
                         },
                         "edited": {
@@ -16146,13 +19102,16 @@
                       },
                       "required": [
                         "id",
+                        "kind",
                         "author",
                         "caption",
                         "visibility",
                         "commentsLocked",
                         "pictures",
+                        "video",
                         "reactionCount",
                         "commentCount",
+                        "viewCount",
                         "pawed",
                         "saved",
                         "publishedAt",
@@ -16245,6 +19204,13 @@
                           "type": "string",
                           "format": "uuid"
                         },
+                        "kind": {
+                          "type": "string",
+                          "enum": [
+                            "POST",
+                            "REEL"
+                          ]
+                        },
                         "author": {
                           "type": "object",
                           "properties": {
@@ -16421,10 +19387,73 @@
                             ]
                           }
                         },
+                        "video": {
+                          "type": [
+                            "object",
+                            "null"
+                          ],
+                          "properties": {
+                            "mediaId": {
+                              "type": "string",
+                              "format": "uuid"
+                            },
+                            "status": {
+                              "type": "string",
+                              "enum": [
+                                "UPLOADING",
+                                "PROCESSING",
+                                "READY",
+                                "FAILED"
+                              ]
+                            },
+                            "url": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "poster": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "width": {
+                              "type": [
+                                "integer",
+                                "null"
+                              ]
+                            },
+                            "height": {
+                              "type": [
+                                "integer",
+                                "null"
+                              ]
+                            },
+                            "durationMs": {
+                              "type": [
+                                "integer",
+                                "null"
+                              ]
+                            }
+                          },
+                          "required": [
+                            "mediaId",
+                            "status",
+                            "url",
+                            "poster",
+                            "width",
+                            "height",
+                            "durationMs"
+                          ]
+                        },
                         "reactionCount": {
                           "type": "integer"
                         },
                         "commentCount": {
+                          "type": "integer"
+                        },
+                        "viewCount": {
                           "type": "integer"
                         },
                         "pawed": {
@@ -16434,7 +19463,10 @@
                           "type": "boolean"
                         },
                         "publishedAt": {
-                          "type": "string",
+                          "type": [
+                            "string",
+                            "null"
+                          ],
                           "format": "date-time"
                         },
                         "edited": {
@@ -16449,13 +19481,16 @@
                       },
                       "required": [
                         "id",
+                        "kind",
                         "author",
                         "caption",
                         "visibility",
                         "commentsLocked",
                         "pictures",
+                        "video",
                         "reactionCount",
                         "commentCount",
+                        "viewCount",
                         "pawed",
                         "saved",
                         "publishedAt",

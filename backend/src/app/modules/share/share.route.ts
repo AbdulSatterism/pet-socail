@@ -57,7 +57,11 @@ router.get('/p/:id', async (req, res) => {
   }
   const title = `${post.author.name} on BarkSocial`;
   const text = post.caption ?? '';
-  const picture = fileUrl(post.media[0]?.key);
+  // A reel has no picture of its own; its poster frame stands in.
+  const first = post.media[0];
+  const picture = fileUrl(
+    first?.type === 'VIDEO' ? first.thumbKey : first?.key,
+  );
   const image = picture && escape(new URL(picture, config.public_url).href);
   const meta = (property: string, content: string) =>
     `<meta property="og:${property}" content="${escape(content)}">`;

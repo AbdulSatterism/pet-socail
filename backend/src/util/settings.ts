@@ -11,6 +11,8 @@ const defaults = {
   'friend.maxPerDay': 50,
   'account.deletionDays': 14,
   'post.maxPerHour': 20,
+  'reel.maxPerDay': 30,
+  'reel.viewWindowHours': 12,
   'comment.maxPerHour': 60,
   'story.maxPerDay': 50,
   'story.hours': 24,

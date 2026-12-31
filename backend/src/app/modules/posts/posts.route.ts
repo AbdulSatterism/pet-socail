@@ -34,6 +34,12 @@ const createSchema = z
     path: ['mediaIds'],
     message: 'has the same picture twice',
   });
+const reelSchema = z.object({
+  id: z.uuid(),
+  caption: caption.optional(),
+  visibility: z.enum(Visibility).default('PUBLIC'),
+  videoId: z.uuid(),
+});
 const changesSchema = z.object({
   caption: z
     .string()
@@ -94,6 +100,40 @@ document({
   summary: 'Posts of a profile that the acting one may see',
   params: idParams,
   ...posts,
+});
+document({
+  ...shared,
+  method: 'get',
+  path: '/reels',
+  summary: 'Reels feed, ranked',
+  ...posts,
+});
+document({
+  ...shared,
+  method: 'get',
+  path: '/profiles/:id/reels',
+  summary: 'Reels of a profile; own profile also shows ones still processing',
+  params: idParams,
+  ...posts,
+});
+document({
+  ...shared,
+  method: 'post',
+  path: '/reels',
+  summary: 'Publish a reel. It stays processing until the video is ready',
+  body: reelSchema,
+  data: postSchema,
+  status: 201,
+  errors: { 409: 'MEDIA_NOT_READY', 429: 'RATE_LIMITED' },
+});
+document({
+  ...shared,
+  method: 'post',
+  path: '/reels/:id/view',
+  summary: 'Count that the acting profile watched this reel',
+  params: idParams,
+  data: postSchema,
+  ...gone,
 });
 document({
   ...shared,
@@ -206,6 +246,22 @@ postLists.get('/profiles/:id/posts', ...guard, async (req, res) => {
   );
   respond(res, items, { meta });
 });
+postLists.get('/reels', ...guard, async (req, res) => {
+  const { items, meta } = await FeedService.reels(
+    currentActor(res),
+    cursorQuery.parse(req.query),
+  );
+  respond(res, items, { meta });
+});
+postLists.get('/profiles/:id/reels', ...guard, async (req, res) => {
+  const { id } = idParams.parse(req.params);
+  const { items, meta } = await PostsService.listReelsByProfile(
+    currentActor(res),
+    id,
+    cursorQuery.parse(req.query),
+  );
+  respond(res, items, { meta });
+});
 
 const router = express.Router();
 router.use(requireUser, actAs);
@@ -289,3 +345,20 @@ router.post('/:id/comments', async (req, res) => {
 });
 
 export const PostRoutes = router;
+
+/** Reels: create, and count a view. Paws, saves and comments reuse the /posts routes. */
+const reels = express.Router();
+reels.use(requireUser, actAs);
+reels.post('/', async (req, res) => {
+  respond(
+    res,
+    await PostsService.createReel(currentActor(res), reelSchema.parse(req.body)),
+    { status: 201 },
+  );
+});
+reels.post('/:id/view', async (req, res) => {
+  const { id } = idParams.parse(req.params);
+  respond(res, await PostsService.recordView(currentActor(res), id));
+});
+
+export const ReelRoutes = reels;

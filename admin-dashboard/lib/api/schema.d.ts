@@ -354,7 +354,7 @@ export interface paths {
         get: {
             parameters: {
                 query?: {
-                    type?: "POST" | "COMMENT" | "STORY";
+                    type?: "POST" | "REEL" | "COMMENT" | "STORY";
                     status?: "ACTIVE" | "HIDDEN" | "DELETED";
                     q?: string;
                     page?: number;
@@ -377,7 +377,7 @@ export interface paths {
                                 /** Format: uuid */
                                 id: string;
                                 /** @enum {string} */
-                                type: "POST" | "COMMENT" | "STORY";
+                                type: "POST" | "REEL" | "COMMENT" | "STORY";
                                 /** @enum {string} */
                                 status: "PROCESSING" | "ACTIVE" | "HIDDEN" | "DELETED";
                                 createdAt: string;
@@ -389,6 +389,8 @@ export interface paths {
                                     avatarUrl: string | null;
                                     text: string | null;
                                     pictures: {
+                                        /** @enum {string} */
+                                        type: "IMAGE" | "VIDEO";
                                         url: string;
                                         thumbUrl: string;
                                     }[];
@@ -452,7 +454,7 @@ export interface paths {
                 query?: never;
                 header?: never;
                 path: {
-                    type: "POST" | "COMMENT" | "STORY";
+                    type: "POST" | "REEL" | "COMMENT" | "STORY";
                     id: string;
                 };
                 cookie?: never;
@@ -470,7 +472,7 @@ export interface paths {
                                 /** Format: uuid */
                                 id: string;
                                 /** @enum {string} */
-                                type: "POST" | "COMMENT" | "STORY";
+                                type: "POST" | "REEL" | "COMMENT" | "STORY";
                                 /** @enum {string} */
                                 status: "PROCESSING" | "ACTIVE" | "HIDDEN" | "DELETED";
                                 createdAt: string;
@@ -482,6 +484,8 @@ export interface paths {
                                     avatarUrl: string | null;
                                     text: string | null;
                                     pictures: {
+                                        /** @enum {string} */
+                                        type: "IMAGE" | "VIDEO";
                                         url: string;
                                         thumbUrl: string;
                                     }[];
@@ -567,7 +571,7 @@ export interface paths {
                 query?: never;
                 header?: never;
                 path: {
-                    type: "POST" | "COMMENT" | "STORY";
+                    type: "POST" | "REEL" | "COMMENT" | "STORY";
                     id: string;
                 };
                 cookie?: never;
@@ -591,7 +595,7 @@ export interface paths {
                                 /** Format: uuid */
                                 id: string;
                                 /** @enum {string} */
-                                type: "POST" | "COMMENT" | "STORY";
+                                type: "POST" | "REEL" | "COMMENT" | "STORY";
                                 /** @enum {string} */
                                 status: "PROCESSING" | "ACTIVE" | "HIDDEN" | "DELETED";
                                 createdAt: string;
@@ -603,6 +607,8 @@ export interface paths {
                                     avatarUrl: string | null;
                                     text: string | null;
                                     pictures: {
+                                        /** @enum {string} */
+                                        type: "IMAGE" | "VIDEO";
                                         url: string;
                                         thumbUrl: string;
                                     }[];
@@ -704,7 +710,7 @@ export interface paths {
                 query?: never;
                 header?: never;
                 path: {
-                    type: "POST" | "COMMENT" | "STORY";
+                    type: "POST" | "REEL" | "COMMENT" | "STORY";
                     id: string;
                 };
                 cookie?: never;
@@ -728,7 +734,7 @@ export interface paths {
                                 /** Format: uuid */
                                 id: string;
                                 /** @enum {string} */
-                                type: "POST" | "COMMENT" | "STORY";
+                                type: "POST" | "REEL" | "COMMENT" | "STORY";
                                 /** @enum {string} */
                                 status: "PROCESSING" | "ACTIVE" | "HIDDEN" | "DELETED";
                                 createdAt: string;
@@ -740,6 +746,8 @@ export interface paths {
                                     avatarUrl: string | null;
                                     text: string | null;
                                     pictures: {
+                                        /** @enum {string} */
+                                        type: "IMAGE" | "VIDEO";
                                         url: string;
                                         thumbUrl: string;
                                     }[];
@@ -810,6 +818,154 @@ export interface paths {
                     };
                 };
                 /** @description WRONG_STATUS */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/media/failed": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Uploads whose processing failed, newest first */
+        get: {
+            parameters: {
+                query?: {
+                    page?: number;
+                    pageSize?: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: {
+                                /** Format: uuid */
+                                id: string;
+                                /** @enum {string} */
+                                type: "IMAGE" | "VIDEO";
+                                sizeBytes: number | null;
+                                createdAt: string;
+                                uploader: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    email: string;
+                                    fullName: string | null;
+                                };
+                            }[];
+                            meta: {
+                                page: number;
+                                pageSize: number;
+                                total: number;
+                            };
+                        };
+                    };
+                };
+                /** @description Invalid input */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Not logged in */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/media/{id}/retry": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Process a failed upload again */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: {
+                                /** Format: uuid */
+                                id: string;
+                                status: string;
+                            };
+                        };
+                    };
+                };
+                /** @description Not logged in */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Not found */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description NOT_FAILED or UPLOAD_GONE */
                 409: {
                     headers: {
                         [name: string]: unknown;
@@ -1332,6 +1488,8 @@ export interface paths {
                                     avatarUrl: string | null;
                                     text: string | null;
                                     pictures: {
+                                        /** @enum {string} */
+                                        type: "IMAGE" | "VIDEO";
                                         url: string;
                                         thumbUrl: string;
                                     }[];
@@ -1431,6 +1589,8 @@ export interface paths {
                                     avatarUrl: string | null;
                                     text: string | null;
                                     pictures: {
+                                        /** @enum {string} */
+                                        type: "IMAGE" | "VIDEO";
                                         url: string;
                                         thumbUrl: string;
                                     }[];
@@ -1544,6 +1704,8 @@ export interface paths {
                                     avatarUrl: string | null;
                                     text: string | null;
                                     pictures: {
+                                        /** @enum {string} */
+                                        type: "IMAGE" | "VIDEO";
                                         url: string;
                                         thumbUrl: string;
                                     }[];
@@ -3265,7 +3427,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Get an address to upload one picture to */
+        /** Get an address to upload one picture or video to */
         post: {
             parameters: {
                 query?: never;
@@ -3277,7 +3439,7 @@ export interface paths {
                 content: {
                     "application/json": {
                         /** @enum {string} */
-                        type: "IMAGE";
+                        type: "IMAGE" | "VIDEO";
                         sizeBytes: number;
                     };
                 };
@@ -3345,6 +3507,91 @@ export interface paths {
                 };
                 cookie?: never;
             };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        coverMs?: number;
+                    };
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: {
+                                /** Format: uuid */
+                                id: string;
+                                /** @enum {string} */
+                                type: "IMAGE" | "VIDEO";
+                                /** @enum {string} */
+                                status: "UPLOADING" | "PROCESSING" | "READY" | "FAILED";
+                                url: string | null;
+                                thumbUrl: string | null;
+                                width: number | null;
+                                height: number | null;
+                                durationMs: number | null;
+                            };
+                        };
+                    };
+                };
+                /** @description Invalid input */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Not logged in */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description UPLOAD_MISSING */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/media/{id}/retry": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Process a failed upload again */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
             requestBody?: never;
             responses: {
                 /** @description OK */
@@ -3358,11 +3605,14 @@ export interface paths {
                                 /** Format: uuid */
                                 id: string;
                                 /** @enum {string} */
+                                type: "IMAGE" | "VIDEO";
+                                /** @enum {string} */
                                 status: "UPLOADING" | "PROCESSING" | "READY" | "FAILED";
                                 url: string | null;
                                 thumbUrl: string | null;
                                 width: number | null;
                                 height: number | null;
+                                durationMs: number | null;
                             };
                         };
                     };
@@ -3376,7 +3626,7 @@ export interface paths {
                         "application/json": components["schemas"]["Error"];
                     };
                 };
-                /** @description UPLOAD_MISSING */
+                /** @description NOT_FAILED */
                 409: {
                     headers: {
                         [name: string]: unknown;
@@ -3423,11 +3673,14 @@ export interface paths {
                                 /** Format: uuid */
                                 id: string;
                                 /** @enum {string} */
+                                type: "IMAGE" | "VIDEO";
+                                /** @enum {string} */
                                 status: "UPLOADING" | "PROCESSING" | "READY" | "FAILED";
                                 url: string | null;
                                 thumbUrl: string | null;
                                 width: number | null;
                                 height: number | null;
+                                durationMs: number | null;
                             };
                         };
                     };
@@ -5368,6 +5621,8 @@ export interface paths {
                             data: {
                                 /** Format: uuid */
                                 id: string;
+                                /** @enum {string} */
+                                kind: "POST" | "REEL";
                                 author: {
                                     /** Format: uuid */
                                     id: string;
@@ -5406,12 +5661,24 @@ export interface paths {
                                     width: number;
                                     height: number;
                                 }[];
+                                video: {
+                                    /** Format: uuid */
+                                    mediaId: string;
+                                    /** @enum {string} */
+                                    status: "UPLOADING" | "PROCESSING" | "READY" | "FAILED";
+                                    url: string | null;
+                                    poster: string | null;
+                                    width: number | null;
+                                    height: number | null;
+                                    durationMs: number | null;
+                                } | null;
                                 reactionCount: number;
                                 commentCount: number;
+                                viewCount: number;
                                 pawed: boolean;
                                 saved: boolean;
                                 /** Format: date-time */
-                                publishedAt: string;
+                                publishedAt: string | null;
                                 edited: boolean;
                                 shareUrl: string | null;
                             }[];
@@ -5490,6 +5757,8 @@ export interface paths {
                             data: {
                                 /** Format: uuid */
                                 id: string;
+                                /** @enum {string} */
+                                kind: "POST" | "REEL";
                                 author: {
                                     /** Format: uuid */
                                     id: string;
@@ -5528,12 +5797,24 @@ export interface paths {
                                     width: number;
                                     height: number;
                                 }[];
+                                video: {
+                                    /** Format: uuid */
+                                    mediaId: string;
+                                    /** @enum {string} */
+                                    status: "UPLOADING" | "PROCESSING" | "READY" | "FAILED";
+                                    url: string | null;
+                                    poster: string | null;
+                                    width: number | null;
+                                    height: number | null;
+                                    durationMs: number | null;
+                                } | null;
                                 reactionCount: number;
                                 commentCount: number;
+                                viewCount: number;
                                 pawed: boolean;
                                 saved: boolean;
                                 /** Format: date-time */
-                                publishedAt: string;
+                                publishedAt: string | null;
                                 edited: boolean;
                                 shareUrl: string | null;
                             }[];
@@ -5614,6 +5895,8 @@ export interface paths {
                             data: {
                                 /** Format: uuid */
                                 id: string;
+                                /** @enum {string} */
+                                kind: "POST" | "REEL";
                                 author: {
                                     /** Format: uuid */
                                     id: string;
@@ -5652,12 +5935,24 @@ export interface paths {
                                     width: number;
                                     height: number;
                                 }[];
+                                video: {
+                                    /** Format: uuid */
+                                    mediaId: string;
+                                    /** @enum {string} */
+                                    status: "UPLOADING" | "PROCESSING" | "READY" | "FAILED";
+                                    url: string | null;
+                                    poster: string | null;
+                                    width: number | null;
+                                    height: number | null;
+                                    durationMs: number | null;
+                                } | null;
                                 reactionCount: number;
                                 commentCount: number;
+                                viewCount: number;
                                 pawed: boolean;
                                 saved: boolean;
                                 /** Format: date-time */
-                                publishedAt: string;
+                                publishedAt: string | null;
                                 edited: boolean;
                                 shareUrl: string | null;
                             }[];
@@ -5737,6 +6032,8 @@ export interface paths {
                             data: {
                                 /** Format: uuid */
                                 id: string;
+                                /** @enum {string} */
+                                kind: "POST" | "REEL";
                                 author: {
                                     /** Format: uuid */
                                     id: string;
@@ -5775,12 +6072,24 @@ export interface paths {
                                     width: number;
                                     height: number;
                                 }[];
+                                video: {
+                                    /** Format: uuid */
+                                    mediaId: string;
+                                    /** @enum {string} */
+                                    status: "UPLOADING" | "PROCESSING" | "READY" | "FAILED";
+                                    url: string | null;
+                                    poster: string | null;
+                                    width: number | null;
+                                    height: number | null;
+                                    durationMs: number | null;
+                                } | null;
                                 reactionCount: number;
                                 commentCount: number;
+                                viewCount: number;
                                 pawed: boolean;
                                 saved: boolean;
                                 /** Format: date-time */
-                                publishedAt: string;
+                                publishedAt: string | null;
                                 edited: boolean;
                                 shareUrl: string | null;
                             }[];
@@ -5861,6 +6170,8 @@ export interface paths {
                             data: {
                                 /** Format: uuid */
                                 id: string;
+                                /** @enum {string} */
+                                kind: "POST" | "REEL";
                                 author: {
                                     /** Format: uuid */
                                     id: string;
@@ -5899,12 +6210,24 @@ export interface paths {
                                     width: number;
                                     height: number;
                                 }[];
+                                video: {
+                                    /** Format: uuid */
+                                    mediaId: string;
+                                    /** @enum {string} */
+                                    status: "UPLOADING" | "PROCESSING" | "READY" | "FAILED";
+                                    url: string | null;
+                                    poster: string | null;
+                                    width: number | null;
+                                    height: number | null;
+                                    durationMs: number | null;
+                                } | null;
                                 reactionCount: number;
                                 commentCount: number;
+                                viewCount: number;
                                 pawed: boolean;
                                 saved: boolean;
                                 /** Format: date-time */
-                                publishedAt: string;
+                                publishedAt: string | null;
                                 edited: boolean;
                                 shareUrl: string | null;
                             }[];
@@ -5945,6 +6268,559 @@ export interface paths {
         };
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reels": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Reels feed, ranked */
+        get: {
+            parameters: {
+                query?: {
+                    cursor?: string;
+                    limit?: number;
+                };
+                header: {
+                    "X-Profile-Id": string;
+                };
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: {
+                                /** Format: uuid */
+                                id: string;
+                                /** @enum {string} */
+                                kind: "POST" | "REEL";
+                                author: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    /** @enum {string} */
+                                    kind: "PET" | "PAGE";
+                                    handle: string;
+                                    name: string;
+                                    avatarUrl: string | null;
+                                    ownerName: string | null;
+                                    /** @enum {string|null} */
+                                    species: "CAT" | "DOG" | "BIRD" | "RABBIT" | "OTHER" | null;
+                                    breed: string | null;
+                                    /** @enum {string|null} */
+                                    pageCategory: "PET_SHOP" | "FOOD_SELLER" | "VET_CLINIC" | "SHELTER" | "GROOMER" | "TRAINER" | "OTHER" | null;
+                                    verified: boolean;
+                                    isPrivate: boolean;
+                                    relation: {
+                                        isOwn: boolean;
+                                        /** @enum {string} */
+                                        follow: "NONE" | "REQUESTED" | "FOLLOWING";
+                                        followsMe: boolean;
+                                        /** @enum {string} */
+                                        friend: "NONE" | "SENT" | "RECEIVED" | "FRIENDS";
+                                        muted: boolean;
+                                    };
+                                };
+                                caption: string | null;
+                                /** @enum {string} */
+                                visibility: "PUBLIC" | "FOLLOWERS" | "FRIENDS";
+                                commentsLocked: boolean;
+                                pictures: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    url: string;
+                                    thumbUrl: string;
+                                    width: number;
+                                    height: number;
+                                }[];
+                                video: {
+                                    /** Format: uuid */
+                                    mediaId: string;
+                                    /** @enum {string} */
+                                    status: "UPLOADING" | "PROCESSING" | "READY" | "FAILED";
+                                    url: string | null;
+                                    poster: string | null;
+                                    width: number | null;
+                                    height: number | null;
+                                    durationMs: number | null;
+                                } | null;
+                                reactionCount: number;
+                                commentCount: number;
+                                viewCount: number;
+                                pawed: boolean;
+                                saved: boolean;
+                                /** Format: date-time */
+                                publishedAt: string | null;
+                                edited: boolean;
+                                shareUrl: string | null;
+                            }[];
+                            meta: {
+                                nextCursor: string | null;
+                            };
+                        };
+                    };
+                };
+                /** @description Invalid input */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Not logged in */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description PROFILE_NOT_OWNED */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        /** Publish a reel. It stays processing until the video is ready */
+        post: {
+            parameters: {
+                query?: never;
+                header: {
+                    "X-Profile-Id": string;
+                };
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** Format: uuid */
+                        id: string;
+                        caption?: string;
+                        /**
+                         * @default PUBLIC
+                         * @enum {string}
+                         */
+                        visibility?: "PUBLIC" | "FOLLOWERS" | "FRIENDS";
+                        /** Format: uuid */
+                        videoId: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description OK */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: {
+                                /** Format: uuid */
+                                id: string;
+                                /** @enum {string} */
+                                kind: "POST" | "REEL";
+                                author: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    /** @enum {string} */
+                                    kind: "PET" | "PAGE";
+                                    handle: string;
+                                    name: string;
+                                    avatarUrl: string | null;
+                                    ownerName: string | null;
+                                    /** @enum {string|null} */
+                                    species: "CAT" | "DOG" | "BIRD" | "RABBIT" | "OTHER" | null;
+                                    breed: string | null;
+                                    /** @enum {string|null} */
+                                    pageCategory: "PET_SHOP" | "FOOD_SELLER" | "VET_CLINIC" | "SHELTER" | "GROOMER" | "TRAINER" | "OTHER" | null;
+                                    verified: boolean;
+                                    isPrivate: boolean;
+                                    relation: {
+                                        isOwn: boolean;
+                                        /** @enum {string} */
+                                        follow: "NONE" | "REQUESTED" | "FOLLOWING";
+                                        followsMe: boolean;
+                                        /** @enum {string} */
+                                        friend: "NONE" | "SENT" | "RECEIVED" | "FRIENDS";
+                                        muted: boolean;
+                                    };
+                                };
+                                caption: string | null;
+                                /** @enum {string} */
+                                visibility: "PUBLIC" | "FOLLOWERS" | "FRIENDS";
+                                commentsLocked: boolean;
+                                pictures: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    url: string;
+                                    thumbUrl: string;
+                                    width: number;
+                                    height: number;
+                                }[];
+                                video: {
+                                    /** Format: uuid */
+                                    mediaId: string;
+                                    /** @enum {string} */
+                                    status: "UPLOADING" | "PROCESSING" | "READY" | "FAILED";
+                                    url: string | null;
+                                    poster: string | null;
+                                    width: number | null;
+                                    height: number | null;
+                                    durationMs: number | null;
+                                } | null;
+                                reactionCount: number;
+                                commentCount: number;
+                                viewCount: number;
+                                pawed: boolean;
+                                saved: boolean;
+                                /** Format: date-time */
+                                publishedAt: string | null;
+                                edited: boolean;
+                                shareUrl: string | null;
+                            };
+                        };
+                    };
+                };
+                /** @description Invalid input */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Not logged in */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description PROFILE_NOT_OWNED */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description MEDIA_NOT_READY */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description RATE_LIMITED */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/profiles/{id}/reels": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Reels of a profile; own profile also shows ones still processing */
+        get: {
+            parameters: {
+                query?: {
+                    cursor?: string;
+                    limit?: number;
+                };
+                header: {
+                    "X-Profile-Id": string;
+                };
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: {
+                                /** Format: uuid */
+                                id: string;
+                                /** @enum {string} */
+                                kind: "POST" | "REEL";
+                                author: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    /** @enum {string} */
+                                    kind: "PET" | "PAGE";
+                                    handle: string;
+                                    name: string;
+                                    avatarUrl: string | null;
+                                    ownerName: string | null;
+                                    /** @enum {string|null} */
+                                    species: "CAT" | "DOG" | "BIRD" | "RABBIT" | "OTHER" | null;
+                                    breed: string | null;
+                                    /** @enum {string|null} */
+                                    pageCategory: "PET_SHOP" | "FOOD_SELLER" | "VET_CLINIC" | "SHELTER" | "GROOMER" | "TRAINER" | "OTHER" | null;
+                                    verified: boolean;
+                                    isPrivate: boolean;
+                                    relation: {
+                                        isOwn: boolean;
+                                        /** @enum {string} */
+                                        follow: "NONE" | "REQUESTED" | "FOLLOWING";
+                                        followsMe: boolean;
+                                        /** @enum {string} */
+                                        friend: "NONE" | "SENT" | "RECEIVED" | "FRIENDS";
+                                        muted: boolean;
+                                    };
+                                };
+                                caption: string | null;
+                                /** @enum {string} */
+                                visibility: "PUBLIC" | "FOLLOWERS" | "FRIENDS";
+                                commentsLocked: boolean;
+                                pictures: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    url: string;
+                                    thumbUrl: string;
+                                    width: number;
+                                    height: number;
+                                }[];
+                                video: {
+                                    /** Format: uuid */
+                                    mediaId: string;
+                                    /** @enum {string} */
+                                    status: "UPLOADING" | "PROCESSING" | "READY" | "FAILED";
+                                    url: string | null;
+                                    poster: string | null;
+                                    width: number | null;
+                                    height: number | null;
+                                    durationMs: number | null;
+                                } | null;
+                                reactionCount: number;
+                                commentCount: number;
+                                viewCount: number;
+                                pawed: boolean;
+                                saved: boolean;
+                                /** Format: date-time */
+                                publishedAt: string | null;
+                                edited: boolean;
+                                shareUrl: string | null;
+                            }[];
+                            meta: {
+                                nextCursor: string | null;
+                            };
+                        };
+                    };
+                };
+                /** @description Invalid input */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Not logged in */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description PROFILE_NOT_OWNED */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reels/{id}/view": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Count that the acting profile watched this reel */
+        post: {
+            parameters: {
+                query?: never;
+                header: {
+                    "X-Profile-Id": string;
+                };
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: {
+                                /** Format: uuid */
+                                id: string;
+                                /** @enum {string} */
+                                kind: "POST" | "REEL";
+                                author: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    /** @enum {string} */
+                                    kind: "PET" | "PAGE";
+                                    handle: string;
+                                    name: string;
+                                    avatarUrl: string | null;
+                                    ownerName: string | null;
+                                    /** @enum {string|null} */
+                                    species: "CAT" | "DOG" | "BIRD" | "RABBIT" | "OTHER" | null;
+                                    breed: string | null;
+                                    /** @enum {string|null} */
+                                    pageCategory: "PET_SHOP" | "FOOD_SELLER" | "VET_CLINIC" | "SHELTER" | "GROOMER" | "TRAINER" | "OTHER" | null;
+                                    verified: boolean;
+                                    isPrivate: boolean;
+                                    relation: {
+                                        isOwn: boolean;
+                                        /** @enum {string} */
+                                        follow: "NONE" | "REQUESTED" | "FOLLOWING";
+                                        followsMe: boolean;
+                                        /** @enum {string} */
+                                        friend: "NONE" | "SENT" | "RECEIVED" | "FRIENDS";
+                                        muted: boolean;
+                                    };
+                                };
+                                caption: string | null;
+                                /** @enum {string} */
+                                visibility: "PUBLIC" | "FOLLOWERS" | "FRIENDS";
+                                commentsLocked: boolean;
+                                pictures: {
+                                    /** Format: uuid */
+                                    id: string;
+                                    url: string;
+                                    thumbUrl: string;
+                                    width: number;
+                                    height: number;
+                                }[];
+                                video: {
+                                    /** Format: uuid */
+                                    mediaId: string;
+                                    /** @enum {string} */
+                                    status: "UPLOADING" | "PROCESSING" | "READY" | "FAILED";
+                                    url: string | null;
+                                    poster: string | null;
+                                    width: number | null;
+                                    height: number | null;
+                                    durationMs: number | null;
+                                } | null;
+                                reactionCount: number;
+                                commentCount: number;
+                                viewCount: number;
+                                pawed: boolean;
+                                saved: boolean;
+                                /** Format: date-time */
+                                publishedAt: string | null;
+                                edited: boolean;
+                                shareUrl: string | null;
+                            };
+                        };
+                    };
+                };
+                /** @description Not logged in */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description PROFILE_NOT_OWNED */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Not found, hidden or not allowed to see */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
         delete?: never;
         options?: never;
         head?: never;
@@ -5997,6 +6873,8 @@ export interface paths {
                             data: {
                                 /** Format: uuid */
                                 id: string;
+                                /** @enum {string} */
+                                kind: "POST" | "REEL";
                                 author: {
                                     /** Format: uuid */
                                     id: string;
@@ -6035,12 +6913,24 @@ export interface paths {
                                     width: number;
                                     height: number;
                                 }[];
+                                video: {
+                                    /** Format: uuid */
+                                    mediaId: string;
+                                    /** @enum {string} */
+                                    status: "UPLOADING" | "PROCESSING" | "READY" | "FAILED";
+                                    url: string | null;
+                                    poster: string | null;
+                                    width: number | null;
+                                    height: number | null;
+                                    durationMs: number | null;
+                                } | null;
                                 reactionCount: number;
                                 commentCount: number;
+                                viewCount: number;
                                 pawed: boolean;
                                 saved: boolean;
                                 /** Format: date-time */
-                                publishedAt: string;
+                                publishedAt: string | null;
                                 edited: boolean;
                                 shareUrl: string | null;
                             };
@@ -6131,6 +7021,8 @@ export interface paths {
                             data: {
                                 /** Format: uuid */
                                 id: string;
+                                /** @enum {string} */
+                                kind: "POST" | "REEL";
                                 author: {
                                     /** Format: uuid */
                                     id: string;
@@ -6169,12 +7061,24 @@ export interface paths {
                                     width: number;
                                     height: number;
                                 }[];
+                                video: {
+                                    /** Format: uuid */
+                                    mediaId: string;
+                                    /** @enum {string} */
+                                    status: "UPLOADING" | "PROCESSING" | "READY" | "FAILED";
+                                    url: string | null;
+                                    poster: string | null;
+                                    width: number | null;
+                                    height: number | null;
+                                    durationMs: number | null;
+                                } | null;
                                 reactionCount: number;
                                 commentCount: number;
+                                viewCount: number;
                                 pawed: boolean;
                                 saved: boolean;
                                 /** Format: date-time */
-                                publishedAt: string;
+                                publishedAt: string | null;
                                 edited: boolean;
                                 shareUrl: string | null;
                             };
@@ -6297,6 +7201,8 @@ export interface paths {
                             data: {
                                 /** Format: uuid */
                                 id: string;
+                                /** @enum {string} */
+                                kind: "POST" | "REEL";
                                 author: {
                                     /** Format: uuid */
                                     id: string;
@@ -6335,12 +7241,24 @@ export interface paths {
                                     width: number;
                                     height: number;
                                 }[];
+                                video: {
+                                    /** Format: uuid */
+                                    mediaId: string;
+                                    /** @enum {string} */
+                                    status: "UPLOADING" | "PROCESSING" | "READY" | "FAILED";
+                                    url: string | null;
+                                    poster: string | null;
+                                    width: number | null;
+                                    height: number | null;
+                                    durationMs: number | null;
+                                } | null;
                                 reactionCount: number;
                                 commentCount: number;
+                                viewCount: number;
                                 pawed: boolean;
                                 saved: boolean;
                                 /** Format: date-time */
-                                publishedAt: string;
+                                publishedAt: string | null;
                                 edited: boolean;
                                 shareUrl: string | null;
                             };
@@ -6773,6 +7691,8 @@ export interface paths {
                             data: {
                                 /** Format: uuid */
                                 id: string;
+                                /** @enum {string} */
+                                kind: "POST" | "REEL";
                                 author: {
                                     /** Format: uuid */
                                     id: string;
@@ -6811,12 +7731,24 @@ export interface paths {
                                     width: number;
                                     height: number;
                                 }[];
+                                video: {
+                                    /** Format: uuid */
+                                    mediaId: string;
+                                    /** @enum {string} */
+                                    status: "UPLOADING" | "PROCESSING" | "READY" | "FAILED";
+                                    url: string | null;
+                                    poster: string | null;
+                                    width: number | null;
+                                    height: number | null;
+                                    durationMs: number | null;
+                                } | null;
                                 reactionCount: number;
                                 commentCount: number;
+                                viewCount: number;
                                 pawed: boolean;
                                 saved: boolean;
                                 /** Format: date-time */
-                                publishedAt: string;
+                                publishedAt: string | null;
                                 edited: boolean;
                                 shareUrl: string | null;
                             };
@@ -6877,6 +7809,8 @@ export interface paths {
                             data: {
                                 /** Format: uuid */
                                 id: string;
+                                /** @enum {string} */
+                                kind: "POST" | "REEL";
                                 author: {
                                     /** Format: uuid */
                                     id: string;
@@ -6915,12 +7849,24 @@ export interface paths {
                                     width: number;
                                     height: number;
                                 }[];
+                                video: {
+                                    /** Format: uuid */
+                                    mediaId: string;
+                                    /** @enum {string} */
+                                    status: "UPLOADING" | "PROCESSING" | "READY" | "FAILED";
+                                    url: string | null;
+                                    poster: string | null;
+                                    width: number | null;
+                                    height: number | null;
+                                    durationMs: number | null;
+                                } | null;
                                 reactionCount: number;
                                 commentCount: number;
+                                viewCount: number;
                                 pawed: boolean;
                                 saved: boolean;
                                 /** Format: date-time */
-                                publishedAt: string;
+                                publishedAt: string | null;
                                 edited: boolean;
                                 shareUrl: string | null;
                             };
@@ -6993,6 +7939,8 @@ export interface paths {
                             data: {
                                 /** Format: uuid */
                                 id: string;
+                                /** @enum {string} */
+                                kind: "POST" | "REEL";
                                 author: {
                                     /** Format: uuid */
                                     id: string;
@@ -7031,12 +7979,24 @@ export interface paths {
                                     width: number;
                                     height: number;
                                 }[];
+                                video: {
+                                    /** Format: uuid */
+                                    mediaId: string;
+                                    /** @enum {string} */
+                                    status: "UPLOADING" | "PROCESSING" | "READY" | "FAILED";
+                                    url: string | null;
+                                    poster: string | null;
+                                    width: number | null;
+                                    height: number | null;
+                                    durationMs: number | null;
+                                } | null;
                                 reactionCount: number;
                                 commentCount: number;
+                                viewCount: number;
                                 pawed: boolean;
                                 saved: boolean;
                                 /** Format: date-time */
-                                publishedAt: string;
+                                publishedAt: string | null;
                                 edited: boolean;
                                 shareUrl: string | null;
                             };
@@ -7097,6 +8057,8 @@ export interface paths {
                             data: {
                                 /** Format: uuid */
                                 id: string;
+                                /** @enum {string} */
+                                kind: "POST" | "REEL";
                                 author: {
                                     /** Format: uuid */
                                     id: string;
@@ -7135,12 +8097,24 @@ export interface paths {
                                     width: number;
                                     height: number;
                                 }[];
+                                video: {
+                                    /** Format: uuid */
+                                    mediaId: string;
+                                    /** @enum {string} */
+                                    status: "UPLOADING" | "PROCESSING" | "READY" | "FAILED";
+                                    url: string | null;
+                                    poster: string | null;
+                                    width: number | null;
+                                    height: number | null;
+                                    durationMs: number | null;
+                                } | null;
                                 reactionCount: number;
                                 commentCount: number;
+                                viewCount: number;
                                 pawed: boolean;
                                 saved: boolean;
                                 /** Format: date-time */
-                                publishedAt: string;
+                                publishedAt: string | null;
                                 edited: boolean;
                                 shareUrl: string | null;
                             };
