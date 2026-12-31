@@ -8,12 +8,14 @@ import { TableCell, TableRow } from "@/components/ui/table";
 import { formatTime, Picture } from "@/components/user-parts";
 import { oneOf, useFilters } from "@/hooks/use-filters";
 import { api, unwrapBody } from "@/lib/api/client";
-import { reasonNames, reportStatusNames } from "@/lib/names";
+import { contentNames, reasonNames, reportStatusNames } from "@/lib/names";
 import { SeverityBadge } from "./severity-badge";
 
 // Nothing sets "In review" yet, so it is not offered.
 const { OPEN, ACTIONED, DISMISSED } = reportStatusNames;
 const statuses = { OPEN, ACTIONED, DISMISSED };
+
+const contentTarget: Record<string, string> = contentNames;
 
 export function ReportsTable() {
   const { values, page, set } = useFilters("status", "reason");
@@ -69,6 +71,7 @@ export function ReportsTable() {
                   <div>
                     <p>{r.preview.name}</p>
                     <p className="text-xs text-muted-foreground">
+                      {r.target !== "PROFILE" && `${contentTarget[r.target] ?? r.target} by `}
                       {r.preview.owner.fullName ?? r.preview.owner.email}
                     </p>
                   </div>

@@ -2,7 +2,7 @@
 
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
-import { BackLink, Fact, Facts, Section } from "@/components/detail-parts";
+import { BackLink, Fact, Facts, HistorySection, ReportsSection, Section } from "@/components/detail-parts";
 import { ErrorState } from "@/components/error-state";
 import { TableSkeleton } from "@/components/paged-table";
 import { ReasonDialog } from "@/components/reason-dialog";
@@ -10,13 +10,7 @@ import { Badge } from "@/components/ui/badge";
 import { formatTime, Picture } from "@/components/user-parts";
 import { api, unwrap } from "@/lib/api/client";
 import { sessionQuery } from "@/lib/api/session";
-import {
-  actionName,
-  categoryNames,
-  reasonNames,
-  reportStatusNames,
-  speciesNames,
-} from "@/lib/names";
+import { categoryNames, speciesNames } from "@/lib/names";
 
 export function ProfileDetailView({ id }: { id: string }) {
   const session = useQuery(sessionQuery);
@@ -100,40 +94,8 @@ export function ProfileDetailView({ id }: { id: string }) {
             <Fact label="Created">{formatTime(profile.createdAt)}</Fact>
           </Facts>
         </Section>
-        <Section
-          title={`Reports (${profile.reports.length})`}
-          empty={!profile.reports.length && "Nobody has reported this profile."}
-        >
-          <ul className="divide-y text-sm">
-            {profile.reports.map((r) => (
-              <li key={r.id} className="py-3">
-                <Link href={`/reports/${r.id}`} className="font-medium hover:underline">
-                  {reasonNames[r.reason]}
-                </Link>
-                {r.details && <p className="break-words">{r.details}</p>}
-                <p className="text-xs text-muted-foreground">
-                  {reportStatusNames[r.status]}, {formatTime(r.createdAt)}
-                </p>
-              </li>
-            ))}
-          </ul>
-        </Section>
-        <Section
-          title="Moderation history"
-          empty={!profile.history.length && "Nothing has happened yet."}
-        >
-          <ul className="divide-y text-sm">
-            {profile.history.map((h) => (
-              <li key={h.id} className="py-3">
-                <p className="font-medium">{actionName(h.action)}</p>
-                <p className="break-words">{h.reason}</p>
-                <p className="text-xs text-muted-foreground">
-                  {h.adminName}, {formatTime(h.createdAt)}
-                </p>
-              </li>
-            ))}
-          </ul>
-        </Section>
+        <ReportsSection reports={profile.reports} />
+        <HistorySection history={profile.history} />
       </div>
     </div>
   );

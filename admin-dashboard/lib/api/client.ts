@@ -14,6 +14,9 @@ export type ProfileDetail = Json<
 export type ReportDetail = Json<
   paths["/api/v1/admin/reports/{id}"]["get"]["responses"][200]
 >["data"];
+export type ContentDetail = Json<
+  paths["/api/v1/admin/content/{type}/{id}"]["get"]["responses"][200]
+>["data"];
 export type ReportStatus = ReportDetail["status"];
 export type ReportReason = ReportDetail["reason"];
 export type Decision =
@@ -73,7 +76,7 @@ export function errorMessage(error: unknown): string {
     case "WRONG_STATUS":
       return "This has changed meanwhile, or the user's status does not allow it. Reload the page.";
     case "TARGET_GONE":
-      return "The reported profile was deleted. You can only dismiss this report.";
+      return "The reported thing was deleted. You can only dismiss this report.";
     case "FORBIDDEN":
       return "Your role cannot do this.";
     case "NOT_FOUND":

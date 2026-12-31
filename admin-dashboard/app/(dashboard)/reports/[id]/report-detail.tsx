@@ -7,22 +7,25 @@ import { ErrorState } from "@/components/error-state";
 import { TableSkeleton } from "@/components/paged-table";
 import { ReasonDialog } from "@/components/reason-dialog";
 import { Badge } from "@/components/ui/badge";
-import { formatTime, Picture, StatusBadge } from "@/components/user-parts";
+import { formatTime, Picture, Pictures, StatusBadge } from "@/components/user-parts";
 import { api, unwrap, type Decision, type ReportDetail } from "@/lib/api/client";
 import { sessionQuery } from "@/lib/api/session";
-import { reasonNames, reportStatusNames } from "@/lib/names";
+import { contentNames, reasonNames, reportStatusNames } from "@/lib/names";
 import { SeverityBadge } from "../severity-badge";
 
 type Choice = Omit<Parameters<typeof ReasonDialog>[0], "onSubmit"> & { decision: Decision };
 
+const targetNames: Record<string, string> = { ...contentNames, PROFILE: "Profile" };
+
 /** Decisions that make sense now. The API checks them again. */
-function choicesFor({ preview }: ReportDetail): Choice[] {
+function choicesFor({ preview, target }: ReportDetail): Choice[] {
+  const thing = targetNames[target].toLowerCase();
   const choices: Choice[] = [
     {
       decision: "DISMISS",
       button: "Dismiss",
       title: "Dismiss this report",
-      description: "Nothing happens to the profile.",
+      description: `Nothing happens to the ${thing}.`,
       variant: "outline",
     },
   ];
@@ -41,9 +44,12 @@ function choicesFor({ preview }: ReportDetail): Choice[] {
   if (!preview.hidden) {
     choices.push({
       decision: "HIDE",
-      button: "Hide profile",
-      title: "Hide this profile",
-      description: "Only the owner still sees it. Their other pets stay visible.",
+      button: `Hide ${thing}`,
+      title: `Hide this ${thing}`,
+      description:
+        target === "PROFILE"
+          ? "Only the owner still sees it. Their other pets stay visible."
+          : "It disappears from every list, for the author too.",
       variant: "destructive",
     });
   }
@@ -131,8 +137,8 @@ export function ReportDetailView({ id }: { id: string }) {
             <Fact label="Reported">{formatTime(report.createdAt)}</Fact>
             <Fact label="Other reports">
               {report.otherReports === 0
-                ? "None about this profile"
-                : `${report.otherReports} about this profile`}
+                ? "None about this"
+                : `${report.otherReports} about this`}
             </Fact>
             {report.resolvedAt && (
               <Fact label="Decided">
@@ -142,14 +148,17 @@ export function ReportDetailView({ id }: { id: string }) {
             )}
           </Facts>
         </Section>
-        <Section title="Reported profile" empty={!preview && "This profile was deleted."}>
+        <Section
+          title={`Reported ${targetNames[report.target].toLowerCase()}`}
+          empty={!preview && "It was deleted."}
+        >
           {preview && (
             <div className="flex flex-col gap-4 text-sm">
               <div className="flex items-center gap-3">
                 <Picture url={preview.avatarUrl} name={preview.name} size="lg" />
                 <div>
                   <Link
-                    href={`/profiles/${report.targetId}`}
+                    href={`/profiles/${preview.profileId}`}
                     className="font-medium hover:underline"
                   >
                     {preview.name}
@@ -158,7 +167,16 @@ export function ReportDetailView({ id }: { id: string }) {
                 </div>
                 {preview.hidden && <Badge variant="destructive">Hidden</Badge>}
               </div>
-              <p className="break-words">{preview.text ?? "No bio."}</p>
+              <p className="break-words whitespace-pre-wrap">{preview.text ?? "No text."}</p>
+              <Pictures pictures={preview.pictures} />
+              {report.target !== "PROFILE" && (
+                <Link
+                  href={`/content/${report.target}/${report.targetId}`}
+                  className="w-fit hover:underline"
+                >
+                  Open the {targetNames[report.target].toLowerCase()}
+                </Link>
+              )}
               <p className="flex items-center gap-2">
                 Owner:
                 <Link href={`/users/${preview.owner.id}`} className="hover:underline">

@@ -23,6 +23,28 @@ export function Picture(props: { url: string | null; name: string | null; size?:
   );
 }
 
+/** The author described nothing, so a screen reader hears only the number. */
+export function Pictures({ pictures }: { pictures: { url: string; thumbUrl: string }[] }) {
+  if (!pictures.length) return null;
+  return (
+    <ul className="flex flex-wrap gap-2">
+      {pictures.map((p, i) => (
+        <li key={p.url}>
+          <a href={fileSrc(p.url)} target="_blank" rel="noreferrer">
+            {/* The API has made small copies already. */}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={fileSrc(p.thumbUrl)}
+              alt={`Picture ${i + 1} of ${pictures.length}`}
+              className="size-28 rounded-lg border object-cover"
+            />
+          </a>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 const dayFormat = new Intl.DateTimeFormat("en-GB", { dateStyle: "medium" });
 const timeFormat = new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeStyle: "short" });
 export const formatDay = (iso: string) => dayFormat.format(new Date(iso));

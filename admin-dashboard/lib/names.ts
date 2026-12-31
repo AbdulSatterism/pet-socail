@@ -1,4 +1,4 @@
-import type { ProfileDetail, ReportReason, ReportStatus, UserStatus } from "@/lib/api/client";
+import type { ContentDetail, ProfileDetail, ReportReason, ReportStatus, UserStatus } from "@/lib/api/client";
 
 export const statusNames: Record<UserStatus, string> = {
   ACTIVE: "Active",
@@ -38,6 +38,22 @@ export const reportStatusNames: Record<ReportStatus, string> = {
   IN_REVIEW: "In review",
   ACTIONED: "Action taken",
   DISMISSED: "Dismissed",
+};
+export const contentNames: Record<ContentDetail["type"], string> = {
+  POST: "Post",
+  COMMENT: "Comment",
+  STORY: "Story",
+};
+export const contentStatusNames: Record<ContentDetail["status"], string> = {
+  ACTIVE: "Visible",
+  HIDDEN: "Hidden",
+  DELETED: "Deleted",
+  PROCESSING: "Processing",
+};
+export const visibilityNames: Record<NonNullable<ContentDetail["visibility"]>, string> = {
+  PUBLIC: "Everyone",
+  FOLLOWERS: "Followers",
+  FRIENDS: "Friends",
 };
 const actionNames: Record<string, string> = {
   WARN: "Warned",
