@@ -4,6 +4,7 @@ import { likeText } from '@/util/paging';
 import { fileUrl } from '@/util/storage';
 import AppError from '../../errors/AppError';
 import { SessionService } from '../auth/session.service';
+import { notify } from '../notifications/notify';
 import { type AdminActor, audit } from './audit';
 
 type ListQuery = {
@@ -190,6 +191,19 @@ export const afterSanction = async (
       to: email,
       message: reason,
     });
+    const profile = await prisma.profile.findFirst({
+      where: { ownerId: userId, deletedAt: null },
+      orderBy: { isPrimary: 'desc' },
+    });
+    if (profile) {
+      await notify({
+        type: 'MODERATION',
+        toProfileId: profile.id,
+        title: 'A warning from our moderators',
+        body: reason,
+        group: `warning:${Date.now()}`,
+      });
+    }
   }
 };
 

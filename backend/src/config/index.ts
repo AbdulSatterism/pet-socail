@@ -16,6 +16,7 @@ const config = {
   },
   encryption_key: env.ENCRYPTION_KEY,
   google_client_ids: env.GOOGLE_CLIENT_IDS,
+  firebase_credentials_file: env.FIREBASE_CREDENTIALS_FILE,
   public_url: env.PUBLIC_URL,
   upload_dir: env.UPLOAD_DIR,
   email: {

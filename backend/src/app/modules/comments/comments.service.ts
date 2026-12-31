@@ -10,6 +10,7 @@ import { getSetting } from '@/util/settings';
 import AppError from '../../errors/AppError';
 import type { Actor } from '../../middlewares/actAs';
 import { useLimit } from '../../middlewares/rateLimit';
+import { notify, notifyMentions } from '../notifications/notify';
 import { PostsService } from '../posts/posts.service';
 import { visiblePosts } from '../posts/visiblePosts';
 import {
@@ -127,7 +128,36 @@ const create = async (
       err instanceof Prisma.PrismaClientKnownRequestError &&
       err.code === 'P2002';
     if (!twice) throw err;
+    return get(actor, id);
   }
+  const me = actor.profile.id;
+  const about = {
+    actorId: me,
+    entityType: 'POST',
+    entityId: postId,
+    body: body.slice(0, 140),
+  } as const;
+  if (answered) {
+    await notify({
+      ...about,
+      type: 'COMMENT_REPLY',
+      toProfileId: answered.authorId,
+      group: `reply:${answered.id}`,
+    });
+  }
+  // An answer to the post's own author is told once, as an answer.
+  if (answered?.authorId !== post.authorId) {
+    await notify({
+      ...about,
+      type: 'COMMENT',
+      toProfileId: post.authorId,
+      group: `comment:${postId}`,
+    });
+  }
+  await notifyMentions(body, me, postId, [
+    post.authorId,
+    ...(answered ? [answered.authorId] : []),
+  ]);
   return get(actor, id);
 };
 

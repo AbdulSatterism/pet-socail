@@ -6,7 +6,7 @@ import { prisma } from '@/util/db';
 import { redis } from '@/util/redis';
 import { seedAdmins, seedPlaces } from '.';
 import { seedDemo } from './demo';
-import { seedDemoPosts, seedDemoStories } from './demoContent';
+import { seedDemoChats, seedDemoPosts, seedDemoStories } from './demoContent';
 
 const input = z
   .object({
@@ -29,7 +29,10 @@ const created = await seedAdmins({
 });
 const demoOwners = config.is_production ? 0 : await seedDemo();
 const demoPosts = config.is_production ? 0 : await seedDemoPosts();
-if (!config.is_production) await seedDemoStories();
+if (!config.is_production) {
+  await seedDemoStories();
+  await seedDemoChats();
+}
 logger.info({ adminsCreated: created, demoOwners, demoPosts }, 'seed finished');
 await closeQueues();
 redis.disconnect();

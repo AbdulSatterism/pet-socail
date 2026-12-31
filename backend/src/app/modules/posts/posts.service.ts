@@ -12,6 +12,7 @@ import AppError from '../../errors/AppError';
 import type { Actor } from '../../middlewares/actAs';
 import { useLimit } from '../../middlewares/rateLimit';
 import { MediaService } from '../media/media.service';
+import { notify, notifyMentions } from '../notifications/notify';
 import { toSummaries, withOwnerName } from '../profiles/publicProfile';
 import { visibilityFilter } from '../profiles/visibility';
 import { syncTags } from './hashtags';
@@ -86,7 +87,9 @@ const create = async (
       err instanceof Prisma.PrismaClientKnownRequestError &&
       err.code === 'P2002';
     if (!twice) throw err;
+    return get(actor, id);
   }
+  await notifyMentions(caption, actor.profile.id, id);
   return get(actor, id);
 };
 
@@ -134,9 +137,9 @@ const remove = async (actor: Actor, id: string) => {
 
 /** Counters move only when a row really appears or goes, so repeats are harmless. */
 const setPaw = async (actor: Actor, postId: string, on: boolean) => {
-  await visible(actor, postId);
+  const post = await visible(actor, postId);
   const row = { postId, profileId: actor.profile.id };
-  await prisma.$transaction(async tx => {
+  const changed = await prisma.$transaction(async tx => {
     const { count } = on
       ? await tx.postReaction.createMany({ data: row, skipDuplicates: true })
       : await tx.postReaction.deleteMany({ where: row });
@@ -146,7 +149,18 @@ const setPaw = async (actor: Actor, postId: string, on: boolean) => {
         data: { reactionCount: { increment: on ? 1 : -1 } },
       });
     }
+    return count > 0;
   });
+  if (changed && on) {
+    await notify({
+      type: 'POST_REACTION',
+      toProfileId: post.authorId,
+      actorId: actor.profile.id,
+      entityType: 'POST',
+      entityId: postId,
+      group: `paw:${postId}`,
+    });
+  }
   return get(actor, postId);
 };
 

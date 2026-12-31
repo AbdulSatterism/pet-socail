@@ -10,6 +10,7 @@ import {
   type HideTarget,
   previewsOf,
   setTargetHidden,
+  tellAuthor,
 } from './adminContent.service';
 import { afterSanction, applySanction } from './adminUsers.service';
 import { type AdminActor, audit } from './audit';
@@ -154,6 +155,10 @@ const resolve = async (
       after: { decision, reason, reports: count },
     });
   });
+  if (preview && decision === 'HIDE') {
+    const target = report.target as HideTarget;
+    await tellAuthor(target, report.targetId, preview.profileId);
+  }
   if (preview && decision !== 'DISMISS' && decision !== 'HIDE') {
     await afterSanction(preview.owner.id, decision, reason);
   }

@@ -56,6 +56,7 @@ model User {
   termsAcceptedAt DateTime?
   activeProfileId String?    @db.Uuid
   deleteAfter     DateTime?
+  mutedPush       String[]   @default([]) // push categories this user turned off
   createdAt       DateTime   @default(now())
   updatedAt       DateTime   @updatedAt
 
@@ -119,13 +120,14 @@ model DeviceToken {
 }
 
 model City {
-  id       Int       @id @default(autoincrement())
-  name     String    @unique
-  nameBn   String?
-  areas    Area[]
-  users    User[]
-  listings Listing[]
-  events   Event[]
+  id            Int            @id @default(autoincrement())
+  name          String         @unique
+  nameBn        String?
+  areas         Area[]
+  users         User[]
+  listings      Listing[]
+  events        Event[]
+  announcements Announcement[]
 }
 
 model Area {
@@ -271,10 +273,10 @@ model FriendRequest {
   respondedAt DateTime?
   requester   Profile       @relation("requester", fields: [requesterId], references: [id], onDelete: Cascade)
   addressee   Profile       @relation("addressee", fields: [addresseeId], references: [id], onDelete: Cascade)
+  // The migration also adds: one PENDING row per pair, in either direction
 
   @@index([addresseeId, status])
   @@index([requesterId, status])
-  // The migration also adds: one PENDING row per pair, in either direction
 }
 
 // One row per friendship. Always store the smaller id in profileAId.
@@ -530,6 +532,7 @@ model Conversation {
   id            String               @id @default(uuid(7)) @db.Uuid
   directKey     String               @unique // "<smallerProfileId>:<largerProfileId>"
   isRequest     Boolean              @default(false) // true until the receiver accepts or replies
+  startedById   String?              @db.Uuid // profile that wrote first
   lastMessageAt DateTime?
   createdAt     DateTime             @default(now())
   members       ConversationMember[]
@@ -545,6 +548,7 @@ model ConversationMember {
   lastReadAt     DateTime?
   mutedUntil     DateTime?
   clearedAt      DateTime? // "delete chat" hides older messages for this side only
+  isCleared      Boolean      @default(false) // out of the list until the next message
   conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
   profile        Profile      @relation(fields: [profileId], references: [id], onDelete: Cascade)
 
@@ -561,7 +565,8 @@ model Message {
   body            String?      @db.VarChar(4000)
   refId           String?      @db.Uuid // post, listing or story id
   proofReceivedAt DateTime? // PAYMENT_PROOF only: seller tapped "Payment received"
-  deletedAt       DateTime?
+  hiddenFor       String[]     @default([]) @db.Uuid // profiles that deleted it for themselves
+  deletedAt       DateTime? // removed by moderation
   createdAt       DateTime     @default(now())
   conversation    Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
   sender          Profile      @relation(fields: [senderId], references: [id], onDelete: Cascade)
@@ -600,7 +605,8 @@ model Notification {
   entityId   String?          @db.Uuid
   title      String?
   body       String?
-  groupKey   String? // "Ghost and 12 others liked..."
+  groupKey   String? // "Ghost and 12 others liked..."; one unread row per user and key (index in the migration)
+  actorIds   String[]         @default([]) @db.Uuid // everyone in the group, newest last
   readAt     DateTime?
   createdAt  DateTime         @default(now())
   user       User             @relation(fields: [userId], references: [id], onDelete: Cascade)
@@ -1087,6 +1093,7 @@ model AdminUser {
   reports       Report[]
   verifications VerificationRequest[]
   moderations   ModerationAction[]
+  announcements Announcement[]
 }
 
 model AdminAuditLog {
@@ -1103,6 +1110,22 @@ model AdminAuditLog {
 
   @@index([createdAt])
   @@index([adminId])
+}
+
+model Announcement {
+  id         String    @id @default(uuid(7)) @db.Uuid
+  adminId    String    @db.Uuid
+  title      String    @db.VarChar(80)
+  body       String    @db.VarChar(500)
+  cityId     Int? // null = every city
+  species    Species? // null = owners of any pet
+  recipients Int       @default(0)
+  sentAt     DateTime? // null while the worker is sending
+  createdAt  DateTime  @default(now())
+  admin      AdminUser @relation(fields: [adminId], references: [id])
+  city       City?     @relation(fields: [cityId], references: [id])
+
+  @@index([createdAt])
 }
 
 model AppSetting {

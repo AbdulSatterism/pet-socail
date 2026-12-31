@@ -38,6 +38,28 @@ const purgeContent = async (now: number) => {
   });
 };
 
+/** Chats whose other side is gone, old news, and phones that were not used for months. */
+const purgeMessages = async (now: number) => {
+  const empty = await prisma.$queryRaw<{ id: string }[]>`
+    SELECT c.id FROM "Conversation" c
+    WHERE (SELECT count(*) FROM "ConversationMember" m WHERE m."conversationId" = c.id) < 2`;
+  const ids = { in: empty.map(c => c.id) };
+  await MediaService.destroy(
+    await prisma.media.findMany({
+      where: { message: { conversationId: ids } },
+    }),
+  );
+  await prisma.conversation.deleteMany({ where: { id: ids } });
+
+  const days = await getSetting('notification.keepDays');
+  await prisma.notification.deleteMany({
+    where: { createdAt: { lt: new Date(now - days * DAY) } },
+  });
+  await prisma.deviceToken.deleteMany({
+    where: { updatedAt: { lt: new Date(now - 270 * DAY) } },
+  });
+};
+
 /** Uploads that never finished, and finished ones that nothing uses. */
 const purgeUploads = async (now: number) => {
   await MediaService.destroy(
@@ -72,6 +94,7 @@ export const cleanup = async (now = Date.now()) => {
   });
   await DeletionService.purge(new Date(now));
   await purgeContent(now);
+  await purgeMessages(now);
   await purgeUploads(now);
   await repairCounters();
 };

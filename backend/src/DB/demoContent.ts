@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import sharp from 'sharp';
+import { directKey } from '@/app/modules/chat/chat.service';
 import { syncTags } from '@/app/modules/posts/hashtags';
 import { repairCounters } from '@/app/modules/social/counters';
 import { prisma, type Species } from '@/util/db';
@@ -203,4 +204,60 @@ export const seedDemoStories = async () => {
     }
   }
   return pets.length;
+};
+
+const TALK = [
+  'Hi! Is the playdate still on for Saturday?',
+  'Yes! Dhanmondi Lake at 5 in the evening.',
+  'Great, we will bring the blue ball.',
+];
+
+/** A chat between each of the first pets and its friend, and one request for the first pet. */
+export const seedDemoChats = async () => {
+  const pets = await prisma.profile.findMany({
+    where: { handle: { endsWith: '_demo' }, kind: 'PET', isPrimary: true },
+    orderBy: { createdAt: 'asc' },
+    take: 8,
+  });
+  const first = pets[0];
+  if (
+    !first ||
+    (await prisma.conversationMember.count({ where: { profileId: first.id } }))
+  )
+    return;
+
+  const start = async (
+    from: string,
+    to: string,
+    lines: string[],
+    isRequest: boolean,
+  ) => {
+    const begin = Date.now() - 3 * 3_600_000;
+    const at = (i: number) => new Date(begin + i * 60_000);
+    await prisma.conversation.create({
+      data: {
+        directKey: directKey(from, to),
+        startedById: from,
+        isRequest,
+        lastMessageAt: at(lines.length - 1),
+        members: {
+          create: [
+            { profileId: from, lastReadAt: at(lines.length - 1) },
+            { profileId: to, unreadCount: 1 },
+          ],
+        },
+        messages: {
+          create: lines.map((body, i) => ({
+            senderId: i % 2 ? to : from,
+            clientId: randomUUID(),
+            body,
+            createdAt: at(i),
+          })),
+        },
+      },
+    });
+  };
+  for (const [i, pet] of pets.slice(1, 4).entries()) {
+    await start(pet.id, first.id, TALK.slice(0, i === 1 ? 1 : 3), i === 1);
+  }
 };

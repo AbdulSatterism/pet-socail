@@ -1,5 +1,11 @@
 import { Worker } from 'bullmq';
 import { processImage } from '@/app/modules/media/image.processor';
+import {
+  deliverAnnouncement,
+  deliverNotification,
+} from '@/app/modules/notifications/deliver';
+import type { NotifyJob } from '@/app/modules/notifications/notify';
+import { deliverPush, type PushJob } from '@/app/modules/notifications/push';
 import { emailHelper } from '@/helpers/emailHelper';
 import { realtime } from '@/realtime/emitter';
 import { SYSTEM_ROOM } from '@/realtime/events';
@@ -7,12 +13,15 @@ import { type EmailJob, renderEmail } from '@/shared/emailTemplate';
 import { logger } from '@/shared/logger';
 import { createRedis } from '@/util/redis';
 import {
+  type AnnouncementJob,
   EMAIL_QUEUE,
   MAINTENANCE_QUEUE,
   maintenanceQueue,
   MEDIA_QUEUE,
   type MediaJob,
+  NOTIFICATION_QUEUE,
   type PingJob,
+  PUSH_QUEUE,
   queueConnection,
   SYSTEM_QUEUE,
 } from '.';
@@ -50,6 +59,18 @@ export const startWorkers = async () => {
       concurrency: 2,
     },
   );
+  const notifications = new Worker<NotifyJob | AnnouncementJob>(
+    NOTIFICATION_QUEUE,
+    ({ data }) =>
+      'announcementId' in data
+        ? deliverAnnouncement(data.announcementId)
+        : deliverNotification(data),
+    { connection: queueConnection, concurrency: 5 },
+  );
+  const push = new Worker<PushJob>(PUSH_QUEUE, job => deliverPush(job.data), {
+    connection: queueConnection,
+    concurrency: 10,
+  });
   const maintenance = new Worker(MAINTENANCE_QUEUE, () => cleanup(), {
     connection: queueConnection,
   });
@@ -59,7 +80,14 @@ export const startWorkers = async () => {
     { name: 'cleanup', data: {} },
   );
 
-  const workers = [system, email, media, maintenance] as unknown as Worker[];
+  const workers = [
+    system,
+    email,
+    media,
+    notifications,
+    push,
+    maintenance,
+  ] as unknown as Worker[];
   for (const worker of workers) {
     worker.on('completed', job =>
       logger.info(

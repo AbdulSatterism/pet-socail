@@ -94,12 +94,12 @@ const avatarKey = async (userId: string, id: string) => {
   return media.thumbKey;
 };
 
-/** Gives finished pictures of this user to one post or story, in the given order. */
+/** Gives finished pictures of this user to one post, story or message, in the given order. */
 const attach = async (
   tx: Prisma.TransactionClient,
   userId: string,
   ids: string[],
-  parent: { postId: string } | { storyId: string },
+  parent: { postId: string } | { storyId: string } | { messageId: string },
 ) => {
   for (const [position, id] of ids.entries()) {
     const { count } = await tx.media.updateMany({

@@ -6,7 +6,8 @@ import AppError, { defaultCode } from '../errors/AppError';
 
 type HttpError = Error & { status?: number; expose?: boolean };
 
-const toAppError = (err: unknown): AppError | null => {
+/** Null for an error that nobody planned. */
+export const toAppError = (err: unknown): AppError | null => {
   if (err instanceof AppError) return err;
 
   if (err instanceof ZodError) {

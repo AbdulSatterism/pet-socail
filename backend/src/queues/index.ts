@@ -1,5 +1,7 @@
 import { Queue, type ConnectionOptions, type JobsOptions } from 'bullmq';
 import config from '@/config';
+import type { NotifyJob } from '@/app/modules/notifications/notify';
+import type { PushJob } from '@/app/modules/notifications/push';
 import type { EmailJob } from '@/shared/emailTemplate';
 
 export const queueConnection: ConnectionOptions = {
@@ -45,16 +47,38 @@ export const mediaQueue = new Queue<MediaJob, void, 'image'>(MEDIA_QUEUE, {
   defaultJobOptions,
 });
 
-export const MAINTENANCE_QUEUE = 'maintenance';
-export const maintenanceQueue = new Queue<object, void>(
-  MAINTENANCE_QUEUE,
-  {
-    connection: queueConnection,
-    defaultJobOptions,
-  },
+export const NOTIFICATION_QUEUE = 'notifications';
+export type AnnouncementJob = { announcementId: string };
+export const notificationQueue = new Queue<NotifyJob | AnnouncementJob, void>(
+  NOTIFICATION_QUEUE,
+  { connection: queueConnection, defaultJobOptions },
 );
+
+export const PUSH_QUEUE = 'push';
+export const pushQueue = new Queue<PushJob, void, 'push'>(PUSH_QUEUE, {
+  connection: queueConnection,
+  // The jobs hold parts of private messages, so they are not kept.
+  defaultJobOptions: {
+    ...defaultJobOptions,
+    removeOnComplete: true,
+    removeOnFail: { age: 3600 },
+  },
+});
+
+export const MAINTENANCE_QUEUE = 'maintenance';
+export const maintenanceQueue = new Queue<object, void>(MAINTENANCE_QUEUE, {
+  connection: queueConnection,
+  defaultJobOptions,
+});
 
 export const closeQueues = () =>
   Promise.all(
-    [systemQueue, emailQueue, mediaQueue, maintenanceQueue].map(q => q.close()),
+    [
+      systemQueue,
+      emailQueue,
+      mediaQueue,
+      notificationQueue,
+      pushQueue,
+      maintenanceQueue,
+    ].map(q => q.close()),
   );

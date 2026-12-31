@@ -9,7 +9,7 @@ import { ReportsService } from './reports.service';
 
 const schema = z.object({
   // The other targets are added with the features that make them.
-  target: z.enum(['PROFILE', 'POST', 'COMMENT', 'STORY']),
+  target: z.enum(['PROFILE', 'POST', 'COMMENT', 'STORY', 'MESSAGE']),
   targetId: z.uuid(),
   reason: z.enum(ReportReason),
   details: z

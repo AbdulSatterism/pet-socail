@@ -3,6 +3,11 @@ import config from '@/config';
 import { AdminRoutes } from '../app/modules/admin/admin.route';
 import { AuthRoutes } from '../app/modules/auth/auth.route';
 import { MediaRoutes } from '../app/modules/media/media.route';
+import {
+  ConversationRoutes,
+  MessageRoutes,
+} from '../app/modules/chat/chat.route';
+import { NotificationRoutes } from '../app/modules/notifications/notifications.route';
 import { CommentRoutes } from '../app/modules/comments/comments.route';
 import { PostRoutes, postLists } from '../app/modules/posts/posts.route';
 import {
@@ -28,6 +33,9 @@ router.use('/media', MediaRoutes);
 router.use('/places', PlacesRoutes);
 router.use(postLists);
 router.use(profileStories);
+router.use(NotificationRoutes);
+router.use('/conversations', ConversationRoutes);
+router.use('/messages', MessageRoutes);
 router.use('/posts', PostRoutes);
 router.use('/comments', CommentRoutes);
 router.use('/stories', StoryRoutes);

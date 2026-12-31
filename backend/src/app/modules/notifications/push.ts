@@ -1,0 +1,121 @@
+import { readFileSync } from 'node:fs';
+import { JWT } from 'google-auth-library';
+import { z } from 'zod';
+import config from '@/config';
+import { pushQueue } from '@/queues';
+import { isOnline } from '@/realtime/presence';
+import { logger } from '@/shared/logger';
+import { prisma } from '@/util/db';
+
+export const PUSH_CATEGORIES = [
+  'MESSAGES',
+  'FRIENDS',
+  'REACTIONS',
+  'COMMENTS',
+  'ANNOUNCEMENTS',
+] as const;
+export type PushCategory = (typeof PUSH_CATEGORIES)[number];
+
+export type PushJob = {
+  userId: string;
+  /** Null cannot be turned off, such as a decision of a moderator. */
+  category: PushCategory | null;
+  title: string;
+  body: string;
+  /** Tells the app which page to open. */
+  data: Record<string, string>;
+};
+
+/** The app shows its own badges while it is open, so only absent users get a push. */
+export const queuePush = async (job: PushJob) => {
+  if (await isOnline(job.userId)) return;
+  await pushQueue.add('push', job);
+};
+
+const account = z.object({
+  project_id: z.string(),
+  client_email: z.string(),
+  private_key: z.string(),
+});
+const firebase = (() => {
+  if (!config.firebase_credentials_file) return null;
+  const { project_id, client_email, private_key } = account.parse(
+    JSON.parse(readFileSync(config.firebase_credentials_file, 'utf8')),
+  );
+  const client = new JWT({
+    email: client_email,
+    key: private_key,
+    scopes: ['https://www.googleapis.com/auth/firebase.messaging'],
+  });
+  return {
+    client,
+    url: `https://fcm.googleapis.com/v1/projects/${project_id}/messages:send`,
+  };
+})();
+
+type Sent = 'sent' | 'dead';
+/** One message to one phone. An object, so tests can replace `send`. */
+export const Fcm = {
+  isReady: Boolean(firebase),
+  async send(token: string, job: PushJob): Promise<Sent> {
+    if (!firebase) throw new Error('Firebase is not set up');
+    const res = await firebase.client.request({
+      url: firebase.url,
+      method: 'POST',
+      validateStatus: () => true,
+      data: {
+        message: {
+          token,
+          notification: { title: job.title, body: job.body },
+          data: job.data,
+          android: { priority: 'HIGH' },
+          apns: { payload: { aps: { sound: 'default' } } },
+        },
+      },
+    });
+    if (res.status === 200) return 'sent';
+    // The app was removed, or the token belongs to another project.
+    if (res.status === 404 || res.status === 403) return 'dead';
+    throw new Error(`FCM answered ${res.status}`);
+  },
+};
+
+/** The push job. Without Firebase it writes a line to the log, never the text. */
+export const deliverPush = async (job: PushJob) => {
+  const user = await prisma.user.findUnique({
+    where: { id: job.userId },
+    include: { devices: true },
+  });
+  if (user?.status !== 'ACTIVE') return;
+  if (job.category && user.mutedPush.includes(job.category)) return;
+
+  const about = {
+    category: job.category,
+    entity: job.data.entityType,
+    devices: user.devices.length,
+  };
+  if (!Fcm.isReady) {
+    logger.info(about, 'push not sent: Firebase is not set up');
+    return;
+  }
+  const results = await Promise.allSettled(
+    user.devices.map(d => Fcm.send(d.token, job)),
+  );
+  const dead = user.devices.filter((_, i) => {
+    const result = results[i]!;
+    return result.status === 'fulfilled' && result.value === 'dead';
+  });
+  if (dead.length) {
+    await prisma.deviceToken.deleteMany({
+      where: { id: { in: dead.map(d => d.id) } },
+    });
+  }
+  // Trying again would send twice to phones that have it, so only a full failure is retried.
+  const failed = results.filter(r => r.status === 'rejected');
+  if (failed.length && failed.length === results.length)
+    throw failed[0]!.reason;
+  logger.info(
+    { ...about, dead: dead.length, failed: failed.length },
+    'push sent',
+  );
+};

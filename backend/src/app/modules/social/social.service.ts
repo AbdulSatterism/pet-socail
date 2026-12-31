@@ -11,6 +11,7 @@ import { getSetting } from '@/util/settings';
 import AppError from '../../errors/AppError';
 import type { Actor } from '../../middlewares/actAs';
 import { useLimit } from '../../middlewares/rateLimit';
+import { notify, withdraw } from '../notifications/notify';
 import {
   toSummaries,
   withOwnerName,
@@ -74,13 +75,14 @@ const approveFollow = async (
 ) => {
   const key = { followerId_followingId: { followerId, followingId } };
   const existing = await tx.follow.findUnique({ where: key });
-  if (existing?.approvedAt) return;
+  if (existing?.approvedAt) return false;
   await tx.follow.upsert({
     where: key,
     create: { followerId, followingId, approvedAt: new Date() },
     update: { approvedAt: new Date() },
   });
   await addCounts(tx, followerId, followingId, 1);
+  return true;
 };
 
 const follow = async (actor: Actor, targetId: string) => {
@@ -90,16 +92,28 @@ const follow = async (actor: Actor, targetId: string) => {
     await getSetting('follow.maxPerDay'),
     DAY,
   );
-  await withTarget(actor, targetId, async (tx, target) => {
-    const me = actor.profile.id;
-    if (!target.isPrivate) return approveFollow(tx, me, target.id);
-    await tx.follow.upsert({
+  const me = actor.profile.id;
+  const news = await withTarget(actor, targetId, async (tx, target) => {
+    if (!target.isPrivate) {
+      return (await approveFollow(tx, me, target.id)) ? 'PROFILE' : null;
+    }
+    const { approvedAt } = await tx.follow.upsert({
       where: {
         followerId_followingId: { followerId: me, followingId: target.id },
       },
       create: { followerId: me, followingId: target.id },
       update: {},
     });
+    return approvedAt ? null : 'FOLLOW_REQUEST';
+  });
+  if (!news) return;
+  await notify({
+    type: 'FOLLOW',
+    toProfileId: targetId,
+    actorId: me,
+    entityType: news,
+    entityId: me,
+    group: news.toLowerCase(),
   });
 };
 
@@ -142,10 +156,28 @@ const befriend = async (tx: Tx, a: string, b: string) => {
       data: { friendCount: { increment: 1 } },
     });
   }
-  // Friends follow each other.
+  // Friends follow each other, and need no message request.
   await approveFollow(tx, a, b);
   await approveFollow(tx, b, a);
+  await tx.conversation.updateMany({
+    where: { directKey: a < b ? `${a}:${b}` : `${b}:${a}` },
+    data: { isRequest: false },
+  });
 };
+
+const tellAboutFriend = (
+  type: 'FRIEND_REQUEST' | 'FRIEND_ACCEPTED',
+  toProfileId: string,
+  actorId: string,
+) =>
+  notify({
+    type,
+    toProfileId,
+    actorId,
+    entityType: 'PROFILE',
+    entityId: actorId,
+    group: `${type.toLowerCase()}:${actorId}`,
+  });
 
 const sendFriendRequest = async (actor: Actor, targetId: string) => {
   await useLimit(
@@ -154,8 +186,8 @@ const sendFriendRequest = async (actor: Actor, targetId: string) => {
     await getSetting('friend.maxPerDay'),
     DAY,
   );
-  await withTarget(actor, targetId, async (tx, target) => {
-    const me = actor.profile.id;
+  const me = actor.profile.id;
+  const news = await withTarget(actor, targetId, async (tx, target) => {
     if (actor.profile.kind === 'PAGE' || target.kind === 'PAGE') {
       throw new AppError(
         400,
@@ -164,30 +196,36 @@ const sendFriendRequest = async (actor: Actor, targetId: string) => {
       );
     }
     const key = friendKey(me, target.id);
-    if (await tx.friendship.count({ where: key })) return;
+    if (await tx.friendship.count({ where: key })) return null;
 
     // Both asked: that is a yes from both.
     const answered = await tx.friendRequest.updateMany({
       where: { requesterId: target.id, addresseeId: me, status: 'PENDING' },
       data: { status: 'ACCEPTED', respondedAt: new Date() },
     });
-    if (answered.count) return befriend(tx, me, target.id);
+    if (answered.count) {
+      await befriend(tx, me, target.id);
+      return 'FRIEND_ACCEPTED';
+    }
 
     const pair = { requesterId: me, addresseeId: target.id };
     if (
       !(await tx.friendRequest.count({ where: { ...pair, status: 'PENDING' } }))
     ) {
       await tx.friendRequest.create({ data: pair });
+      return 'FRIEND_REQUEST';
     }
+    return null;
   });
+  if (news) await tellAboutFriend(news, targetId, me);
 };
 
-const answerFriendRequest = (
+const answerFriendRequest = async (
   actor: Actor,
   requesterId: string,
   accept: boolean,
-) =>
-  withTarget(actor, requesterId, async (tx, requester) => {
+) => {
+  await withTarget(actor, requesterId, async (tx, requester) => {
     const { count } = await tx.friendRequest.updateMany({
       where: {
         requesterId: requester.id,
@@ -202,10 +240,14 @@ const answerFriendRequest = (
     if (!count) throw new AppError(404, 'Request not found');
     if (accept) await befriend(tx, requester.id, actor.profile.id);
   });
+  if (accept) {
+    await tellAboutFriend('FRIEND_ACCEPTED', requesterId, actor.profile.id);
+  }
+};
 
 /** Takes back an own request, or ends a friendship. The follows stay. */
-const removeFriend = (actor: Actor, targetId: string) =>
-  withTarget(actor, targetId, async (tx, target) => {
+const removeFriend = async (actor: Actor, targetId: string) => {
+  await withTarget(actor, targetId, async (tx, target) => {
     const me = actor.profile.id;
     await tx.friendRequest.updateMany({
       where: { requesterId: me, addresseeId: target.id, status: 'PENDING' },
@@ -221,6 +263,8 @@ const removeFriend = (actor: Actor, targetId: string) =>
       });
     }
   });
+  await withdraw('FRIEND_REQUEST', targetId, actor.profile.id);
+};
 
 const mute = (actor: Actor, targetId: string) =>
   withTarget(actor, targetId, async (tx, target) => {

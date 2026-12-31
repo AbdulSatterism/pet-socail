@@ -8,13 +8,14 @@ import {
 import { likeText } from '@/util/paging';
 import { fileUrl } from '@/util/storage';
 import AppError from '../../errors/AppError';
+import { notify } from '../notifications/notify';
 import { recountComments } from '../social/counters';
 import { setHidden } from './adminProfiles.service';
 import { type AdminActor, audit } from './audit';
 
 export type ContentType = 'POST' | 'COMMENT' | 'STORY';
 /** Everything that can be hidden. */
-export type HideTarget = ContentType | 'PROFILE';
+export type HideTarget = ContentType | 'PROFILE' | 'MESSAGE';
 
 const owned = {
   include: {
@@ -59,7 +60,7 @@ export const previewsOf = async (
   const ids = (target: string) => ({
     in: targets.filter(t => t.target === target).map(t => t.targetId),
   });
-  const [profiles, posts, comments, stories] = await Promise.all([
+  const [profiles, posts, comments, stories, messages] = await Promise.all([
     prisma.profile.findMany({ where: { id: ids('PROFILE') }, ...owned }),
     prisma.post.findMany({
       where: { id: ids('POST') },
@@ -73,6 +74,11 @@ export const previewsOf = async (
       where: { id: ids('STORY') },
       include: { author: owned, media },
     }),
+    // Moderators see only the reported message, never the rest of the chat.
+    prisma.message.findMany({
+      where: { id: ids('MESSAGE') },
+      include: { sender: owned, media },
+    }),
   ]);
   return new Map<string, Preview>([
     ...profiles.map(
@@ -83,6 +89,13 @@ export const previewsOf = async (
         [
           c.id,
           toPreview(c.author, c.caption, c.status === 'HIDDEN', c.media),
+        ] as const,
+    ),
+    ...messages.map(
+      m =>
+        [
+          m.id,
+          toPreview(m.sender, m.body, Boolean(m.deletedAt), m.media),
         ] as const,
     ),
     ...comments.map(
@@ -213,6 +226,54 @@ const get = async (type: ContentType, id: string) => {
   };
 };
 
+const setMessageHidden = async (
+  tx: Prisma.TransactionClient,
+  id: string,
+  actor: AdminActor,
+  hide: boolean,
+  reason: string,
+) => {
+  const { count } = await tx.message.updateMany({
+    where: { id, deletedAt: hide ? null : { not: null } },
+    data: { deletedAt: hide ? new Date() : null },
+  });
+  if (!count)
+    throw new AppError(409, 'This has changed already', 'WRONG_STATUS');
+  const { sender } = await tx.message.findUniqueOrThrow({
+    where: { id },
+    include: { sender: true },
+  });
+  const action = hide ? 'HIDE' : 'RESTORE';
+  const target = 'MESSAGE';
+  await tx.moderationAction.create({
+    data: {
+      adminId: actor.id,
+      userId: sender.ownerId,
+      target,
+      targetId: id,
+      action,
+      reason,
+    },
+  });
+  await audit(tx, actor, {
+    action: `MESSAGE_${action}`,
+    target,
+    targetId: id,
+    before: { hidden: !hide },
+    after: { hidden: hide, reason },
+  });
+};
+
+/** The reason is for staff, so the author learns only what happened. */
+export const tellAuthor = (target: HideTarget, id: string, profileId: string) =>
+  notify({
+    type: 'MODERATION',
+    toProfileId: profileId,
+    title: 'A decision of our moderators',
+    body: `Your ${target.toLowerCase()} was hidden because it breaks our rules.`,
+    group: `moderation:${id}`,
+  });
+
 /** Hides something from everyone, or shows it again. Counters follow. */
 export const setTargetHidden = async (
   tx: Prisma.TransactionClient,
@@ -223,6 +284,8 @@ export const setTargetHidden = async (
   reason: string,
 ) => {
   if (target === 'PROFILE') return setHidden(tx, id, actor, hide, reason);
+  if (target === 'MESSAGE')
+    return setMessageHidden(tx, id, actor, hide, reason);
 
   const change = {
     where: { id, status: hide ? ('ACTIVE' as const) : ('HIDDEN' as const) },
@@ -283,7 +346,9 @@ const changeHidden = async (
   await prisma.$transaction(tx =>
     setTargetHidden(tx, type, id, actor, hide, reason),
   );
-  return get(type, id);
+  const item = await get(type, id);
+  if (hide) await tellAuthor(type, id, item.preview.profileId);
+  return item;
 };
 
 export const AdminContentService = { changeHidden, get, list };

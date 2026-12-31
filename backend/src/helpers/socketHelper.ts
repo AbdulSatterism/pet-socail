@@ -9,8 +9,17 @@ import {
   SYSTEM_ROOM,
   userRoom,
 } from '../realtime/events';
+import { listenToChat } from '../realtime/chatSocket';
+import {
+  announcePresence,
+  markOffline,
+  markOnline,
+  PRESENCE_BEAT_MS,
+} from '../realtime/presence';
 import { logger } from '../shared/logger';
 import { createRedis } from '../util/redis';
+
+const failed = (err: unknown) => logger.warn({ err }, 'presence failed');
 
 type SocketData = { userId?: string };
 
@@ -49,12 +58,35 @@ const start = (httpServer: HttpServer) => {
 
   io.on('connection', async socket => {
     const { userId } = socket.data;
-    if (userId) await socket.join(userRoom(userId));
+    if (userId) {
+      await socket.join(userRoom(userId));
+      listenToChat(socket, userId);
+      await markOnline(userId);
+      announcePresence(userId, true).catch(failed);
+      socket.on('disconnect', async () => {
+        // Another phone or another API process may still be connected.
+        try {
+          if ((await io.in(userRoom(userId)).fetchSockets()).length) return;
+          await markOffline(userId);
+          await announcePresence(userId, false);
+        } catch (err) {
+          failed(err);
+        }
+      });
+    }
     if (!config.is_production) await socket.join(SYSTEM_ROOM);
     logger.debug({ socketId: socket.id }, 'socket connected');
   });
 
+  const beat = setInterval(() => {
+    const here = new Set(
+      [...io.sockets.sockets.values()].map(s => s.data.userId),
+    );
+    for (const userId of here) if (userId) markOnline(userId).catch(failed);
+  }, PRESENCE_BEAT_MS);
+
   const close = async () => {
+    clearInterval(beat);
     await io.close();
     pub.disconnect();
     sub.disconnect();

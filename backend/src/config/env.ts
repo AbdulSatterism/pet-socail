@@ -38,6 +38,8 @@ export const envSchema = z
       .regex(/^[0-9a-f]{64}$/i, 'must be 64 hex characters'),
     // Empty turns Google login off
     GOOGLE_CLIENT_IDS: list,
+    // Service account file of the Firebase project. Empty: push is only logged
+    FIREBASE_CREDENTIALS_FILE: z.string().default(''),
     // Address of this API as people outside see it; used in share links
     PUBLIC_URL: z
       .url()

@@ -33,6 +33,7 @@ export const cleanData = async () => {
   await redis.flushdb();
   await prisma.moderationAction.deleteMany();
   await prisma.report.deleteMany();
+  await prisma.announcement.deleteMany();
   await prisma.media.deleteMany();
   await prisma.otpCode.deleteMany();
   await prisma.user.deleteMany();

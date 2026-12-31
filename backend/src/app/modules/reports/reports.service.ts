@@ -1,12 +1,13 @@
 import { Prisma, prisma, type ReportReason } from '@/util/db';
 import AppError from '../../errors/AppError';
 import type { Actor } from '../../middlewares/actAs';
+import { ChatService } from '../chat/chat.service';
 import { CommentsService } from '../comments/comments.service';
 import { PostsService } from '../posts/posts.service';
 import { visibilityFilter } from '../profiles/visibility';
 import { StoriesService } from '../stories/stories.service';
 
-type Target = 'PROFILE' | 'POST' | 'COMMENT' | 'STORY';
+type Target = 'PROFILE' | 'POST' | 'COMMENT' | 'STORY' | 'MESSAGE';
 type Input = {
   target: Target;
   targetId: string;
@@ -23,6 +24,8 @@ const authorOf = async (actor: Actor, target: Target, id: string) => {
       return (await PostsService.visible(actor, id)).authorId;
     case 'COMMENT':
       return (await CommentsService.visible(actor, id)).authorId;
+    case 'MESSAGE':
+      return (await ChatService.visibleMessage(actor, id)).senderId;
     case 'STORY':
       return (await StoriesService.visible(actor, id)).authorId;
   }
