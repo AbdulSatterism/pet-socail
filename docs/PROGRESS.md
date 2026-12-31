@@ -6,7 +6,7 @@
 | 1 Sign-up and login | done, 30 Dec 2026 | Branch `phase-1`. All four "Done when" lines tested on the Android emulator and in Chrome. Google login and iOS not tested |
 | 2 Social graph | done, 31 Dec 2026 | Branch `phase-2`. All four "Done when" lines tested with two accounts on the Android emulator, and in Chrome. iOS not tested |
 | 3 Feed and stories | done, 31 Dec 2026 | Branch `phase-3`. All four "Done when" lines tested on the Android emulator and in Chrome. iOS not tested |
-| 4 Chat and notifications | done, 31 Dec 2026, except a real push | Branch `phase-4`. Chat tested between the Android emulator and a second live client. Push is only logged until the owner sets up Firebase. iOS not tested |
+| 4 Chat and notifications | done, 31 Dec 2026 | Branch `phase-4`. Chat tested between the Android emulator and a second live client. Real push tested on the emulator with the app open, in the background and closed. Google login: tested on the server, and in the app up to Google's own sign-in page; a full login still needs a person with a Google account. Real phone and iOS not tested |
 | 5 Reels | next | |
 | 6 Pet Hub | not started | |
 | 7 Events | not started | |
@@ -127,11 +127,20 @@ Keep these folder names. Where the docs say `mobile/` or `admin/`, read `app-flu
 - Phase 4: moderators see a reported message only, never the rest of the chat. The author of hidden content is told, without the staff's reason.
 - Phase 4: announcements can be sent by `MODERATOR` and `SUPER_ADMIN`. They go out at once and cannot be taken back.
 
-### Turning push on
+- Phase 4: with the app open, a new message shows a small banner with "Open" instead of a push. If the server is not sure the phone is still connected, the push waits 50 seconds and looks again.
+- Phase 4: a phone is forgotten when Firebase says it is gone (`UNREGISTERED` or `SENDER_ID_MISMATCH`). Other errors are retried and never delete a phone.
+- Phase 4: logout ends the live connection on both sides. Before 31 Dec 2026 the app kept it open, so the old user still looked online.
+- Phase 4: the Google web client id is public, so it is the default in `lib/app/config/env.dart`. The client secret and Firebase Auth are not used.
 
-1. Firebase console: make a project, add an Android app `com.barksocial.app` (and iOS later).
-2. Project settings, Service accounts: download the key file. Put its path in `FIREBASE_CREDENTIALS_FILE` in `backend/.env`. Never commit it.
-3. Start the app with the values from Project settings: `flutter run --dart-define=FIREBASE_PROJECT_ID=... --dart-define=FIREBASE_SENDER_ID=... --dart-define=FIREBASE_ANDROID_APP_ID=... --dart-define=FIREBASE_API_KEY=...`
+### Push and Google login
+
+Firebase project `pet-social-77f1e`. These files are not in git; a new computer needs its own copy:
+
+- `backend/secrets/firebase-admin.json`, the Admin SDK key. `FIREBASE_CREDENTIALS_FILE` in `backend/.env` holds its path. Without it, a push is only logged. Docker mounts the folder; it is never copied into an image.
+- `app-flutter/android/app/google-services.json`. Without it the app builds and runs, but gets no push.
+- `GOOGLE_CLIENT_IDS` in `backend/.env` holds the web client id. The app must use the same one.
+
+Google login works only in an app signed with a key whose SHA-1 is in Firebase. The debug key of this computer is there.
 
 ## Needs the owner
 
@@ -139,9 +148,12 @@ Keep these folder names. Where the docs say `mobile/` or `admin/`, read `app-flu
 |---|---|---|
 | Agree to one git repository at the root (removes `admin-dashboard/.git`) | Phase 0 | yes, 30 Dec 2026 |
 | Assets exported from Figma into `docs/design/assets/` | later (owner, 31 Dec 2026); placeholders until then | |
-| Confirm the app id `com.barksocial.app` | before Google login and Firebase are set up | |
-| Google OAuth client ids | later; Phase 1 leaves them empty and hides the Google button until they are set | |
-| Firebase project (push), see "Turning push on" | the code is ready; needed for real push and before release | |
+| Confirm the app id `com.barksocial.app` | before the first store release | used in the owner's Firebase project, 31 Dec 2026 |
+| Google OAuth client id (web) | Phase 4 | yes, 31 Dec 2026 |
+| Try Google login once with a real account: a new user, and an email that already has an account | before release | |
+| SHA-1 of the release key and of Play App Signing in Firebase | before a release build | |
+| iOS: `GoogleService-Info.plist`, iOS client id, APNs key | when iOS is built (needs a Mac) | |
+| Firebase project (push) | Phase 4 | yes, 31 Dec 2026 |
 | Confirm prices | Phase 8 | |
 | Stripe and PayPal accounts (test keys are enough to build) | Phase 8 | |
 | Google Play Console, payments profile, product ids | before a Play release | |

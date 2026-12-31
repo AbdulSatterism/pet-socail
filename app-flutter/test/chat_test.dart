@@ -95,9 +95,6 @@ class _FakePush implements PushSource {
   final openedBus = StreamController<Map<String, dynamic>>.broadcast();
 
   @override
-  bool get isReady => true;
-
-  @override
   Future<void> register() async {}
 
   @override
@@ -252,6 +249,33 @@ void main() {
     expect(find.text('Online'), findsOneWidget);
   });
 
+  testWidgets('a message shows a banner, except in its own chat', (tester) async {
+    final server = _server();
+    final container = await pumpApp(tester, server: server, storage: signedInStorage());
+    void arrive(String id, String text) => server.socket.send('message:new', {
+      'profileId': 'p1',
+      'message': _message(id, text),
+      'banner': {'title': 'Quill', 'body': text},
+    });
+    arrive('b1', 'Are you there?');
+    await tester.pumpAndSettle();
+    expect(find.text('Quill: Are you there?'), findsOneWidget);
+    await tapText(tester, 'Open');
+    expect(find.text('Hello Milo'), findsOneWidget);
+    arrive('b2', 'Good');
+    await tester.pumpAndSettle();
+    expect(find.text('Quill: Good'), findsNothing);
+    expect(find.text('Good'), findsOneWidget);
+    // An own message from another phone has no banner.
+    container.read(routerProvider).go(Routes.home);
+    server.socket.send('message:new', {
+      'profileId': 'p1',
+      'message': _message('b3', 'Mine', mine: true),
+    });
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Mine'), findsNothing);
+  });
+
   testWidgets('a refused message can be tried again or deleted', (tester) async {
     final server = _server();
     final answer = server.socket.onRequest;
@@ -388,7 +412,7 @@ void main() {
       tester,
       server: server,
       storage: signedInStorage(),
-      overrides: [pushSourceProvider.overrideWithValue(push)],
+      push: push,
     );
     expect(server.sent.map((r) => r.$1), contains('PUT /me/devices'));
     push.openedBus.add({'type': 'MESSAGE', 'profileId': 'p1', 'entityType': 'CHAT', 'entityId': 'q1'});

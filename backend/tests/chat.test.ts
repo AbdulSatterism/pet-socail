@@ -4,6 +4,7 @@ import type { AddressInfo } from 'node:net';
 import { io as connect, type Socket } from 'socket.io-client';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import app from '@/app';
+import { SessionService } from '@/app/modules/auth/session.service';
 import { socketHelper } from '@/helpers/socketHelper';
 import { closeQueues, pushQueue } from '@/queues';
 import { cleanup } from '@/queues/cleanup';
@@ -64,8 +65,9 @@ const history = async (who: Owner, id: string, query = '') =>
 beforeAll(async () => {
   await new Promise<void>(done => server.listen(0, '127.0.0.1', done));
   url = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
-  vi.spyOn(pushQueue, 'add').mockImplementation((async (_: string, job: (typeof pushes)[number]) => {
-    pushes.push(job);
+  vi.spyOn(pushQueue, 'add').mockImplementation((async (_: string, job: (typeof pushes)[number], opts?: { delay?: number }) => {
+    // A delayed one looks again later, because the phone seems to be connected.
+    if (!opts?.delay) pushes.push(job);
   }) as never);
 });
 beforeEach(async () => {
@@ -130,6 +132,17 @@ describe('two friends', () => {
     expect(page.body.data.map((m: Message) => m.body)).toEqual(['two', 'three']);
     const rest = await history(ben, conversationId, `?after=${createdAt}&cursor=${page.body.meta.nextCursor}`);
     expect(rest.map(m => m.body)).toEqual(['four']);
+  });
+
+  it('get nothing on a phone after its logout', async () => {
+    const [a, b] = await Promise.all([phone(ana), phone(ben)]);
+    const { refreshToken } = await SessionService.create(ben.userId, {});
+    await api('post', '/auth/logout').send({ refreshToken }).expect(204);
+    await until(() => !b.socket.connected);
+    await until(async () => !(await redis.exists(`presence:${ben.userId}`)));
+    await send(a, ana, ben.pets[0]!, { body: 'later' });
+    expect(b.got).toEqual([]);
+    expect(pushes.map(p => p.body)).toEqual(['later']);
   });
 
   it('see typing, read marks and who is online', async () => {

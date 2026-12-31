@@ -24,6 +24,9 @@ export default defineConfig({
       JWT_ACCESS_SECRET: 'test-access-secret-0123456789-abcdef',
       JWT_ADMIN_SECRET: 'test-admin-secret-0123456789-abcdefg',
       ENCRYPTION_KEY: '11'.repeat(32),
+      // The local .env must not reach Google or real phones from a test.
+      GOOGLE_CLIENT_IDS: '',
+      FIREBASE_CREDENTIALS_FILE: '',
       UPLOAD_DIR: path.join(os.tmpdir(), 'barksocial-test-uploads'),
       SMTP_HOST: '127.0.0.1',
       SMTP_PORT: '1035',

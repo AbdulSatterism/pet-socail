@@ -1,4 +1,8 @@
-import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { generateKeyPairSync } from 'node:crypto';
+import { OAuth2Client } from 'google-auth-library';
+import jwt from 'jsonwebtoken';
+import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import config from '@/config';
 import { GoogleLogin } from '@/app/modules/auth/google';
 import { closeQueues } from '@/queues';
 import { prisma } from '@/util/db';
@@ -263,6 +267,81 @@ describe('Google login', () => {
     spy.mockRestore();
     expect((await prisma.user.findFirstOrThrow()).googleId).toBe('g-1');
     expect(await prisma.user.count()).toBe(1);
+  });
+});
+
+describe('Google ID tokens', () => {
+  const audience = 'our-web-client.apps.googleusercontent.com';
+  const { privateKey, publicKey } = generateKeyPairSync('rsa', {
+    modulusLength: 2048,
+    publicKeyEncoding: { type: 'spki', format: 'pem' },
+    privateKeyEncoding: { type: 'pkcs8', format: 'pem' },
+  });
+  /** Signed like Google does it, with our key in the place of Google's. */
+  const sign = (claims: object = {}, key = privateKey) =>
+    jwt.sign(
+      {
+        iss: 'https://accounts.google.com',
+        aud: audience,
+        sub: 'g-1',
+        email: 'Nadia@Example.test',
+        email_verified: true,
+        name: 'Nadia',
+        iat: Math.floor(Date.now() / 1000) - 10,
+        exp: Math.floor(Date.now() / 1000) + 600,
+        ...claims,
+      },
+      key,
+      { algorithm: 'RS256', keyid: 'k1' },
+    );
+  const google = (idToken: string) =>
+    api('post', '/auth/google').send({ idToken, ageConfirmed: true, termsAccepted: true });
+
+  beforeEach(() => {
+    config.google_client_ids = [audience];
+    vi.spyOn(OAuth2Client.prototype, 'getFederatedSignonCertsAsync').mockResolvedValue({
+      certs: { k1: publicKey },
+    } as never);
+  });
+  afterEach(() => {
+    config.google_client_ids = [];
+    vi.mocked(OAuth2Client.prototype.getFederatedSignonCertsAsync).mockRestore();
+  });
+
+  it('give our own login tokens to a new user, and to an account that has the email', async () => {
+    const first = (await google(sign()).expect(200)).body.data;
+    const me = (await api('get', '/me', first.accessToken).expect(200)).body.data;
+    expect(me).toMatchObject({ email, fullName: 'Nadia', hasPassword: false, nextStep: 'OWNER_PROFILE' });
+    await refresh(first.refreshToken).expect(200);
+
+    await signUp('old@example.test');
+    const before = await prisma.user.findUniqueOrThrow({ where: { email: 'old@example.test' } });
+    const claims = { sub: 'g-2', email: 'old@example.test' };
+    const linked = (await google(sign(claims)).expect(200)).body.data;
+    expect((await api('get', '/me', linked.accessToken)).body.data.id).toBe(before.id);
+    // The password still works.
+    await api('post', '/auth/login').send({ email: 'old@example.test', password: PASSWORD }).expect(200);
+    expect(await prisma.user.count()).toBe(2);
+  });
+
+  it('are refused for another audience, signer or issuer, when old, and when unverified', async () => {
+    const other = generateKeyPairSync('rsa', {
+      modulusLength: 2048,
+      publicKeyEncoding: { type: 'spki', format: 'pem' },
+      privateKeyEncoding: { type: 'pkcs8', format: 'pem' },
+    });
+    const past = Math.floor(Date.now() / 1000) - 7200;
+    for (const token of [
+      sign({ aud: 'some-other-app.apps.googleusercontent.com' }),
+      sign({ iss: 'https://evil.test' }),
+      sign({ iat: past, exp: past + 60 }),
+      sign({}, other.privateKey),
+      'nonsense',
+    ]) {
+      expect((await google(token).expect(401)).body.error.code).toBe('GOOGLE_TOKEN_INVALID');
+    }
+    await google(sign({ email_verified: false })).expect(403);
+    expect(await prisma.user.count()).toBe(0);
   });
 });
 

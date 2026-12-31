@@ -1323,4 +1323,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String unread(int count) {
     return '$count unread';
   }
+
+  @override
+  String get open => 'Open';
 }

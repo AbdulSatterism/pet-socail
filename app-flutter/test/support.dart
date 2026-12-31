@@ -8,8 +8,8 @@ import 'package:barksocial/features/core/services/api_exception.dart';
 import 'package:barksocial/features/core/services/app_storage.dart';
 import 'package:barksocial/features/core/services/dio_client.dart';
 import 'package:barksocial/features/core/services/socket_service.dart';
+import 'package:barksocial/features/notifications/presentation/providers/push.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -29,6 +29,20 @@ class MemoryStorage implements AppStorage {
   @override
   Future<void> write(String key, String? value) async =>
       value == null ? values.remove(key) : values[key] = value;
+}
+
+/// A phone without Google services.
+class NoPush implements PushSource {
+  const NoPush();
+
+  @override
+  Future<void> register() async {}
+
+  @override
+  Stream<String> get ids => const Stream.empty();
+
+  @override
+  Stream<Map<String, dynamic>> get opened => const Stream.empty();
 }
 
 class FakeSocket implements SocketService {
@@ -261,7 +275,7 @@ Future<ProviderContainer> pumpApp(
   WidgetTester tester, {
   FakeServer? server,
   MemoryStorage? storage,
-  List<Override> overrides = const [],
+  PushSource push = const NoPush(),
 }) async {
   final fake = server ?? FakeServer();
   AppPicture.load = (_) => MemoryImage(onePixel);
@@ -272,7 +286,7 @@ Future<ProviderContainer> pumpApp(
         appStorageProvider.overrideWithValue(storage ?? MemoryStorage()),
         socketServiceProvider.overrideWithValue(fake.socket),
         dioClientProvider.overrideWithValue(fake),
-        ...overrides,
+        pushSourceProvider.overrideWithValue(push),
       ],
       child: const BarkSocialApp(),
     ),

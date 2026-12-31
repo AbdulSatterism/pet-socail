@@ -210,15 +210,21 @@ const send = async (actor: Actor, input: NewMessage): Promise<ChatMessage> => {
   realtime()
     .to(userRoom(userId))
     .emit('message:new', { profileId: me, message: mine! });
-  const room = realtime().to(userRoom(target.ownerId));
-  room.emit('message:new', { profileId: target.id, message: theirs! });
+  const muted = other.mutedUntil && other.mutedUntil > new Date();
+  const news = { title: actor.profile.name, body: preview(theirs!) };
+  realtime()
+    .to(userRoom(target.ownerId))
+    .emit('message:new', {
+      profileId: target.id,
+      message: theirs!,
+      ...(!muted && { banner: news }),
+    });
   realtime().to(userRoom(target.ownerId)).emit('counters');
-  if (!other.mutedUntil || other.mutedUntil < new Date()) {
+  if (!muted) {
     await queuePush({
       userId: target.ownerId,
       category: 'MESSAGES',
-      title: actor.profile.name,
-      body: preview(theirs!),
+      ...news,
       data: {
         type: 'MESSAGE',
         profileId: target.id,

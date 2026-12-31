@@ -60,6 +60,8 @@ services:
       UPLOAD_DIR: /app/uploads
     volumes: &uploads
       - uploads:/app/uploads
+      # Keys stay out of the image and come from this folder.
+      - ./backend/secrets:/app/secrets:ro
     ports:
       - "127.0.0.1:4000:4000"
     depends_on: &data-services

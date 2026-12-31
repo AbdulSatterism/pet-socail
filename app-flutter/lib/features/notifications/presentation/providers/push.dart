@@ -6,7 +6,6 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
-import '../../../../app/config/env.dart';
 import '../../../auth/presentation/providers/session.dart';
 import '../../../core/services/api_exception.dart';
 import '../../../core/services/dio_client.dart';
@@ -17,10 +16,7 @@ part 'push.g.dart';
 
 /// The phone's side of push. Tests replace it.
 abstract interface class PushSource {
-  /// False without a Firebase project; nothing else is called then.
-  bool get isReady;
-
-  /// Asks for permission and registers this phone. The id then comes through [ids].
+  /// Asks for permission (Android 13 and later, and iOS) and registers this phone. The id then comes through [ids].
   Future<void> register();
 
   /// The address of this phone. It can change later.
@@ -31,24 +27,12 @@ abstract interface class PushSource {
 }
 
 class _FirebasePush implements PushSource {
-  @override
-  bool get isReady =>
-      Env.firebaseProject.isNotEmpty && Env.firebaseSender.isNotEmpty && _appId.isNotEmpty;
-
-  String get _appId => defaultTargetPlatform == TargetPlatform.iOS
-      ? Env.firebaseIosApp
-      : Env.firebaseAndroidApp;
-
   Future<FirebaseMessaging>? _starting;
+
+  /// Android reads the project from `google-services.json`, iOS from its own file. Without
+  /// one this fails, and the app runs without push.
   Future<FirebaseMessaging> _start() => _starting ??= () async {
-    await Firebase.initializeApp(
-      options: FirebaseOptions(
-        apiKey: Env.firebaseApiKey,
-        appId: _appId,
-        messagingSenderId: Env.firebaseSender,
-        projectId: Env.firebaseProject,
-      ),
-    );
+    await Firebase.initializeApp();
     return FirebaseMessaging.instance;
   }();
 
@@ -84,7 +68,7 @@ class PushRegistration extends _$PushRegistration {
   void build() {
     final source = ref.watch(pushSourceProvider);
     final done = ref.watch(meProvider.select((me) => me?.active != null));
-    if (!source.isReady || !done) return;
+    if (!done) return;
     final tasks = ref.watch(logoutTasksProvider).before..add(_forget);
     final subscriptions = [
       source.ids.listen(_register, onError: _ignore),

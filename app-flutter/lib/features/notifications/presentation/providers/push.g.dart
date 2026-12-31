@@ -86,7 +86,7 @@ final class PushRegistrationProvider
   }
 }
 
-String _$pushRegistrationHash() => r'76cc373c21f8a58d4a8482f7641b7c907d35f518';
+String _$pushRegistrationHash() => r'a386cbc5e1d3d001a0747d6423a74ce3e60d10e4';
 
 /// Registers this phone while a user is logged in, and opens what was tapped.
 

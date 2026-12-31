@@ -43,7 +43,7 @@ void main() {
 
     await restart();
     await tapText(tester, "Let's go");
-    expect(find.text('Continue with Google'), findsNothing); // no client id yet
+    expect(find.text('Continue with Google'), findsOneWidget);
     await tapText(tester, 'Continue with email');
 
     await tester.enterText(findField('Email'), 'nadia');
@@ -168,7 +168,8 @@ void main() {
 
   testWidgets('log out asks first and removes everything about the user', (tester) async {
     final storage = signedInStorage()..values['recent_profiles'] = '["p9"]';
-    final container = await pumpApp(tester, storage: storage);
+    final server = FakeServer();
+    final container = await pumpApp(tester, server: server, storage: storage);
     await tester.tap(findTab('Profile'));
     await tester.pumpAndSettle();
     await tester.tap(findTab('Settings'));
@@ -178,6 +179,8 @@ void main() {
     await tapText(tester, 'Log out');
     expect(find.text('Continue with email'), findsOneWidget);
     expect(storage.values.keys, ['welcomed']);
+    // The live connection belongs to the old user.
+    expect(server.socket.connectionBus.hasListener, isFalse);
   });
 
   testWidgets('the setup pages fit a small phone with large text', (tester) async {
@@ -190,11 +193,7 @@ void main() {
     await pumpApp(tester, storage: MemoryStorage());
     await tapText(tester, "Let's go");
     await tapText(tester, 'Log in');
-    await pumpApp(
-      tester,
-      server: _newUserServer(),
-      storage: signedInStorage(FakeServer.newUser),
-    );
+    await pumpApp(tester, server: _newUserServer(), storage: signedInStorage(FakeServer.newUser));
     expect(tester.takeException(), isNull);
     // The input accepts text while the keyboard covers half of the page.
     tester.view.viewInsets = const FakeViewPadding(bottom: 260);

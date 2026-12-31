@@ -9,7 +9,12 @@ export type SystemPong = {
 /** `profileId` says which own pet or page the event is for. */
 export type ServerToClientEvents = {
   'system:pong': (payload: SystemPong) => void;
-  'message:new': (payload: { profileId: string; message: ChatMessage }) => void;
+  'message:new': (payload: {
+    profileId: string;
+    message: ChatMessage;
+    /** For the banner of an open app. Missing for own messages and muted chats. */
+    banner?: { title: string; body: string };
+  }) => void;
   /** The other side has read everything up to `at`. */
   'message:read': (payload: {
     profileId: string;

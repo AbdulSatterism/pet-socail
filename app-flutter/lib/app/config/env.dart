@@ -4,15 +4,13 @@ import 'package:flutter/foundation.dart';
 abstract final class Env {
   static const _apiUrl = String.fromEnvironment('API_URL');
 
-  /// OAuth client id of type "Web". Empty hides the Google button.
-  static const googleClientId = String.fromEnvironment('GOOGLE_CLIENT_ID');
-
-  /// Values of the Firebase project, from its settings page. All empty: no push.
-  static const firebaseProject = String.fromEnvironment('FIREBASE_PROJECT_ID');
-  static const firebaseSender = String.fromEnvironment('FIREBASE_SENDER_ID');
-  static const firebaseAndroidApp = String.fromEnvironment('FIREBASE_ANDROID_APP_ID');
-  static const firebaseIosApp = String.fromEnvironment('FIREBASE_IOS_APP_ID');
-  static const firebaseApiKey = String.fromEnvironment('FIREBASE_API_KEY');
+  /// OAuth client id of type "Web", which is public. The server accepts login tokens for
+  /// this id only. An empty value hides the Google button.
+  static const googleClientId = String.fromEnvironment(
+    'GOOGLE_CLIENT_ID',
+    defaultValue:
+        '925309597268-990auscugghhc84528fu5huquskjnlqf.apps.googleusercontent.com',
+  );
 
   /// Files from the API may have an address without a host.
   static String resolve(String url) => Uri.parse(apiUrl).resolve(url).toString();

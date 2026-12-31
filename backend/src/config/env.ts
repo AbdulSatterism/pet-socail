@@ -1,4 +1,5 @@
 import 'dotenv/config';
+import { existsSync } from 'node:fs';
 import { z } from 'zod';
 
 const secret = z.string().min(32, 'must have at least 32 characters');
@@ -39,7 +40,10 @@ export const envSchema = z
     // Empty turns Google login off
     GOOGLE_CLIENT_IDS: list,
     // Service account file of the Firebase project. Empty: push is only logged
-    FIREBASE_CREDENTIALS_FILE: z.string().default(''),
+    FIREBASE_CREDENTIALS_FILE: z
+      .string()
+      .default('')
+      .refine(v => !v || existsSync(v), 'is not a file that exists'),
     // Address of this API as people outside see it; used in share links
     PUBLIC_URL: z
       .url()

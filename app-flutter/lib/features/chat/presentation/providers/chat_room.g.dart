@@ -53,7 +53,7 @@ final class ChatRoomProvider
   }
 }
 
-String _$chatRoomHash() => r'0b681cfc86f1a8971764fbc33a7b00b40c1e42c8';
+String _$chatRoomHash() => r'8c6ee523c490140fee72bfad9d8712123ac1d8d1';
 
 /// The open chat with one profile.
 

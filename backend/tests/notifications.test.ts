@@ -5,15 +5,18 @@ import { mentionsIn, type NotifyJob } from '@/app/modules/notifications/notify';
 import { deliverPush, Fcm, type PushJob } from '@/app/modules/notifications/push';
 import { seedPlaces } from '@/DB';
 import { closeQueues, notificationQueue, pushQueue } from '@/queues';
-import { markOnline } from '@/realtime/presence';
+import { markOffline, markOnline } from '@/realtime/presence';
 import { prisma } from '@/util/db';
 import { redis } from '@/util/redis';
 import { adminCookie, api, cleanData, makeOwner, type Owner } from './helpers';
 
 let jobs: (NotifyJob | { announcementId: string })[] = [];
 let pushes: PushJob[] = [];
+/** Those that wait, because the phone seems to be connected. */
+let later: PushJob[] = [];
 vi.spyOn(notificationQueue, 'add').mockImplementation((async (_: string, job: NotifyJob) => jobs.push(job)) as never);
-vi.spyOn(pushQueue, 'add').mockImplementation((async (_: string, job: PushJob) => pushes.push(job)) as never);
+vi.spyOn(pushQueue, 'add').mockImplementation((async (_: string, job: PushJob, opts?: { delay?: number }) =>
+  (opts?.delay ? later : pushes).push(job)) as never);
 
 let ana: Owner;
 let ben: Owner;
@@ -23,6 +26,7 @@ beforeEach(async () => {
   await cleanData();
   jobs = [];
   pushes = [];
+  later = [];
   [ana, ben, eve] = [await makeOwner('Ana', 2), await makeOwner('Ben'), await makeOwner('Eve')];
 });
 afterAll(async () => {
@@ -177,6 +181,26 @@ describe('push', () => {
     await work();
     expect(pushes).toEqual([]);
     expect(await inbox(ana)).toHaveLength(1);
+
+    // The job looks again: still open means no push, a lost phone gets it after all.
+    await register(ana);
+    Fcm.isReady = true;
+    const spy = vi.spyOn(Fcm, 'send').mockResolvedValue('sent');
+    try {
+      expect(later).toHaveLength(1);
+      await deliverPush(later[0]!);
+      expect(spy).not.toHaveBeenCalled();
+      await markOffline(ana.userId);
+      await deliverPush(later[0]!);
+      expect(spy).toHaveBeenCalledTimes(1);
+      // A message that was read meanwhile needs none.
+      const chat = { entityType: 'CHAT', entityId: ben.pets[0]!, profileId: ana.pets[0]! };
+      await deliverPush({ ...later[0]!, data: chat });
+      expect(spy).toHaveBeenCalledTimes(1);
+    } finally {
+      spy.mockRestore();
+      Fcm.isReady = false;
+    }
   });
 });
 

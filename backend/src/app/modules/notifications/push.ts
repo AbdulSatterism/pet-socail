@@ -26,10 +26,29 @@ export type PushJob = {
   data: Record<string, string>;
 };
 
-/** The app shows its own badges while it is open, so only absent users get a push. */
+/** Longer than it takes to notice that a phone has lost its connection. */
+const LOOK_AGAIN_MS = 50_000;
+
+/**
+ * An open app shows news itself, so only absent users get a push. A phone without network
+ * still counts as open for a moment; the job for it waits and then looks again.
+ */
 export const queuePush = async (job: PushJob) => {
-  if (await isOnline(job.userId)) return;
-  await pushQueue.add('push', job);
+  const delay = (await isOnline(job.userId)) ? LOOK_AGAIN_MS : 0;
+  await pushQueue.add('push', job, { delay });
+};
+
+/** The message may have been read while the job was waiting. */
+const isRead = async ({ entityType, entityId, profileId }: PushJob['data']) => {
+  if (entityType !== 'CHAT') return false;
+  const unread = await prisma.conversationMember.count({
+    where: {
+      profileId,
+      unreadCount: { gt: 0 },
+      conversation: { members: { some: { profileId: entityId } } },
+    },
+  });
+  return unread === 0;
 };
 
 const account = z.object({
@@ -91,6 +110,7 @@ export const deliverPush = async (job: PushJob) => {
   });
   if (user?.status !== 'ACTIVE') return;
   if (job.category && user.mutedPush.includes(job.category)) return;
+  if ((await isOnline(job.userId)) || (await isRead(job.data))) return;
 
   const about = {
     category: job.category,
