@@ -1,10 +1,15 @@
+import { execFile } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
+import { readFile, unlink, writeFile } from 'node:fs/promises';
+import { promisify } from 'node:util';
+import ffmpegStatic from 'ffmpeg-static';
 import sharp from 'sharp';
+import config from '@/config';
 import { directKey } from '@/app/modules/chat/chat.service';
 import { syncTags } from '@/app/modules/posts/hashtags';
 import { repairCounters } from '@/app/modules/social/counters';
 import { prisma, type Species } from '@/util/db';
-import { storage } from '@/util/storage';
+import { storage, tempFile } from '@/util/storage';
 
 const FUR = [
   '#f59e0b',
@@ -260,4 +265,135 @@ export const seedDemoChats = async () => {
   for (const [i, pet] of pets.slice(1, 4).entries()) {
     await start(pet.id, first.id, TALK.slice(0, i === 1 ? 1 : 3), i === 1);
   }
+};
+
+const run = promisify(execFile);
+const ffmpegBin = config.ffmpeg_path || ffmpegStatic || 'ffmpeg';
+
+const REEL_CAPTIONS = [
+  'Zoomies in slow motion. #Reels #DhakaPets',
+  'The daily stretch routine. #PetLife',
+  'Waiting for dinner, a short film.',
+  'Chasing the red dot, part nine. #Play',
+  'Rooftop sunset with my human. #Dhaka',
+  'Learning a new trick this week! #Training',
+];
+
+/**
+ * ~20 short portrait reels, each a looped drawing turned into a real 720p H.264 MP4 with a
+ * cover, so the vertical player and feed can be tried end to end. Does nothing once the demo
+ * pets already have reels. Needs ffmpeg (bundled via ffmpeg-static).
+ */
+export const seedDemoReels = async () => {
+  const pets = await prisma.profile.findMany({
+    where: { kind: 'PET', handle: { endsWith: '_demo' } },
+    orderBy: { createdAt: 'asc' },
+  });
+  if (
+    !pets.length ||
+    (await prisma.post.count({
+      where: { authorId: pets[0]!.id, kind: 'REEL' },
+    }))
+  )
+    return 0;
+
+  const now = Date.now();
+  let made = 0;
+  for (let n = 0; n < 20; n++) {
+    const author = pets[(n * 3) % pets.length]!;
+    const species = author.species ?? 'OTHER';
+    const caption = REEL_CAPTIONS[n % REEL_CAPTIONS.length]!;
+    const at = new Date(now - n * 90_000 - 5 * 60_000);
+    const id = randomUUID();
+    const seconds = 6 + (n % 4) * 2; // 6..12s, all under the 60s limit
+
+    // A portrait frame from the pet drawing, as the cover and the video source.
+    const frame = await sharp(drawing(species, n * 11, 1920))
+      .resize(720, 1280, { fit: 'cover' })
+      .png()
+      .toBuffer();
+    const cover = await sharp(frame).webp({ quality: 80 }).toBuffer();
+
+    const pngPath = await tempFile('.png');
+    const mp4Path = await tempFile('.mp4');
+    await writeFile(pngPath, frame);
+    try {
+      await run(
+        ffmpegBin,
+        [
+          '-y',
+          '-loop',
+          '1',
+          '-i',
+          pngPath,
+          '-t',
+          String(seconds),
+          '-r',
+          '24',
+          '-vf',
+          'format=yuv420p',
+          '-c:v',
+          'libx264',
+          '-preset',
+          'veryfast',
+          '-crf',
+          '26',
+          '-profile:v',
+          'high',
+          '-movflags',
+          '+faststart',
+          '-an',
+          mp4Path,
+        ],
+        { maxBuffer: 10 * 1024 * 1024 },
+      );
+      const mp4 = await readFile(mp4Path);
+      const key = `vid/${id}/720.mp4`;
+      const thumbKey = `vid/${id}/cover.webp`;
+      await storage.put('public', key, mp4);
+      await storage.put('public', thumbKey, cover);
+      await prisma.$transaction(async tx => {
+        await tx.post.create({
+          data: {
+            id,
+            authorId: author.id,
+            kind: 'REEL',
+            caption,
+            status: 'ACTIVE',
+            publishedAt: at,
+            createdAt: at,
+          },
+        });
+        await tx.media.create({
+          data: {
+            id: randomUUID(),
+            uploaderId: author.ownerId,
+            type: 'VIDEO',
+            status: 'READY',
+            key,
+            playbackKey: key,
+            thumbKey,
+            width: 720,
+            height: 1280,
+            durationMs: seconds * 1000,
+            sizeBytes: mp4.length,
+            postId: id,
+          },
+        });
+        await syncTags(tx, id, caption);
+      });
+      const fans = pets.filter(
+        (p, i) => p.id !== author.id && (i * 3 + n) % 3 === 0,
+      );
+      await prisma.postReaction.createMany({
+        data: fans.map(p => ({ postId: id, profileId: p.id })),
+      });
+      made++;
+    } finally {
+      await unlink(pngPath).catch(() => {});
+      await unlink(mp4Path).catch(() => {});
+    }
+  }
+  await repairCounters();
+  return made;
 };
