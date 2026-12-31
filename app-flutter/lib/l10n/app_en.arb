@@ -541,5 +541,239 @@
         "type": "String"
       }
     }
+  },
+  "errorCannotMessage": "You cannot write to this profile.",
+  "errorRequestPending": "Wait for an answer before you write more.",
+  "messages": "Messages",
+  "messagesSearch": "Search chats, pets or owners",
+  "messagesEmptyTitle": "No chats yet",
+  "messagesEmptyBody": "Open a profile and tap Message to start one.",
+  "messageRequests": "Message requests",
+  "requestsWaiting": "{count, plural, =1{1 is waiting} other{{count} are waiting}}",
+  "@requestsWaiting": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "messageRequestsHint": "From profiles that are not your friends. They do not see that you have read them.",
+  "message": "Message",
+  "messageHint": "Message...",
+  "online": "Online",
+  "typing": "typing...",
+  "requestQuestion": "{name} is not your friend. Do you want to chat?",
+  "@requestQuestion": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "requestWaits": "{name} has to accept your message first.",
+  "@requestWaits": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "chatClosed": "You cannot write to this profile.",
+  "chatStart": "Say hello to {name}.",
+  "@chatStart": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "chatDelete": "Delete chat",
+  "chatDeleteQuestion": "Delete this chat for you? {name} keeps it.",
+  "@chatDeleteQuestion": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "chatMute": "Mute notifications",
+  "chatUnmute": "Turn notifications on",
+  "chatPhoto": "Photo",
+  "chatPost": "Shared a post",
+  "chatStory": "Replied to a story",
+  "chatPostGone": "This post is not available to you.",
+  "chatStoryGone": "The story has ended.",
+  "messageRemoved": "Removed by a moderator",
+  "messageYou": "You: {text}",
+  "@messageYou": {
+    "placeholders": {
+      "text": {
+        "type": "String"
+      }
+    }
+  },
+  "messageCopy": "Copy",
+  "messageDeleteForMe": "Delete for me",
+  "messageCopied": "Copied",
+  "messageSending": "Sending",
+  "messageWaiting": "Waiting for a connection",
+  "messageFailed": "Not sent. Tap to try again.",
+  "messageSent": "Sent",
+  "messageSeen": "Seen",
+  "today": "Today",
+  "yesterday": "Yesterday",
+  "shareWith": "Send to",
+  "shareOutside": "Share a link",
+  "shareSent": "Sent to {name}",
+  "@shareSent": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "storyReplyHint": "Message...",
+  "storyReplied": "Your answer is on its way.",
+  "notifications": "Notifications",
+  "notificationsEmptyTitle": "Nothing new",
+  "notificationsEmptyBody": "Paws, comments and new friends will show up here.",
+  "notificationsAllRead": "Mark all as read",
+  "whoOne": "{name}",
+  "@whoOne": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "whoMany": "{count, plural, =1{{name} and 1 other} other{{name} and {count} others}}",
+  "@whoMany": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "nFollow": "{who} started following {pet}",
+  "@nFollow": {
+    "placeholders": {
+      "who": {
+        "type": "String"
+      },
+      "pet": {
+        "type": "String"
+      }
+    }
+  },
+  "nFollowRequest": "{who} wants to follow {pet}",
+  "@nFollowRequest": {
+    "placeholders": {
+      "who": {
+        "type": "String"
+      },
+      "pet": {
+        "type": "String"
+      }
+    }
+  },
+  "nFriendRequest": "{who} sent {pet} a friend request",
+  "@nFriendRequest": {
+    "placeholders": {
+      "who": {
+        "type": "String"
+      },
+      "pet": {
+        "type": "String"
+      }
+    }
+  },
+  "nFriendAccepted": "{who} and {pet} are friends now",
+  "@nFriendAccepted": {
+    "placeholders": {
+      "who": {
+        "type": "String"
+      },
+      "pet": {
+        "type": "String"
+      }
+    }
+  },
+  "nReaction": "{who} gave {pet}'s post a paw",
+  "@nReaction": {
+    "placeholders": {
+      "who": {
+        "type": "String"
+      },
+      "pet": {
+        "type": "String"
+      }
+    }
+  },
+  "nComment": "{who} commented on {pet}'s post",
+  "@nComment": {
+    "placeholders": {
+      "who": {
+        "type": "String"
+      },
+      "pet": {
+        "type": "String"
+      }
+    }
+  },
+  "nReply": "{who} replied to {pet}",
+  "@nReply": {
+    "placeholders": {
+      "who": {
+        "type": "String"
+      },
+      "pet": {
+        "type": "String"
+      }
+    }
+  },
+  "nMention": "{who} mentioned {pet}",
+  "@nMention": {
+    "placeholders": {
+      "who": {
+        "type": "String"
+      },
+      "pet": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsPush": "Push notifications",
+  "pushMessages": "Messages",
+  "pushFriends": "Followers and friends",
+  "pushReactions": "Paws",
+  "pushComments": "Comments, replies and mentions",
+  "pushAnnouncements": "News from BarkSocial",
+  "pushHint": "These arrive while the app is closed. Everything still shows up in the app.",
+  "whoMayMessage": "Who may write to {name}",
+  "@whoMayMessage": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "policyName": "{policy, select, EVERYONE{Everyone} FRIENDS{Friends only} other{Nobody}}",
+  "@policyName": {
+    "placeholders": {
+      "policy": {
+        "type": "String"
+      }
+    }
+  },
+  "unread": "{count} unread",
+  "@unread": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
   }
 }

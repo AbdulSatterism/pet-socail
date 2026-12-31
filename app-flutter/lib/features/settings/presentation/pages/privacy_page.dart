@@ -1,8 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../l10n/app_localizations.dart';
 import '../../../auth/presentation/providers/session.dart';
+import '../../../auth/presentation/widgets/select_field.dart';
 import '../../../core/data/constants/color_constants.dart';
 import '../../../core/presentation/widgets/run_action.dart';
 import '../../../social/presentation/providers/paged_list.dart';
@@ -57,6 +59,30 @@ class _PrivacyPageState extends ConsumerState<PrivacyPage> {
               onChanged: _saving.containsKey(profile.id)
                   ? null
                   : (value) => _set(profile.id, value),
+            ),
+          const Divider(color: AppColors.field),
+          for (final profile in profiles)
+            ListTile(
+              title: Text(l10n.whoMayMessage(profile.name)),
+              subtitle: Text(l10n.policyName(profile.messagePolicy)),
+              trailing: const Icon(Iconsax.arrow_down_1_copy, size: 18),
+              onTap: () async {
+                final chosen = await showOptions(
+                  context,
+                  title: l10n.whoMayMessage(profile.name),
+                  options: const ['EVERYONE', 'FRIENDS', 'NOBODY'],
+                  nameOf: l10n.policyName,
+                );
+                if (chosen == null || chosen == profile.messagePolicy || !context.mounted) {
+                  return;
+                }
+                await runAction(
+                  context,
+                  () => ref.read(sessionProvider.notifier).editProfile(profile.id, {
+                    'messagePolicy': chosen,
+                  }),
+                );
+              },
             ),
         ],
       ),

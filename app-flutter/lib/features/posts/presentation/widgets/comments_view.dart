@@ -21,6 +21,7 @@ import '../../../social/presentation/widgets/report_sheet.dart';
 import '../../data/models.dart';
 import '../providers/comments.dart';
 import '../providers/posts.dart';
+import 'caption_text.dart';
 
 Future<void> showComments(BuildContext context, String postId) => showTallSheet<void>(
   context,
@@ -319,7 +320,7 @@ class _CommentRow extends ConsumerWidget {
                       ),
                     ),
                   ),
-                  Text(comment.body),
+                  CaptionText(comment.body, expanded: true),
                   if (!comment.sending)
                     Wrap(
                       children: [

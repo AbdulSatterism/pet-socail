@@ -1061,4 +1061,266 @@ class AppLocalizationsEn extends AppLocalizations {
   String aboutProfile(String name) {
     return 'More about $name';
   }
+
+  @override
+  String get errorCannotMessage => 'You cannot write to this profile.';
+
+  @override
+  String get errorRequestPending => 'Wait for an answer before you write more.';
+
+  @override
+  String get messages => 'Messages';
+
+  @override
+  String get messagesSearch => 'Search chats, pets or owners';
+
+  @override
+  String get messagesEmptyTitle => 'No chats yet';
+
+  @override
+  String get messagesEmptyBody =>
+      'Open a profile and tap Message to start one.';
+
+  @override
+  String get messageRequests => 'Message requests';
+
+  @override
+  String requestsWaiting(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count are waiting',
+      one: '1 is waiting',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get messageRequestsHint =>
+      'From profiles that are not your friends. They do not see that you have read them.';
+
+  @override
+  String get message => 'Message';
+
+  @override
+  String get messageHint => 'Message...';
+
+  @override
+  String get online => 'Online';
+
+  @override
+  String get typing => 'typing...';
+
+  @override
+  String requestQuestion(String name) {
+    return '$name is not your friend. Do you want to chat?';
+  }
+
+  @override
+  String requestWaits(String name) {
+    return '$name has to accept your message first.';
+  }
+
+  @override
+  String get chatClosed => 'You cannot write to this profile.';
+
+  @override
+  String chatStart(String name) {
+    return 'Say hello to $name.';
+  }
+
+  @override
+  String get chatDelete => 'Delete chat';
+
+  @override
+  String chatDeleteQuestion(String name) {
+    return 'Delete this chat for you? $name keeps it.';
+  }
+
+  @override
+  String get chatMute => 'Mute notifications';
+
+  @override
+  String get chatUnmute => 'Turn notifications on';
+
+  @override
+  String get chatPhoto => 'Photo';
+
+  @override
+  String get chatPost => 'Shared a post';
+
+  @override
+  String get chatStory => 'Replied to a story';
+
+  @override
+  String get chatPostGone => 'This post is not available to you.';
+
+  @override
+  String get chatStoryGone => 'The story has ended.';
+
+  @override
+  String get messageRemoved => 'Removed by a moderator';
+
+  @override
+  String messageYou(String text) {
+    return 'You: $text';
+  }
+
+  @override
+  String get messageCopy => 'Copy';
+
+  @override
+  String get messageDeleteForMe => 'Delete for me';
+
+  @override
+  String get messageCopied => 'Copied';
+
+  @override
+  String get messageSending => 'Sending';
+
+  @override
+  String get messageWaiting => 'Waiting for a connection';
+
+  @override
+  String get messageFailed => 'Not sent. Tap to try again.';
+
+  @override
+  String get messageSent => 'Sent';
+
+  @override
+  String get messageSeen => 'Seen';
+
+  @override
+  String get today => 'Today';
+
+  @override
+  String get yesterday => 'Yesterday';
+
+  @override
+  String get shareWith => 'Send to';
+
+  @override
+  String get shareOutside => 'Share a link';
+
+  @override
+  String shareSent(String name) {
+    return 'Sent to $name';
+  }
+
+  @override
+  String get storyReplyHint => 'Message...';
+
+  @override
+  String get storyReplied => 'Your answer is on its way.';
+
+  @override
+  String get notifications => 'Notifications';
+
+  @override
+  String get notificationsEmptyTitle => 'Nothing new';
+
+  @override
+  String get notificationsEmptyBody =>
+      'Paws, comments and new friends will show up here.';
+
+  @override
+  String get notificationsAllRead => 'Mark all as read';
+
+  @override
+  String whoOne(String name) {
+    return '$name';
+  }
+
+  @override
+  String whoMany(String name, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$name and $count others',
+      one: '$name and 1 other',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String nFollow(String who, String pet) {
+    return '$who started following $pet';
+  }
+
+  @override
+  String nFollowRequest(String who, String pet) {
+    return '$who wants to follow $pet';
+  }
+
+  @override
+  String nFriendRequest(String who, String pet) {
+    return '$who sent $pet a friend request';
+  }
+
+  @override
+  String nFriendAccepted(String who, String pet) {
+    return '$who and $pet are friends now';
+  }
+
+  @override
+  String nReaction(String who, String pet) {
+    return '$who gave $pet\'s post a paw';
+  }
+
+  @override
+  String nComment(String who, String pet) {
+    return '$who commented on $pet\'s post';
+  }
+
+  @override
+  String nReply(String who, String pet) {
+    return '$who replied to $pet';
+  }
+
+  @override
+  String nMention(String who, String pet) {
+    return '$who mentioned $pet';
+  }
+
+  @override
+  String get settingsPush => 'Push notifications';
+
+  @override
+  String get pushMessages => 'Messages';
+
+  @override
+  String get pushFriends => 'Followers and friends';
+
+  @override
+  String get pushReactions => 'Paws';
+
+  @override
+  String get pushComments => 'Comments, replies and mentions';
+
+  @override
+  String get pushAnnouncements => 'News from BarkSocial';
+
+  @override
+  String get pushHint =>
+      'These arrive while the app is closed. Everything still shows up in the app.';
+
+  @override
+  String whoMayMessage(String name) {
+    return 'Who may write to $name';
+  }
+
+  @override
+  String policyName(String policy) {
+    String _temp0 = intl.Intl.selectLogic(policy, {
+      'EVERYONE': 'Everyone',
+      'FRIENDS': 'Friends only',
+      'other': 'Nobody',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String unread(int count) {
+    return '$count unread';
+  }
 }

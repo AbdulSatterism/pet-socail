@@ -11,6 +11,7 @@ import '../widgets/profile_view.dart';
 class OtherProfilePage extends ConsumerWidget {
   const OtherProfilePage({required this.id, super.key});
 
+  /// Id, or the handle when it comes from a mention.
   final String id;
 
   @override
@@ -32,12 +33,13 @@ class OtherProfilePage extends ConsumerWidget {
               tooltip: l10n.moreActions,
               icon: const Icon(Iconsax.more_circle_copy),
               onPressed: () async {
-                if (await showProfileActions(context, id)) leave();
+                if (await showProfileActions(context, profile.id)) leave();
               },
             ),
         ],
       ),
-      body: ProfileView(id: id, onGone: leave),
+      // The lists of a profile need its real id.
+      body: ProfileView(id: profile?.id ?? id, onGone: leave),
     );
   }
 }

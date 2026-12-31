@@ -5,6 +5,8 @@ import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../l10n/app_localizations.dart';
+import '../../../chat/data/models.dart';
+import '../../../chat/presentation/providers/outbox.dart';
 import '../../../core/data/constants/color_constants.dart';
 import '../../../core/presentation/widgets/app_avatar.dart';
 import '../../../core/presentation/widgets/app_picture.dart';
@@ -43,6 +45,12 @@ class _StoryViewerState extends ConsumerState<StoryViewer> with SingleTickerProv
       if (status == AnimationStatus.completed) _next();
     });
 
+  final _reply = TextEditingController();
+
+  /// The story waits while the user writes.
+  late final FocusNode _replyFocus = FocusNode()
+    ..addListener(() => _replyFocus.hasFocus ? _clock.stop() : _play());
+
   /// What changed here: paws and seen marks, by story id.
   final _changed = <String, Story>{};
   late int _group = widget.start;
@@ -63,6 +71,8 @@ class _StoryViewerState extends ConsumerState<StoryViewer> with SingleTickerProv
 
   @override
   void dispose() {
+    _replyFocus.dispose();
+    _reply.dispose();
     _clock.dispose();
     super.dispose();
   }
@@ -91,6 +101,7 @@ class _StoryViewerState extends ConsumerState<StoryViewer> with SingleTickerProv
 
   /// With a screen reader the user moves on; nothing runs away.
   void _play() {
+    if (_replyFocus.hasFocus) return;
     if (!MediaQuery.accessibleNavigationOf(context)) _clock.forward();
   }
 
@@ -224,7 +235,7 @@ class _StoryViewerState extends ConsumerState<StoryViewer> with SingleTickerProv
                           _icon(Iconsax.trash_copy, l10n.storyDelete, _delete),
                         ]
                       : [
-                          const Spacer(),
+                          Expanded(child: _replyField(l10n)),
                           _icon(
                             Iconsax.flag_copy,
                             l10n.report,
@@ -246,6 +257,41 @@ class _StoryViewerState extends ConsumerState<StoryViewer> with SingleTickerProv
         ),
       ),
     );
+  }
+
+  Widget _replyField(AppLocalizations l10n) => Semantics(
+    label: l10n.message,
+    child: TextField(
+      controller: _reply,
+      focusNode: _replyFocus,
+      maxLength: 1000,
+      textInputAction: TextInputAction.send,
+      textCapitalization: TextCapitalization.sentences,
+      onSubmitted: (_) => _sendReply(),
+      decoration: InputDecoration(
+        isDense: true,
+        counterText: '',
+        hintText: l10n.storyReplyHint,
+        fillColor: AppColors.field,
+        suffixIcon: IconButton(
+          tooltip: l10n.send,
+          onPressed: _sendReply,
+          icon: const Icon(Iconsax.send_2_copy, size: 20),
+        ),
+      ),
+    ),
+  );
+
+  /// Goes into the chat with the author.
+  void _sendReply() {
+    final body = _reply.text.trim();
+    if (body.isEmpty) return;
+    ref
+        .read(outboxProvider.notifier)
+        .add(to: _author.id, kind: MessageKind.storyReply, refId: _story.id, body: body);
+    _reply.clear();
+    _replyFocus.unfocus();
+    showNotice(context, AppLocalizations.of(context).storyReplied);
   }
 
   Widget _icon(IconData icon, String label, VoidCallback onTap, {Color color = Colors.white}) =>

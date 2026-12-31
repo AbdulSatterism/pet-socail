@@ -6,7 +6,7 @@ import '../../../../l10n/app_localizations.dart';
 import '../../../core/data/constants/color_constants.dart';
 import '../../../core/router/routes.dart';
 
-/// Text with hashtags that open their page. Long text starts with two lines and "more".
+/// Text with hashtags and @handles that open their page. Long text starts with two lines and "more".
 class CaptionText extends StatefulWidget {
   const CaptionText(this.text, {this.expanded = false, super.key});
 
@@ -21,7 +21,11 @@ class CaptionText extends StatefulWidget {
 
 class _CaptionTextState extends State<CaptionText> {
   // The same characters as on the server.
-  static final _tag = RegExp(r'#([\p{L}\p{M}\p{N}_]{1,50})', unicode: true);
+  static final _link = RegExp(
+    r'#([\p{L}\p{M}\p{N}_]{1,50})|(?<![\w@])@([a-z0-9_]{2,40})',
+    unicode: true,
+    caseSensitive: false,
+  );
   static const _lines = 2;
 
   late bool _open = widget.expanded;
@@ -44,10 +48,13 @@ class _CaptionTextState extends State<CaptionText> {
     _clear();
     final spans = <InlineSpan>[];
     var end = 0;
-    for (final match in _tag.allMatches(widget.text)) {
+    for (final match in _link.allMatches(widget.text)) {
       if (match.start > end) spans.add(TextSpan(text: widget.text.substring(end, match.start)));
-      final tag = match[1]!.toLowerCase();
-      final tap = TapGestureRecognizer()..onTap = () => context.push(Routes.tag(tag));
+      // The API finds a profile by its handle too.
+      final route = match[1] != null
+          ? Routes.tag(match[1]!.toLowerCase())
+          : Routes.profileOf(match[2]!.toLowerCase());
+      final tap = TapGestureRecognizer()..onTap = () => context.push(route);
       _taps.add(tap);
       spans.add(
         TextSpan(

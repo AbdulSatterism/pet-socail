@@ -32,6 +32,11 @@ abstract final class Routes {
   static String editPost(String id) => '/post/$id/edit';
   static String tag(String tag) => '/tag/${Uri.encodeComponent(tag)}';
 
+  static const messages = '/messages';
+  static const messageRequests = '/messages/requests';
+  static String chat(String profileId) => '/chat/$profileId';
+  static const notifications = '/notifications';
+
   static const search = '/search';
   static const requests = '/requests';
   static const newPet = '/new/pet';
@@ -43,6 +48,7 @@ abstract final class Routes {
   static const settings = '/settings';
   static const editOwner = '/settings/owner';
   static const privacy = '/settings/privacy';
+  static const push = '/settings/push';
   static const blocked = '/settings/blocked';
   static const sessions = '/settings/sessions';
   static const deleteAccount = '/settings/delete';

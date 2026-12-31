@@ -58,6 +58,7 @@ class OwnProfile {
     this.traits = const [],
     this.category,
     this.isPrivate = false,
+    this.messagePolicy = 'EVERYONE',
     this.hidden = false,
   });
 
@@ -75,6 +76,7 @@ class OwnProfile {
     traits: [...?(json['traits'] as List?)?.cast<String>()],
     category: json['pageCategory'] as String?,
     isPrivate: json['isPrivate'] as bool? ?? false,
+    messagePolicy: json['messagePolicy'] as String? ?? 'EVERYONE',
     hidden: json['hidden'] as bool? ?? false,
   );
 
@@ -93,6 +95,9 @@ class OwnProfile {
   final List<String> traits;
   final String? category;
   final bool isPrivate;
+
+  /// `EVERYONE`, `FRIENDS` or `NOBODY`.
+  final String messagePolicy;
 
   /// Hidden by a moderator.
   final bool hidden;

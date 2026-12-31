@@ -3,9 +3,9 @@ import 'package:go_router/go_router.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:share_plus/share_plus.dart';
 
 import '../../../../l10n/app_localizations.dart';
+import '../../../chat/presentation/widgets/share_sheet.dart';
 import '../../../core/data/constants/color_constants.dart';
 import '../../../core/presentation/widgets/app_avatar.dart';
 import '../../../core/presentation/widgets/run_action.dart';
@@ -87,10 +87,9 @@ class PostCard extends ConsumerWidget {
                             label: l10n.commentCount(post.commentCount),
                             onTap: isPage ? null : () => showComments(context, id),
                           ),
-                          if (post.shareUrl case final url?)
-                            IconButton(
+                          IconButton(
                               tooltip: l10n.share,
-                              onPressed: () => SharePlus.instance.share(ShareParams(text: url)),
+                              onPressed: () => showShareSheet(context, post),
                               icon: const Icon(Iconsax.send_2_copy, color: AppColors.text),
                             ),
                         ],

@@ -11,6 +11,8 @@ uploads
 src/generated
 prisma/client
 
+backend/secrets/
+
 # Firebase service account
 *service-account*.json
 *firebase-adminsdk*.json

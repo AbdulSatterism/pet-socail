@@ -4,10 +4,12 @@ import 'dart:typed_data';
 
 import 'package:barksocial/app/app.dart';
 import 'package:barksocial/features/core/presentation/widgets/app_picture.dart';
+import 'package:barksocial/features/core/services/api_exception.dart';
 import 'package:barksocial/features/core/services/app_storage.dart';
 import 'package:barksocial/features/core/services/dio_client.dart';
 import 'package:barksocial/features/core/services/socket_service.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -36,8 +38,47 @@ class FakeSocket implements SocketService {
   @override
   Stream<String> get pongs => answers.stream;
 
+  final eventBus = StreamController<SocketEvent>.broadcast();
+  final connectionBus = StreamController<bool>.broadcast();
+  final told = <String>[];
+  final requests = <(String, Map<String, dynamic>)>[];
+
+  /// Answers `request`. Throws like the real one when the server refuses.
+  Object? Function(String event, Map<String, dynamic> payload) onRequest = (_, _) => null;
+
+  void send(String name, [Map<String, dynamic> data = const {}]) =>
+      eventBus.add((name: name, data: data));
+
+  void setConnected(bool value) {
+    isConnected = value;
+    connectionBus.add(value);
+  }
+
   @override
-  Stream<bool> get connection => Stream.value(true);
+  bool isConnected = true;
+
+  @override
+  Stream<SocketEvent> get events => eventBus.stream;
+
+  @override
+  Future<Object?> request(String event, Map<String, dynamic> payload) async {
+    if (!isConnected) throw const ApiException(ApiException.network);
+    requests.add((event, payload));
+    await Future<void>.delayed(const Duration(milliseconds: 5));
+    return onRequest(event, payload);
+  }
+
+  @override
+  void tell(String event, Map<String, dynamic> payload) => told.add(event);
+
+  @override
+  void pause() => setConnected(false);
+
+  @override
+  Stream<bool> get connection async* {
+    yield isConnected;
+    yield* connectionBus.stream;
+  }
 
   @override
   Stream<void> get kicked => kicks.stream;
@@ -63,6 +104,7 @@ class FakeServer implements DioClient {
     on('/search/suggested', (_) => <Object>[]);
     on('/feed', (_) => <Object>[]);
     on('/stories', (_) => <Object>[]);
+    on('/counters', (_) => {'notifications': 0, 'profiles': <Object>[]});
     on('/profiles/p1', (_) => profileJson('p1', 'Milo', isOwn: true));
     on('/me', (body) {
       if (body is Map<String, dynamic>) {
@@ -157,7 +199,7 @@ class FakeServer implements DioClient {
     'profiles': [milo],
   };
 
-  static final _emptyList = RegExp(r'^/profiles/\w+/(posts|stories)$');
+  static final _emptyList = RegExp(r'^/profiles/\w+/(posts|stories)$|messages\?after=');
 
   final socket = FakeSocket();
   final sent = <(String, Object?)>[];
@@ -173,7 +215,7 @@ class FakeServer implements DioClient {
   Future<T> _answer<T>(String path, Object? body, [String method = 'GET']) async {
     sent.add((method == 'GET' ? path : '$method $path', body));
     // Profiles without posts and stories, unless a test gives them some.
-    if (!_handlers.containsKey(path) && _emptyList.hasMatch(path)) return jsonDecode('[]') as T;
+    if (!_handlers.containsKey(path) && _emptyList.hasMatch(path)) return <dynamic>[] as T;
     final handler = _handlers['$method $path'] ?? _handlers[path] ?? (throw StateError('No fake answer for $path'));
     final answer = handler(body);
     await Future<void>.delayed(const Duration(milliseconds: 5));
@@ -219,6 +261,7 @@ Future<ProviderContainer> pumpApp(
   WidgetTester tester, {
   FakeServer? server,
   MemoryStorage? storage,
+  List<Override> overrides = const [],
 }) async {
   final fake = server ?? FakeServer();
   AppPicture.load = (_) => MemoryImage(onePixel);
@@ -229,6 +272,7 @@ Future<ProviderContainer> pumpApp(
         appStorageProvider.overrideWithValue(storage ?? MemoryStorage()),
         socketServiceProvider.overrideWithValue(fake.socket),
         dioClientProvider.overrideWithValue(fake),
+        ...overrides,
       ],
       child: const BarkSocialApp(),
     ),

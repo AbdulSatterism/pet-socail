@@ -47,7 +47,7 @@ final class PublisherProvider
   }
 }
 
-String _$publisherHash() => r'b64c3be552becdac9a2e9eb282f5f9ebbb2d29a1';
+String _$publisherHash() => r'd18d0f57e678df7ead6bdfa3045905b47286076f';
 
 /// Uploads pictures one by one and then publishes. A lost connection is tried again for
 /// about two minutes, and once more when the app comes back to the front.

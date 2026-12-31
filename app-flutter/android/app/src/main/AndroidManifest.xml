@@ -34,6 +34,10 @@
                 <data android:scheme="barksocial" android:host="app"/>
             </intent-filter>
         </activity>
+        <!-- Push goes to the Firebase installation id; tokens are being retired. -->
+        <meta-data
+            android:name="firebase_messaging_installation_id_enabled"
+            android:value="true" />
         <!-- Don't delete the meta-data below.
              This is used by the Flutter tool to generate GeneratedPluginRegistrant.java -->
         <meta-data

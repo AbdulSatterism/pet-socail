@@ -1,8 +1,11 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../l10n/app_localizations.dart';
+import '../../../auth/presentation/providers/session.dart';
+import '../../../notifications/presentation/providers/notifications.dart';
 import '../../data/constants/color_constants.dart';
 import '../../router/routes.dart';
 
@@ -42,7 +45,7 @@ class AppShell extends StatelessWidget {
 }
 
 /// App bar and soft background shared by the main tabs.
-class TabScaffold extends StatelessWidget {
+class TabScaffold extends ConsumerWidget {
   const TabScaffold({required this.body, this.title, this.actions = const [], super.key});
 
   final Widget body;
@@ -50,20 +53,36 @@ class TabScaffold extends StatelessWidget {
   /// In place of the app name.
   final Widget? title;
 
-  /// After the search button.
+  /// After the buttons that every tab has.
   final List<Widget> actions;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final l10n = AppLocalizations.of(context);
+    final counters = ref.watch(unreadCountersProvider);
+    final chats = counters.allOf(ref.watch(activeProfileIdProvider));
+    Widget icon(IconData icon, String label, String route, [int count = 0]) => IconButton(
+      tooltip: count == 0 ? label : '$label, ${l10n.unread(count)}',
+      onPressed: () => context.push(route),
+      icon: Badge.count(
+        count: count,
+        isLabelVisible: count > 0,
+        backgroundColor: AppColors.primary,
+        child: Icon(icon),
+      ),
+    );
     return Scaffold(
       appBar: AppBar(
         title: title ?? const Text('BarkSocial'),
         titleSpacing: title == null ? null : 4,
         actions: [
-          IconButton(
-            tooltip: AppLocalizations.of(context).search,
-            onPressed: () => context.push(Routes.search),
-            icon: const Icon(Iconsax.search_normal_copy),
+          icon(Iconsax.messages_2_copy, l10n.messages, Routes.messages, chats),
+          icon(Iconsax.search_normal_copy, l10n.search, Routes.search),
+          icon(
+            Iconsax.notification_copy,
+            l10n.notifications,
+            Routes.notifications,
+            counters.notifications,
           ),
           ...actions,
         ],

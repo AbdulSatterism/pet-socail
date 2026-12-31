@@ -39,7 +39,7 @@ final class SessionProvider
   Session create() => Session();
 }
 
-String _$sessionHash() => r'20d189650a76aeb15992efb42f5c6199c053fc38';
+String _$sessionHash() => r'fc84c10a981e9d5379b415febf702ff62c433870';
 
 /// Who uses the app and which step comes next. The router follows this state, and
 /// everything in it is saved, so a restart continues at the same step.

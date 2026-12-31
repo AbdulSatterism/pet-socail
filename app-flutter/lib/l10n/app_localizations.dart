@@ -1878,6 +1878,408 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'More about {name}'**
   String aboutProfile(String name);
+
+  /// No description provided for @errorCannotMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'You cannot write to this profile.'**
+  String get errorCannotMessage;
+
+  /// No description provided for @errorRequestPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Wait for an answer before you write more.'**
+  String get errorRequestPending;
+
+  /// No description provided for @messages.
+  ///
+  /// In en, this message translates to:
+  /// **'Messages'**
+  String get messages;
+
+  /// No description provided for @messagesSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Search chats, pets or owners'**
+  String get messagesSearch;
+
+  /// No description provided for @messagesEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No chats yet'**
+  String get messagesEmptyTitle;
+
+  /// No description provided for @messagesEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Open a profile and tap Message to start one.'**
+  String get messagesEmptyBody;
+
+  /// No description provided for @messageRequests.
+  ///
+  /// In en, this message translates to:
+  /// **'Message requests'**
+  String get messageRequests;
+
+  /// No description provided for @requestsWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 is waiting} other{{count} are waiting}}'**
+  String requestsWaiting(int count);
+
+  /// No description provided for @messageRequestsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'From profiles that are not your friends. They do not see that you have read them.'**
+  String get messageRequestsHint;
+
+  /// No description provided for @message.
+  ///
+  /// In en, this message translates to:
+  /// **'Message'**
+  String get message;
+
+  /// No description provided for @messageHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Message...'**
+  String get messageHint;
+
+  /// No description provided for @online.
+  ///
+  /// In en, this message translates to:
+  /// **'Online'**
+  String get online;
+
+  /// No description provided for @typing.
+  ///
+  /// In en, this message translates to:
+  /// **'typing...'**
+  String get typing;
+
+  /// No description provided for @requestQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is not your friend. Do you want to chat?'**
+  String requestQuestion(String name);
+
+  /// No description provided for @requestWaits.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} has to accept your message first.'**
+  String requestWaits(String name);
+
+  /// No description provided for @chatClosed.
+  ///
+  /// In en, this message translates to:
+  /// **'You cannot write to this profile.'**
+  String get chatClosed;
+
+  /// No description provided for @chatStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Say hello to {name}.'**
+  String chatStart(String name);
+
+  /// No description provided for @chatDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete chat'**
+  String get chatDelete;
+
+  /// No description provided for @chatDeleteQuestion.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete this chat for you? {name} keeps it.'**
+  String chatDeleteQuestion(String name);
+
+  /// No description provided for @chatMute.
+  ///
+  /// In en, this message translates to:
+  /// **'Mute notifications'**
+  String get chatMute;
+
+  /// No description provided for @chatUnmute.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn notifications on'**
+  String get chatUnmute;
+
+  /// No description provided for @chatPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo'**
+  String get chatPhoto;
+
+  /// No description provided for @chatPost.
+  ///
+  /// In en, this message translates to:
+  /// **'Shared a post'**
+  String get chatPost;
+
+  /// No description provided for @chatStory.
+  ///
+  /// In en, this message translates to:
+  /// **'Replied to a story'**
+  String get chatStory;
+
+  /// No description provided for @chatPostGone.
+  ///
+  /// In en, this message translates to:
+  /// **'This post is not available to you.'**
+  String get chatPostGone;
+
+  /// No description provided for @chatStoryGone.
+  ///
+  /// In en, this message translates to:
+  /// **'The story has ended.'**
+  String get chatStoryGone;
+
+  /// No description provided for @messageRemoved.
+  ///
+  /// In en, this message translates to:
+  /// **'Removed by a moderator'**
+  String get messageRemoved;
+
+  /// No description provided for @messageYou.
+  ///
+  /// In en, this message translates to:
+  /// **'You: {text}'**
+  String messageYou(String text);
+
+  /// No description provided for @messageCopy.
+  ///
+  /// In en, this message translates to:
+  /// **'Copy'**
+  String get messageCopy;
+
+  /// No description provided for @messageDeleteForMe.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete for me'**
+  String get messageDeleteForMe;
+
+  /// No description provided for @messageCopied.
+  ///
+  /// In en, this message translates to:
+  /// **'Copied'**
+  String get messageCopied;
+
+  /// No description provided for @messageSending.
+  ///
+  /// In en, this message translates to:
+  /// **'Sending'**
+  String get messageSending;
+
+  /// No description provided for @messageWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting for a connection'**
+  String get messageWaiting;
+
+  /// No description provided for @messageFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Not sent. Tap to try again.'**
+  String get messageFailed;
+
+  /// No description provided for @messageSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent'**
+  String get messageSent;
+
+  /// No description provided for @messageSeen.
+  ///
+  /// In en, this message translates to:
+  /// **'Seen'**
+  String get messageSeen;
+
+  /// No description provided for @today.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get today;
+
+  /// No description provided for @yesterday.
+  ///
+  /// In en, this message translates to:
+  /// **'Yesterday'**
+  String get yesterday;
+
+  /// No description provided for @shareWith.
+  ///
+  /// In en, this message translates to:
+  /// **'Send to'**
+  String get shareWith;
+
+  /// No description provided for @shareOutside.
+  ///
+  /// In en, this message translates to:
+  /// **'Share a link'**
+  String get shareOutside;
+
+  /// No description provided for @shareSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent to {name}'**
+  String shareSent(String name);
+
+  /// No description provided for @storyReplyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Message...'**
+  String get storyReplyHint;
+
+  /// No description provided for @storyReplied.
+  ///
+  /// In en, this message translates to:
+  /// **'Your answer is on its way.'**
+  String get storyReplied;
+
+  /// No description provided for @notifications.
+  ///
+  /// In en, this message translates to:
+  /// **'Notifications'**
+  String get notifications;
+
+  /// No description provided for @notificationsEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing new'**
+  String get notificationsEmptyTitle;
+
+  /// No description provided for @notificationsEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Paws, comments and new friends will show up here.'**
+  String get notificationsEmptyBody;
+
+  /// No description provided for @notificationsAllRead.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark all as read'**
+  String get notificationsAllRead;
+
+  /// No description provided for @whoOne.
+  ///
+  /// In en, this message translates to:
+  /// **'{name}'**
+  String whoOne(String name);
+
+  /// No description provided for @whoMany.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{{name} and 1 other} other{{name} and {count} others}}'**
+  String whoMany(String name, int count);
+
+  /// No description provided for @nFollow.
+  ///
+  /// In en, this message translates to:
+  /// **'{who} started following {pet}'**
+  String nFollow(String who, String pet);
+
+  /// No description provided for @nFollowRequest.
+  ///
+  /// In en, this message translates to:
+  /// **'{who} wants to follow {pet}'**
+  String nFollowRequest(String who, String pet);
+
+  /// No description provided for @nFriendRequest.
+  ///
+  /// In en, this message translates to:
+  /// **'{who} sent {pet} a friend request'**
+  String nFriendRequest(String who, String pet);
+
+  /// No description provided for @nFriendAccepted.
+  ///
+  /// In en, this message translates to:
+  /// **'{who} and {pet} are friends now'**
+  String nFriendAccepted(String who, String pet);
+
+  /// No description provided for @nReaction.
+  ///
+  /// In en, this message translates to:
+  /// **'{who} gave {pet}\'s post a paw'**
+  String nReaction(String who, String pet);
+
+  /// No description provided for @nComment.
+  ///
+  /// In en, this message translates to:
+  /// **'{who} commented on {pet}\'s post'**
+  String nComment(String who, String pet);
+
+  /// No description provided for @nReply.
+  ///
+  /// In en, this message translates to:
+  /// **'{who} replied to {pet}'**
+  String nReply(String who, String pet);
+
+  /// No description provided for @nMention.
+  ///
+  /// In en, this message translates to:
+  /// **'{who} mentioned {pet}'**
+  String nMention(String who, String pet);
+
+  /// No description provided for @settingsPush.
+  ///
+  /// In en, this message translates to:
+  /// **'Push notifications'**
+  String get settingsPush;
+
+  /// No description provided for @pushMessages.
+  ///
+  /// In en, this message translates to:
+  /// **'Messages'**
+  String get pushMessages;
+
+  /// No description provided for @pushFriends.
+  ///
+  /// In en, this message translates to:
+  /// **'Followers and friends'**
+  String get pushFriends;
+
+  /// No description provided for @pushReactions.
+  ///
+  /// In en, this message translates to:
+  /// **'Paws'**
+  String get pushReactions;
+
+  /// No description provided for @pushComments.
+  ///
+  /// In en, this message translates to:
+  /// **'Comments, replies and mentions'**
+  String get pushComments;
+
+  /// No description provided for @pushAnnouncements.
+  ///
+  /// In en, this message translates to:
+  /// **'News from BarkSocial'**
+  String get pushAnnouncements;
+
+  /// No description provided for @pushHint.
+  ///
+  /// In en, this message translates to:
+  /// **'These arrive while the app is closed. Everything still shows up in the app.'**
+  String get pushHint;
+
+  /// No description provided for @whoMayMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Who may write to {name}'**
+  String whoMayMessage(String name);
+
+  /// No description provided for @policyName.
+  ///
+  /// In en, this message translates to:
+  /// **'{policy, select, EVERYONE{Everyone} FRIENDS{Friends only} other{Nobody}}'**
+  String policyName(String policy);
+
+  /// No description provided for @unread.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} unread'**
+  String unread(int count);
 }
 
 class _AppLocalizationsDelegate

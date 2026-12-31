@@ -19,6 +19,7 @@ class ProfileListView extends ConsumerWidget {
     this.onOpen,
     this.header = const [],
     this.controller,
+    this.rowBuilder,
     super.key,
   });
 
@@ -29,6 +30,9 @@ class ProfileListView extends ConsumerWidget {
   final void Function(ProfileSummary profile)? onOpen;
   final List<Widget> header;
   final ScrollController? controller;
+
+  /// In place of the usual row.
+  final Widget Function(ProfileSummary profile)? rowBuilder;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -46,7 +50,7 @@ class ProfileListView extends ConsumerWidget {
         title: emptyTitle ?? l10n.listEmptyTitle,
         body: emptyBody ?? l10n.listEmptyBody,
       ),
-      itemBuilder: (context, profile) => ProfileTile(
+      itemBuilder: (context, profile) => rowBuilder?.call(profile) ?? ProfileTile(
         key: ValueKey(profile.id),
         profile: profile,
         trailing: trailing?.call(profile),

@@ -120,3 +120,42 @@ final class SocketKickedProvider
 }
 
 String _$socketKickedHash() => r'76e3cb11800a702b1d07ae7e3fcba08fe1c3ccb6';
+
+@ProviderFor(socketEvents)
+final socketEventsProvider = SocketEventsProvider._();
+
+final class SocketEventsProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<SocketEvent>,
+          SocketEvent,
+          Stream<SocketEvent>
+        >
+    with $FutureModifier<SocketEvent>, $StreamProvider<SocketEvent> {
+  SocketEventsProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'socketEventsProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$socketEventsHash();
+
+  @$internal
+  @override
+  $StreamProviderElement<SocketEvent> $createElement(
+    $ProviderPointer pointer,
+  ) => $StreamProviderElement(pointer);
+
+  @override
+  Stream<SocketEvent> create(Ref ref) {
+    return socketEvents(ref);
+  }
+}
+
+String _$socketEventsHash() => r'9ccb8ac83ac6da5eb9c2fc54dd9de77c3b06fa5b';

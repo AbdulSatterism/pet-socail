@@ -16,8 +16,11 @@ import '../../auth/presentation/pages/splash_page.dart';
 import '../../auth/presentation/pages/start_page.dart';
 import '../../auth/presentation/pages/welcome_page.dart';
 import '../../auth/presentation/providers/session.dart';
+import '../../chat/presentation/pages/chat_page.dart';
+import '../../chat/presentation/pages/messages_page.dart';
 import '../../events/presentation/pages/events_page.dart';
 import '../../home/presentation/pages/home_page.dart';
+import '../../notifications/presentation/pages/notifications_page.dart';
 import '../../pethub/presentation/pages/pet_hub_page.dart';
 import '../../posts/presentation/pages/composer_page.dart';
 import '../../posts/presentation/pages/post_grid_page.dart';
@@ -28,6 +31,7 @@ import '../../reels/presentation/pages/reels_page.dart';
 import '../../settings/presentation/pages/blocked_page.dart';
 import '../../settings/presentation/pages/delete_account_page.dart';
 import '../../settings/presentation/pages/privacy_page.dart';
+import '../../settings/presentation/pages/push_page.dart';
 import '../../settings/presentation/pages/sessions_page.dart';
 import '../../settings/presentation/pages/settings_page.dart';
 import '../../social/presentation/pages/other_profile_page.dart';
@@ -167,6 +171,16 @@ GoRouter router(Ref ref) {
         routes: [GoRoute(path: 'pet', builder: (_, _) => const PetSetupPage())],
       ),
       GoRoute(path: Routes.restore, builder: (_, _) => const RestorePage()),
+      GoRoute(
+        path: Routes.messages,
+        builder: (_, _) => const MessagesPage(),
+        routes: [GoRoute(path: 'requests', builder: (_, _) => const MessageRequestsPage())],
+      ),
+      GoRoute(
+        path: '/chat/:id',
+        builder: (_, state) => ChatPage(otherId: state.pathParameters['id']!),
+      ),
+      GoRoute(path: Routes.notifications, builder: (_, _) => const NotificationsPage()),
       GoRoute(path: Routes.newPost, builder: (_, _) => const ComposerPage()),
       GoRoute(path: Routes.newStory, builder: (_, _) => const StoryComposerPage()),
       GoRoute(
@@ -249,6 +263,7 @@ GoRouter router(Ref ref) {
             },
           ),
           GoRoute(path: 'privacy', builder: (_, _) => const PrivacyPage()),
+          GoRoute(path: 'push', builder: (_, _) => const PushPage()),
           GoRoute(path: 'blocked', builder: (_, _) => const BlockedPage()),
           GoRoute(path: 'sessions', builder: (_, _) => const SessionsPage()),
           GoRoute(path: 'delete', builder: (_, _) => const DeleteAccountPage()),

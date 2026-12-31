@@ -204,7 +204,8 @@ enum ReportTarget {
   profile('PROFILE'),
   post('POST'),
   comment('COMMENT'),
-  story('STORY');
+  story('STORY'),
+  message('MESSAGE');
 
   const ReportTarget(this.code);
 

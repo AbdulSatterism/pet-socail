@@ -65,7 +65,8 @@ export const Fcm = {
       validateStatus: () => true,
       data: {
         message: {
-          token,
+          // The app registers with its Firebase installation id.
+          fid: token,
           notification: { title: job.title, body: job.body },
           data: job.data,
           android: { priority: 'HIGH' },
@@ -74,8 +75,10 @@ export const Fcm = {
       },
     });
     if (res.status === 200) return 'sent';
-    // The app was removed, or the token belongs to another project.
-    if (res.status === 404 || res.status === 403) return 'dead';
+    // The app was removed, or registered with another project. Any other refusal, such as
+    // a service account without rights, says nothing about the phone.
+    const answer = JSON.stringify(res.data);
+    if (/"(UNREGISTERED|SENDER_ID_MISMATCH)"/.test(answer)) return 'dead';
     throw new Error(`FCM answered ${res.status}`);
   },
 };

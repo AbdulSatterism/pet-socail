@@ -253,10 +253,25 @@ class _OwnButtons extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return AppButton(
-      label: AppLocalizations.of(context).editProfile,
-      kind: AppButtonKind.secondary,
-      onPressed: () => context.push(Routes.editProfile(id)),
+    final l10n = AppLocalizations.of(context);
+    return Row(
+      spacing: 12,
+      children: [
+        Expanded(
+          child: AppButton(
+            label: l10n.editProfile,
+            kind: AppButtonKind.secondary,
+            onPressed: () => context.push(Routes.editProfile(id)),
+          ),
+        ),
+        Expanded(
+          child: AppButton(
+            label: l10n.requestsTitle,
+            kind: AppButtonKind.secondary,
+            onPressed: () => context.push(Routes.requests),
+          ),
+        ),
+      ],
     );
   }
 }
@@ -292,34 +307,51 @@ class _Buttons extends ConsumerWidget {
         },
       ),
     };
-    final friendButton = switch (friend) {
-      FriendState.none => AppButton(
-        label: l10n.addFriend,
-        kind: AppButtonKind.secondary,
-        onPressed: () => run(actions.addFriend),
+    // The small button beside "Message"; its label is the tooltip.
+    final (friendIcon, friendLabel, onFriend) = switch (friend) {
+      FriendState.none => (Iconsax.user_add_copy, l10n.addFriend, () => run(actions.addFriend)),
+      FriendState.sent => (
+        Iconsax.user_minus_copy,
+        l10n.friendCancel,
+        () => run(actions.removeFriend),
       ),
-      FriendState.sent => AppButton(
-        label: l10n.friendSent,
-        kind: AppButtonKind.secondary,
-        onPressed: () => run(actions.removeFriend),
+      FriendState.received => (
+        Iconsax.user_tick,
+        l10n.friendAccept,
+        () => run(() => actions.answerFriend(accept: true)),
       ),
-      FriendState.received => AppButton(
-        label: l10n.friendAccept,
-        onPressed: () => run(() => actions.answerFriend(accept: true)),
-      ),
-      FriendState.friends => AppButton(
-        label: '${l10n.friendsButton} ▾',
-        kind: AppButtonKind.secondary,
-        onPressed: () async {
+      FriendState.friends => (
+        Iconsax.profile_2user,
+        l10n.friendsButton,
+        () async {
           if (await showProfileActions(context, profile.id)) onGone?.call();
         },
       ),
     };
     return Row(
-      spacing: 12,
+      spacing: 8,
       children: [
         Expanded(child: followButton),
-        if (canBeFriends(ref, profile)) Expanded(child: friendButton),
+        Expanded(
+          child: AppButton(
+            label: l10n.message,
+            kind: AppButtonKind.secondary,
+            onPressed: () => context.push(Routes.chat(profile.id)),
+          ),
+        ),
+        if (canBeFriends(ref, profile))
+          IconButton.filled(
+            tooltip: friendLabel,
+            style: IconButton.styleFrom(
+              minimumSize: const Size.square(48),
+              backgroundColor: friend == FriendState.received
+                  ? AppColors.primary
+                  : AppColors.buttonSecondary,
+              foregroundColor: friend == FriendState.received ? Colors.white : AppColors.text,
+            ),
+            onPressed: onFriend,
+            icon: Icon(friendIcon, size: 22),
+          ),
       ],
     );
   }

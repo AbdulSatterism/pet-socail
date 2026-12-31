@@ -83,22 +83,23 @@ void main() {
 
   testWidgets('every friend state has its button', (tester) async {
     await _open(tester, _withQuill(), Routes.profileOf('q1'));
-    await tapText(tester, 'Add friend');
-    await tapText(tester, 'Request sent');
-    expect(find.text('Add friend'), findsOneWidget);
+    await _tapTip(tester, 'Add friend');
+    await _tapTip(tester, 'Cancel friend request');
+    expect(findTab('Add friend'), findsOneWidget);
 
     await _open(tester, _withQuill(friend: 'RECEIVED'), Routes.profileOf('q1'));
-    await tapText(tester, 'Accept request');
-    await tapText(tester, 'Friends ▾');
+    await _tapTip(tester, 'Accept request');
+    await _tapTip(tester, 'Friends');
     await tapText(tester, 'Unfriend');
-    expect(find.text('Add friend'), findsOneWidget);
+    expect(findTab('Add friend'), findsOneWidget);
   });
 
   testWidgets('a page has no friend button', (tester) async {
     await _open(tester, _withQuill(kind: 'PAGE'), Routes.profileOf('q1'));
     expect(find.textContaining('Pet shop'), findsOneWidget);
     expect(find.text('Follow'), findsOneWidget);
-    expect(find.text('Add friend'), findsNothing);
+    expect(findTab('Add friend'), findsNothing);
+    expect(find.text('Message'), findsOneWidget);
   });
 
   testWidgets('mute, report and block from the menu', (tester) async {

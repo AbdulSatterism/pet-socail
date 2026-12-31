@@ -33,11 +33,6 @@ class ProfilePage extends ConsumerWidget {
       ),
       actions: [
         IconButton(
-          tooltip: l10n.requestsTitle,
-          onPressed: () => context.push(Routes.requests),
-          icon: const Icon(Iconsax.user_add_copy),
-        ),
-        IconButton(
           tooltip: l10n.settings,
           onPressed: () => context.push(Routes.settings),
           icon: const Icon(Iconsax.setting_2_copy),

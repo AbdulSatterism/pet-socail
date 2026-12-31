@@ -6,6 +6,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 import '../../../core/services/api_exception.dart';
 import '../../../core/services/app_storage.dart';
 import '../../../core/services/dio_client.dart';
+import '../../../core/services/logout_tasks.dart';
 import '../../../core/services/tokens.dart';
 import '../../data/auth_api.dart';
 import '../../data/models.dart';
@@ -45,6 +46,9 @@ class Session extends _$Session {
 
   /// Profiles opened from the search page.
   static const recentKey = 'recent_profiles';
+
+  /// Messages that were not sent yet.
+  static const outboxKey = 'outbox';
 
   /// Reason of a logout that the user asked for.
   static const deletionRequested = 'DELETION_REQUESTED';
@@ -104,6 +108,10 @@ class Session extends _$Session {
     ref.read(actingProfileProvider).id = null;
     await _storage.write(_meKey, null);
     await _storage.write(recentKey, null);
+    await _storage.write(outboxKey, null);
+    for (final forget in ref.read(logoutTasksProvider).forget) {
+      forget();
+    }
   }
 
   Future<void> _onEnded(String code) async {
@@ -233,6 +241,10 @@ class Session extends _$Session {
   }
 
   Future<void> logOut({String? reason}) async {
+    // Not longer than a moment: without network the logout must still work.
+    await Future.wait([
+      for (final task in ref.read(logoutTasksProvider).before) task(),
+    ]).timeout(const Duration(seconds: 3), onTimeout: () => const []);
     await _forgetUser();
     final done = _tokens.logOut();
     state = AsyncData(await _signedOut(reason: reason));

@@ -14,5 +14,6 @@ abstract final class AppColors {
   static const heading = Color(0xFF020617);
   static const text = Color(0xFF1E293B);
   static const textMuted = Color(0xFF64748B);
+  static const online = Color(0xFF16A34A);
   static const danger = Color(0xFFDC2626);
 }

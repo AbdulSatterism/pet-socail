@@ -9,6 +9,8 @@ import 'tokens.dart';
 
 part 'socket_service.g.dart';
 
+typedef SocketEvent = ({String name, Map<String, dynamic> data});
+
 /// One live connection to the server. It reconnects by itself.
 class SocketService {
   SocketService(String url, Tokens tokens)
@@ -36,12 +38,22 @@ class SocketService {
         }
       })
       ..connect();
+    for (final name in _names) {
+      _socket.on(name, (data) {
+        if (_events.isClosed) return;
+        _events.add((name: name, data: data is Map ? Map<String, dynamic>.from(data) : const {}));
+      });
+    }
   }
+
+  static const _names = ['message:new', 'message:read', 'typing', 'presence', 'counters'];
+  static const _answerLimit = Duration(seconds: 10);
 
   final io.Socket _socket;
   final _pongs = StreamController<String>.broadcast();
   final _connection = StreamController<bool>.broadcast();
   final _kicked = StreamController<void>.broadcast();
+  final _events = StreamController<SocketEvent>.broadcast();
   bool _connected = false;
   bool _renewed = false;
 
@@ -57,7 +69,43 @@ class SocketService {
   /// The server closed the connection. The login may have ended.
   Stream<void> get kicked => _kicked.stream;
 
+  /// Chat events and changed badges, for all own profiles.
+  Stream<SocketEvent> get events => _events.stream;
+
+  bool get isConnected => _connected;
+
   void connect() => _socket.connect();
+
+  /// In the background the server has to know that this phone needs a push.
+  void pause() => _socket.disconnect();
+
+  /// Sends an event and waits for the answer. Throws [ApiException] like a request does.
+  Future<Object?> request(String event, Map<String, dynamic> payload) async {
+    if (!_connected) throw const ApiException(ApiException.network);
+    final answer = Completer<Object?>();
+    _socket.emitWithAck(
+      event,
+      payload,
+      ack: ([Object? reply]) {
+        if (!answer.isCompleted) answer.complete(reply);
+      },
+    );
+    final reply = await answer.future.timeout(
+      _answerLimit,
+      onTimeout: () => throw const ApiException(ApiException.network),
+    );
+    if (reply case {'ok': true}) return reply['data'];
+    final error = reply is Map ? reply['error'] : null;
+    throw ApiException(
+      error is Map && error['code'] is String ? error['code'] as String : ApiException.unknown,
+      details: error is Map ? error['details'] : null,
+    );
+  }
+
+  /// Sends without waiting. Lost when there is no connection.
+  void tell(String event, Map<String, dynamic> payload) {
+    if (_connected) _socket.emit(event, payload);
+  }
 
   /// The library stops trying after a refused token, so this renews it once.
   Future<void> _reconnect(Object? error, Tokens tokens) async {
@@ -82,6 +130,7 @@ class SocketService {
     unawaited(_pongs.close());
     unawaited(_connection.close());
     unawaited(_kicked.close());
+    unawaited(_events.close());
   }
 }
 
@@ -105,3 +154,6 @@ Stream<int> socketKicked(Ref ref) async* {
     service.connect();
   }
 }
+
+@riverpod
+Stream<SocketEvent> socketEvents(Ref ref) => ref.watch(socketServiceProvider).events;
