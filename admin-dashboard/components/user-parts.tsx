@@ -24,23 +24,40 @@ export function Picture(props: { url: string | null; name: string | null; size?:
 }
 
 /** The author described nothing, so a screen reader hears only the number. */
-export function Pictures({ pictures }: { pictures: { url: string; thumbUrl: string }[] }) {
+export function Pictures({
+  pictures,
+}: {
+  pictures: { type?: "IMAGE" | "VIDEO"; url: string; thumbUrl: string }[];
+}) {
   if (!pictures.length) return null;
   return (
     <ul className="flex flex-wrap gap-2">
-      {pictures.map((p, i) => (
-        <li key={p.url}>
-          <a href={fileSrc(p.url)} target="_blank" rel="noreferrer">
-            {/* The API has made small copies already. */}
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={fileSrc(p.thumbUrl)}
-              alt={`Picture ${i + 1} of ${pictures.length}`}
-              className="size-28 rounded-lg border object-cover"
+      {pictures.map((p, i) =>
+        p.type === "VIDEO" ? (
+          <li key={p.url}>
+            {/* The API has already made a 720p MP4 and a poster. */}
+            <video
+              src={fileSrc(p.url)}
+              poster={fileSrc(p.thumbUrl)}
+              controls
+              preload="none"
+              className="h-48 w-28 rounded-lg border bg-black object-cover"
             />
-          </a>
-        </li>
-      ))}
+          </li>
+        ) : (
+          <li key={p.url}>
+            <a href={fileSrc(p.url)} target="_blank" rel="noreferrer">
+              {/* The API has made small copies already. */}
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={fileSrc(p.thumbUrl)}
+                alt={`Picture ${i + 1} of ${pictures.length}`}
+                className="size-28 rounded-lg border object-cover"
+              />
+            </a>
+          </li>
+        ),
+      )}
     </ul>
   );
 }

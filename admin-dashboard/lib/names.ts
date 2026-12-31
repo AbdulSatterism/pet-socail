@@ -41,6 +41,7 @@ export const reportStatusNames: Record<ReportStatus, string> = {
 };
 export const contentNames: Record<ContentDetail["type"], string> = {
   POST: "Post",
+  REEL: "Reel",
   COMMENT: "Comment",
   STORY: "Story",
 };

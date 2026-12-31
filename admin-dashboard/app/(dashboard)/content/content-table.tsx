@@ -10,7 +10,7 @@ import { oneOf, useFilters } from "@/hooks/use-filters";
 import { api, fileSrc, unwrapBody } from "@/lib/api/client";
 import { contentNames } from "@/lib/names";
 
-const types = { POST: "Posts", COMMENT: "Comments", STORY: "Stories" };
+const types = { POST: "Posts", REEL: "Reels", COMMENT: "Comments", STORY: "Stories" };
 const statuses = { ACTIVE: "Visible", HIDDEN: "Hidden", DELETED: "Deleted" };
 
 export function ContentTable() {
