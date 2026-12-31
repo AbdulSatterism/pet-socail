@@ -97,9 +97,9 @@ Read: 01 §4; 03 §7. Picture 19.
 - Admin: reels in Content, failed media jobs visible.
 
 **Done when**
-- [ ] A 60-second phone video plays back within a reasonable time after upload; a longer one is refused before uploading
-- [ ] Swiping through 20 reels stays smooth, with only one sound playing and steady memory use
-- [ ] A failed video shows a clear message and can be retried
+- [~] A 60-second phone video plays back within a reasonable time after upload; a longer one is refused before uploading — pipeline verified by backend tests (transcode, >60s rejection) and the app refuses >60s before uploading; on-device playback not yet run (needs a device)
+- [~] Swiping through 20 reels stays smooth, with only one sound playing and steady memory use — 20 reels seeded and the one-player/preload logic is in place; smoothness and memory need a device run
+- [x] A failed video shows a clear message and can be retried
 
 ---
 

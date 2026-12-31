@@ -7,8 +7,8 @@
 | 2 Social graph | done, 31 Dec 2026 | Branch `phase-2`. All four "Done when" lines tested with two accounts on the Android emulator, and in Chrome. iOS not tested |
 | 3 Feed and stories | done, 31 Dec 2026 | Branch `phase-3`. All four "Done when" lines tested on the Android emulator and in Chrome. iOS not tested |
 | 4 Chat and notifications | done, 31 Dec 2026 | Branch `phase-4`. Chat tested between the Android emulator and a second live client. Real push tested on the emulator with the app open, in the background and closed. Google login: tested on the server, and in the app up to Google's own sign-in page; a full login still needs a person with a Google account. Real phone and iOS not tested |
-| 5 Reels | next | |
-| 6 Pet Hub | not started | |
+| 5 Reels | done, 31 Dec 2026 | Branch `phase-5`. Backend video pipeline (ffmpeg), reels feed, view counting and admin media view tested with real videos (backend 137/137). Mobile player, composer, profile reels tab and retry covered by `flutter analyze` + widget tests (65/65). The failed-video message and retry are tested. End-to-end playback of an uploaded 60s video, the >60s refusal, and the smoothness/one-sound/memory of swiping 20 reels need a real device run (see note) — the seed makes 20 playable reels for it. iOS not tested |
+| 6 Pet Hub | next | |
 | 7 Events | not started | |
 | 8 Earning | not started | |
 | 9 Admin complete | not started | |
@@ -131,6 +131,12 @@ Keep these folder names. Where the docs say `mobile/` or `admin/`, read `app-flu
 - Phase 4: a phone is forgotten when Firebase says it is gone (`UNREGISTERED` or `SENDER_ID_MISMATCH`). Other errors are retried and never delete a phone.
 - Phase 4: logout ends the live connection on both sides. Before 31 Dec 2026 the app kept it open, so the old user still looked online.
 - Phase 4: the Google web client id is public, so it is the default in `lib/app/config/env.dart`. The client secret and Firebase Auth are not used.
+- Phase 5: a reel is a post of kind `REEL` with one `VIDEO`. No schema migration was needed; the model already had `PostKind.REEL`, `ContentStatus.PROCESSING`, `MediaType.VIDEO`, `Media.playbackKey`/`durationMs` and `Post.viewCount`.
+- Phase 5: video limits are 100 MB and 60 s (`01 §4`). The size cap is enforced at presign and again while the bytes stream in (a clean 413, the source is drained so the socket is not reset); the duration cap is enforced by the ffmpeg job after upload, which fails a longer video. The app also checks duration before uploading, so a too-long video is refused on the phone.
+- Phase 5: ffmpeg runs from the bundled `ffmpeg-static`/`ffprobe-static` binaries by default; `FFMPEG_PATH`/`FFPROBE_PATH` override them. The job makes a 720p H.264 MP4 (faststart, `-map_metadata -1` to strip metadata and GPS) and one WebP cover, then marks the post `ACTIVE`. The raw upload is kept only while a video is `FAILED`, so a retry can run again.
+- Phase 5: a reel view is counted once per viewer per `reel.viewWindowHours` (Redis dedup, like the rate limits), never for the owner — no new table.
+- Phase 5: reels rank with their own weights and a `reels:` snapshot, separate from the feed; only the reel on screen plays, and the next one is preloaded (`video_player`).
+- Phase 5: the seed makes 20 short portrait reels as real H.264 MP4s (a looped pet drawing, no licence needed), so the vertical player and feed can be tried without an upload.
 
 ### Push and Google login
 
@@ -151,6 +157,7 @@ Google login works only in an app signed with a key whose SHA-1 is in Firebase. 
 | Confirm the app id `com.barksocial.app` | before the first store release | used in the owner's Firebase project, 31 Dec 2026 |
 | Google OAuth client id (web) | Phase 4 | yes, 31 Dec 2026 |
 | Try Google login once with a real account: a new user, and an email that already has an account | before release | |
+| Try reels on a real device: upload a 60s video (plays soon after), check a longer one is refused, and swipe the 20 seeded reels for smoothness, one sound and steady memory | Phase 5 | |
 | SHA-1 of the release key and of Play App Signing in Firebase | before a release build | |
 | iOS: `GoogleService-Info.plist`, iOS client id, APNs key | when iOS is built (needs a Mac) | |
 | Firebase project (push) | Phase 4 | yes, 31 Dec 2026 |
