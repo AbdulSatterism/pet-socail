@@ -10,25 +10,28 @@ part of 'outbox.dart';
 // ignore_for_file: type=lint, type=warning
 /// Messages that the server does not have yet, oldest first. They are saved on the phone
 /// and go out one after the other, so they arrive in the order they were written. The id
-/// of a message never changes, so a lost answer cannot send it twice.
+/// of a message never changes, so a lost answer cannot send it twice. The app listens
+/// during a login; after that this must go, because it holds the live connection.
 
 @ProviderFor(Outbox)
 final outboxProvider = OutboxProvider._();
 
 /// Messages that the server does not have yet, oldest first. They are saved on the phone
 /// and go out one after the other, so they arrive in the order they were written. The id
-/// of a message never changes, so a lost answer cannot send it twice.
+/// of a message never changes, so a lost answer cannot send it twice. The app listens
+/// during a login; after that this must go, because it holds the live connection.
 final class OutboxProvider extends $NotifierProvider<Outbox, List<OutMessage>> {
   /// Messages that the server does not have yet, oldest first. They are saved on the phone
   /// and go out one after the other, so they arrive in the order they were written. The id
-  /// of a message never changes, so a lost answer cannot send it twice.
+  /// of a message never changes, so a lost answer cannot send it twice. The app listens
+  /// during a login; after that this must go, because it holds the live connection.
   OutboxProvider._()
     : super(
         from: null,
         argument: null,
         retry: null,
         name: r'outboxProvider',
-        isAutoDispose: false,
+        isAutoDispose: true,
         dependencies: null,
         $allTransitiveDependencies: null,
       );
@@ -49,11 +52,12 @@ final class OutboxProvider extends $NotifierProvider<Outbox, List<OutMessage>> {
   }
 }
 
-String _$outboxHash() => r'14a2c515b0dc2f178b5e1d2cc464e3390ba79f46';
+String _$outboxHash() => r'2c1f32faeb3a7807bff2a1b816aae57e221e072e';
 
 /// Messages that the server does not have yet, oldest first. They are saved on the phone
 /// and go out one after the other, so they arrive in the order they were written. The id
-/// of a message never changes, so a lost answer cannot send it twice.
+/// of a message never changes, so a lost answer cannot send it twice. The app listens
+/// during a login; after that this must go, because it holds the live connection.
 
 abstract class _$Outbox extends $Notifier<List<OutMessage>> {
   List<OutMessage> build();

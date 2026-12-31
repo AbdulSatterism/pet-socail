@@ -23,7 +23,7 @@ final class UnreadCountersProvider
         argument: null,
         retry: null,
         name: r'unreadCountersProvider',
-        isAutoDispose: false,
+        isAutoDispose: true,
         dependencies: null,
         $allTransitiveDependencies: null,
       );
@@ -44,7 +44,7 @@ final class UnreadCountersProvider
   }
 }
 
-String _$unreadCountersHash() => r'b420bf06f009d86be26ce207e0ffe996488ffda3';
+String _$unreadCountersHash() => r'629a22e36003ed0ef1d09773d8feac095289b31e';
 
 /// Unread numbers. The server says when they change; the app then asks for them.
 

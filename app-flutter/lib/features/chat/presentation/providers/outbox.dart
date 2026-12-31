@@ -18,8 +18,9 @@ part 'outbox.g.dart';
 
 /// Messages that the server does not have yet, oldest first. They are saved on the phone
 /// and go out one after the other, so they arrive in the order they were written. The id
-/// of a message never changes, so a lost answer cannot send it twice.
-@Riverpod(keepAlive: true)
+/// of a message never changes, so a lost answer cannot send it twice. The app listens
+/// during a login; after that this must go, because it holds the live connection.
+@riverpod
 class Outbox extends _$Outbox {
   static const _pause = Duration(seconds: 3);
   bool _running = false;
@@ -52,10 +53,9 @@ class Outbox extends _$Outbox {
   }
 
   void _set(List<OutMessage> messages) {
+    if (!ref.mounted) return; // logged out while a message was on its way
     state = messages;
-    unawaited(
-      _storage.write(Session.outboxKey, messages.isEmpty ? null : jsonEncode(messages)),
-    );
+    unawaited(_storage.write(Session.outboxKey, messages.isEmpty ? null : jsonEncode(messages)));
   }
 
   void _replace(OutMessage message) =>
@@ -96,9 +96,6 @@ class Outbox extends _$Outbox {
     unawaited(_run());
   }
 
-
-
-
   Future<void> _run() async {
     if (_running) return;
     _running = true;
@@ -131,6 +128,7 @@ class Outbox extends _$Outbox {
     if (message.filePath case final path? when mediaId == null) {
       final bytes = await XFile(path).readAsBytes();
       mediaId = await ref.read(authApiProvider).uploadImage(bytes);
+      if (!ref.mounted) return;
       _replace(message.copyWith(mediaId: mediaId));
     }
     final reply = await ref.read(socketServiceProvider).request('message:send', {
@@ -142,9 +140,11 @@ class Outbox extends _$Outbox {
       'refId': ?message.refId,
       'mediaId': ?mediaId,
     });
-    ref
-        .read(sentMessagesProvider.notifier)
-        .add((to: message.to, message: ChatMessage.fromJson(Map.from(reply! as Map))));
+    if (!ref.mounted) return;
+    ref.read(sentMessagesProvider.notifier).add((
+      to: message.to,
+      message: ChatMessage.fromJson(Map.from(reply! as Map)),
+    ));
   }
 }
 

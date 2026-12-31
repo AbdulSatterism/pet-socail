@@ -16,7 +16,7 @@ import '../../data/models.dart';
 part 'notifications.g.dart';
 
 /// Unread numbers. The server says when they change; the app then asks for them.
-@Riverpod(keepAlive: true)
+@riverpod
 class UnreadCounters extends _$UnreadCounters {
   Timer? _soon;
 

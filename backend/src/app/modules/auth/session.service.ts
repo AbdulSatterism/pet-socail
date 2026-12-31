@@ -104,16 +104,18 @@ const refresh = async (
   return tokens;
 };
 
+/** Ends the live connections of a user on every API process. Other phones connect again. */
+const disconnect = (userId: string) =>
+  realtime().in(userRoom(userId)).disconnectSockets(true);
+
 const revokeByToken = async (refreshToken: string) => {
   const session = await prisma.session.findUnique({
     where: { refreshTokenHash: sha256(refreshToken) },
   });
-  if (session) await revokeFamily(session.familyId);
+  if (!session) return;
+  await revokeFamily(session.familyId);
+  disconnect(session.userId);
 };
-
-/** Ends the live connections of a user on every API process. */
-const disconnect = (userId: string) =>
-  realtime().in(userRoom(userId)).disconnectSockets(true);
 
 const revokeAll = async (userId: string) => {
   await prisma.session.updateMany({
@@ -168,7 +170,7 @@ const revokeOwn = async (userId: string, familyId: string) => {
     data: { revokedAt: new Date() },
   });
   if (!count) throw new AppError(404, 'Session not found');
-  disconnect(userId); // other phones connect again by themselves
+  disconnect(userId);
 };
 
 export const SessionService = {
