@@ -1,12 +1,17 @@
 import request from 'supertest';
 import { vi } from 'vitest';
 import app from '@/app';
+import { SessionService } from '@/app/modules/auth/session.service';
+import config from '@/config';
+import { jwtHelper } from '@/helpers/jwtHelper';
 import { emailQueue } from '@/queues';
 import type { EmailJob } from '@/shared/emailTemplate';
-import { prisma } from '@/util/db';
+import { type AdminRole, prisma } from '@/util/db';
 import { redis } from '@/util/redis';
 
-export const api = (method: 'get' | 'post' | 'patch' | 'delete' | 'put', path: string, token?: string) => {
+type Method = 'get' | 'post' | 'patch' | 'delete' | 'put';
+
+export const api = (method: Method, path: string, token?: string) => {
   const call = request(app)[method](`/api/v1${path}`);
   return token ? call.set('Authorization', `Bearer ${token}`) : call;
 };
@@ -27,9 +32,39 @@ export const cleanData = async () => {
   outbox.length = 0;
   await redis.flushdb();
   await prisma.moderationAction.deleteMany();
+  await prisma.report.deleteMany();
   await prisma.media.deleteMany();
   await prisma.otpCode.deleteMany();
   await prisma.user.deleteMany();
+};
+
+/** An owner with pets, made directly for tests that are not about sign-up. */
+export const makeOwner = async (name: string, pets = 1, cityId?: number) => {
+  const user = await prisma.user.create({
+    data: { email: `${name.toLowerCase()}@example.test`, fullName: `${name} Owner`, cityId },
+  });
+  const { accessToken } = await SessionService.create(user.id, {});
+  const ids: string[] = [];
+  for (let i = 1; i <= pets; i++) {
+    const res = await api('post', '/me/pets', accessToken)
+      .send({ name: `${name} ${i}`, species: 'CAT' })
+      .expect(201);
+    ids.push(res.body.data.id);
+  }
+  /** Calls the API as one of the pets. */
+  const as = (pet = 0) => (method: Method, path: string) =>
+    api(method, path, accessToken).set('X-Profile-Id', ids[pet]!);
+  return { userId: user.id, email: user.email, accessToken, pets: ids, as, call: as(0) };
+};
+export type Owner = Awaited<ReturnType<typeof makeOwner>>;
+
+export const adminCookie = async (role: AdminRole) => {
+  const admin = await prisma.adminUser.upsert({
+    where: { email: `${role}@example.test` },
+    create: { email: `${role}@example.test`, name: role, role, passwordHash: 'x' },
+    update: {},
+  });
+  return `bs_admin=${jwtHelper.createToken({ sub: admin.id }, config.jwt.admin_secret, '1h')}`;
 };
 
 export const PASSWORD = 'Good-Pass-1';

@@ -75,6 +75,7 @@ model User {
   sanctions      ModerationAction[]
 
   @@index([status])
+  @@index([fullName(ops: raw("gin_trgm_ops"))], type: Gin)
 }
 
 model Session {
@@ -244,6 +245,9 @@ model Profile {
   @@index([ownerId])
   @@index([species])
   @@index([premiumUntil])
+  @@index([followerCount, id])
+  @@index([name(ops: raw("gin_trgm_ops"))], type: Gin) // search inside words
+  @@index([handle(ops: raw("gin_trgm_ops"))], type: Gin)
 }
 
 model Follow {
@@ -270,6 +274,7 @@ model FriendRequest {
 
   @@index([addresseeId, status])
   @@index([requesterId, status])
+  // The migration also adds: one PENDING row per pair, in either direction
 }
 
 // One row per friendship. Always store the smaller id in profileAId.

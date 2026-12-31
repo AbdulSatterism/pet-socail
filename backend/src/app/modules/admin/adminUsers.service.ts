@@ -1,4 +1,6 @@
+import { emailQueue } from '@/queues';
 import { type Prisma, prisma, type User, type UserStatus } from '@/util/db';
+import { likeText } from '@/util/paging';
 import { fileUrl } from '@/util/storage';
 import AppError from '../../errors/AppError';
 import { SessionService } from '../auth/session.service';
@@ -29,7 +31,7 @@ const toRow = (
 });
 
 const list = async ({ q, status, page, pageSize }: ListQuery) => {
-  const contains = { contains: q, mode: 'insensitive' } as const;
+  const contains = { contains: q && likeText(q), mode: 'insensitive' } as const;
   const where: Prisma.UserWhereInput = {
     status,
     ...(q && {
@@ -109,86 +111,97 @@ const get = async (id: string) => {
   };
 };
 
-type Change = {
-  action: 'SUSPEND' | 'RESTORE';
-  from: UserStatus;
-  to: UserStatus;
-  until: Date | null;
-  reason: string;
-};
+type Tx = Prisma.TransactionClient;
+type Sanction = 'WARN' | 'SUSPEND' | 'BAN' | 'RESTORE';
 
-const changeStatus = async (id: string, actor: AdminActor, change: Change) => {
-  await prisma.$transaction(async tx => {
-    // `from` in the WHERE keeps two admins from doing the same thing twice.
-    const { count } = await tx.user.updateMany({
-      where: { id, status: change.from },
-      data: { status: change.to, suspendedUntil: change.until },
-    });
-    if (!count) {
-      if (!(await tx.user.count({ where: { id } })))
-        throw new AppError(404, 'User not found');
-      throw new AppError(
-        409,
-        'The status of this user does not allow it',
-        'WRONG_STATUS',
-      );
-    }
-    await tx.moderationAction.create({
-      data: {
-        adminId: actor.id,
-        userId: id,
-        target: 'USER',
-        targetId: id,
-        action: change.action,
-        reason: change.reason,
-        until: change.until,
-      },
-    });
-    await audit(tx, actor, {
-      action: `USER_${change.action}`,
+/** Which status each action may start from, and where it leads. */
+const RULES: Record<Sanction, { from: UserStatus[]; to?: UserStatus }> = {
+  WARN: { from: ['ACTIVE', 'SUSPENDED'] },
+  SUSPEND: { from: ['ACTIVE'], to: 'SUSPENDED' },
+  BAN: { from: ['ACTIVE', 'SUSPENDED', 'PENDING_DELETION'], to: 'BANNED' },
+  RESTORE: { from: ['SUSPENDED', 'BANNED'], to: 'ACTIVE' },
+};
+export type SanctionInput = { reason: string; days?: number };
+
+/** Changes the database only. Call `afterSanction` when the transaction is done. */
+export const applySanction = async (
+  tx: Tx,
+  userId: string,
+  actor: AdminActor,
+  action: Sanction,
+  { reason, days }: SanctionInput,
+) => {
+  const { from, to } = RULES[action];
+  const until =
+    action === 'SUSPEND' && days
+      ? new Date(Date.now() + days * 86_400_000)
+      : null;
+  const before = await tx.user.findUnique({ where: { id: userId } });
+  if (!before) throw new AppError(404, 'User not found');
+  // The status in the WHERE keeps two admins from doing the same thing twice.
+  const { count } = await tx.user.updateMany({
+    where: { id: userId, status: { in: from } },
+    data: to ? { status: to, suspendedUntil: until, deleteAfter: null } : {},
+  });
+  if (!count) {
+    throw new AppError(
+      409,
+      'The status of this user does not allow it',
+      'WRONG_STATUS',
+    );
+  }
+  await tx.moderationAction.create({
+    data: {
+      adminId: actor.id,
+      userId,
       target: 'USER',
-      targetId: id,
-      before: { status: change.from },
-      after: {
-        status: change.to,
-        until: change.until?.toISOString() ?? null,
-        reason: change.reason,
-      },
+      targetId: userId,
+      action,
+      reason,
+      until,
+    },
+  });
+  await audit(tx, actor, {
+    action: `USER_${action}`,
+    target: 'USER',
+    targetId: userId,
+    before: { status: before.status },
+    after: {
+      status: to ?? before.status,
+      until: until?.toISOString() ?? null,
+      reason,
+    },
+  });
+};
+
+export const afterSanction = async (
+  userId: string,
+  action: Sanction,
+  reason: string,
+) => {
+  if (action === 'SUSPEND' || action === 'BAN')
+    await SessionService.revokeAll(userId);
+  if (action === 'WARN') {
+    const { email } = await prisma.user.findUniqueOrThrow({
+      where: { id: userId },
     });
-  });
+    await emailQueue.add('warning', {
+      template: 'warning',
+      to: email,
+      message: reason,
+    });
+  }
 };
 
-/** Without `days` it lasts until an admin restores the account. */
-const suspend = async (
+const sanction = async (
   id: string,
   actor: AdminActor,
-  { reason, days }: { reason: string; days?: number },
+  action: Sanction,
+  input: SanctionInput,
 ) => {
-  const until = days ? new Date(Date.now() + days * 86_400_000) : null;
-  await changeStatus(id, actor, {
-    action: 'SUSPEND',
-    from: 'ACTIVE',
-    to: 'SUSPENDED',
-    until,
-    reason,
-  });
-  await SessionService.revokeAll(id);
+  await prisma.$transaction(tx => applySanction(tx, id, actor, action, input));
+  await afterSanction(id, action, input.reason);
   return get(id);
 };
 
-const restore = async (
-  id: string,
-  actor: AdminActor,
-  { reason }: { reason: string },
-) => {
-  await changeStatus(id, actor, {
-    action: 'RESTORE',
-    from: 'SUSPENDED',
-    to: 'ACTIVE',
-    until: null,
-    reason,
-  });
-  return get(id);
-};
-
-export const AdminUsersService = { get, list, restore, suspend };
+export const AdminUsersService = { get, list, sanction };

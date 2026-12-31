@@ -46,6 +46,8 @@ type Doc = {
   tag: string;
   summary: string;
   auth?: 'user' | 'admin';
+  /** Needs X-Profile-Id. */
+  actor?: boolean;
   body?: z.ZodType;
   query?: z.ZodObject;
   params?: z.ZodObject;
@@ -61,6 +63,7 @@ export const document = (doc: Doc) => {
   const errors: Record<number, string> = {};
   if (doc.body || doc.query) errors[400] = 'Invalid input';
   if (doc.auth) errors[401] = 'Not logged in';
+  if (doc.actor) errors[403] = 'PROFILE_NOT_OWNED';
   Object.assign(errors, doc.errors);
   registry.registerPath({
     method: doc.method,
@@ -71,6 +74,7 @@ export const document = (doc: Doc) => {
       security: [{ [doc.auth === 'user' ? 'userToken' : 'adminCookie']: [] }],
     }),
     request: {
+      ...(doc.actor && { headers: z.object({ 'X-Profile-Id': z.uuid() }) }),
       ...(doc.query && { query: doc.query }),
       ...(doc.params && { params: doc.params }),
       ...(doc.body && {
@@ -96,6 +100,7 @@ export const document = (doc: Doc) => {
   });
 };
 
+export const cursorMeta = z.object({ nextCursor: z.string().nullable() });
 export const pageMeta = z.object({
   page: z.number().int(),
   pageSize: z.number().int(),

@@ -1,4 +1,4 @@
-import type { Request, RequestHandler } from 'express';
+import type { Request, RequestHandler, Response } from 'express';
 import { redis } from '@/util/redis';
 import AppError from '../errors/AppError';
 
@@ -37,7 +37,7 @@ type Options = {
   name: string;
   limit: number | (() => Promise<number>);
   windowSeconds: number;
-  key?: (req: Request) => string;
+  key?: (req: Request, res: Response) => string;
 };
 
 /** Kept in Redis, so the limit holds across several API processes. */
@@ -48,9 +48,9 @@ const rateLimit =
     windowSeconds,
     key = req => req.ip ?? 'unknown',
   }: Options): RequestHandler =>
-  async (req, _res, next) => {
+  async (req, res, next) => {
     const max = typeof limit === 'number' ? limit : await limit();
-    await useLimit(name, key(req), max, windowSeconds);
+    await useLimit(name, key(req, res), max, windowSeconds);
     next();
   };
 

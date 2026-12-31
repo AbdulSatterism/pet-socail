@@ -1,7 +1,7 @@
-import type { RequestHandler } from 'express';
+import type { Request, RequestHandler, Response } from 'express';
 import type { AdminRole } from '@/util/db';
 import AppError from '../errors/AppError';
-import { AdminAuthService } from '../modules/admin/adminAuth.service';
+import { AdminAuthService, type PublicAdmin } from '../modules/admin/adminAuth.service';
 
 export const ADMIN_COOKIE = 'bs_admin';
 
@@ -19,5 +19,11 @@ const adminAuth =
     res.locals.admin = admin;
     next();
   };
+
+/** For the audit log. */
+export const currentAdmin = (req: Request, res: Response) => ({
+  id: (res.locals.admin as PublicAdmin).id,
+  ip: req.ip,
+});
 
 export default adminAuth;

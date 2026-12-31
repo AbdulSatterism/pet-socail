@@ -2,7 +2,9 @@ export type EmailJob =
   | { template: 'signup-code'; to: string; code: string }
   | { template: 'reset-code'; to: string; code: string }
   | { template: 'already-registered'; to: string }
-  | { template: 'password-changed'; to: string };
+  | { template: 'password-changed'; to: string }
+  | { template: 'deletion-requested'; to: string; date: string }
+  | { template: 'warning'; to: string; message: string };
 
 const layout = (title: string, body: string) => `<!doctype html>
 <html lang="en">
@@ -14,6 +16,9 @@ const layout = (title: string, body: string) => `<!doctype html>
   </div>
 </body>
 </html>`;
+
+const escapeHtml = (text: string) =>
+  text.replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 
 const paragraph = (text: string) =>
   `<p style="margin:0 0 12px;font-size:15px;line-height:1.5">${text}</p>`;
@@ -37,7 +42,7 @@ const textEmail = (to: string, title: string, text: string) => ({
   to,
   subject: title,
   text,
-  html: layout(title, paragraph(text)),
+  html: layout(title, paragraph(escapeHtml(text))),
 });
 
 export const renderEmail = (job: EmailJob) => {
@@ -61,6 +66,18 @@ export const renderEmail = (job: EmailJob) => {
         job.to,
         'You already have an account',
         'Someone tried to sign up with this email, but it already has a BarkSocial account. Log in instead, or use "Forgot password". If it was not you, you can ignore this email.',
+      );
+    case 'deletion-requested':
+      return textEmail(
+        job.to,
+        'Your account will be deleted',
+        `Your BarkSocial account is hidden now and will be deleted after ${job.date}. Changed your mind, or was it not you? Log in before that day and choose "Keep my account".`,
+      );
+    case 'warning':
+      return textEmail(
+        job.to,
+        'A warning about your account',
+        `A BarkSocial moderator sent you this warning: ${job.message}`,
       );
     case 'password-changed':
       return textEmail(

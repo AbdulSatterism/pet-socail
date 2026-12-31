@@ -28,7 +28,7 @@ const get = async (userId: string) => {
   const nextStep =
     !user.fullName || !user.cityId
       ? 'OWNER_PROFILE'
-      : !user.profiles.length
+      : !user.profiles.some(p => p.kind === 'PET')
         ? 'PET_PROFILE'
         : 'DONE';
   return {
@@ -41,6 +41,8 @@ const get = async (userId: string) => {
     area: user.area && { id: user.area.id, name: user.area.name },
     activeProfileId: user.activeProfileId,
     profiles: user.profiles.map(toOwnProfile),
+    hasPassword: Boolean(user.passwordHash),
+    deleteAfter: user.deleteAfter?.toISOString() ?? null,
     nextStep,
   };
 };

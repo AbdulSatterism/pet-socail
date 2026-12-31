@@ -1,7 +1,9 @@
 import { z } from 'zod';
 import config from '@/config';
+import { closeQueues } from '@/queues';
 import { logger } from '@/shared/logger';
 import { prisma } from '@/util/db';
+import { redis } from '@/util/redis';
 import { seedAdmins, seedPlaces } from '.';
 import { seedDemo } from './demo';
 
@@ -26,4 +28,6 @@ const created = await seedAdmins({
 });
 const demoOwners = config.is_production ? 0 : await seedDemo();
 logger.info({ adminsCreated: created, demoOwners }, 'seed finished');
+await closeQueues();
+redis.disconnect();
 await prisma.$disconnect();

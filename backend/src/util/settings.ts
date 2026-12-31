@@ -6,6 +6,10 @@ const defaults = {
   'otp.maxPerHourPerIp': 5,
   'login.maxPer15MinPerIp': 10,
   'profile.maxPets': 20,
+  'profile.maxPages': 5,
+  'follow.maxPerDay': 200,
+  'friend.maxPerDay': 50,
+  'account.deletionDays': 14,
 };
 export type SettingKey = keyof typeof defaults;
 

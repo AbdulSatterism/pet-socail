@@ -1,10 +1,9 @@
-import express, { type Request, type Response } from 'express';
+import express from 'express';
 import { z } from 'zod';
 import { document, pageMeta } from '@/openapi/registry';
 import { respond } from '@/shared/respond';
 import { Species, UserStatus } from '@/util/db';
-import adminAuth from '../../middlewares/adminAuth';
-import type { PublicAdmin } from './adminAuth.service';
+import adminAuth, { currentAdmin } from '../../middlewares/adminAuth';
 import { AdminUsersService } from './adminUsers.service';
 
 const listQuery = z.object({
@@ -19,7 +18,7 @@ const suspendSchema = z.object({
   reason,
   days: z.number().int().min(1).max(365).optional(),
 });
-const restoreSchema = z.object({ reason });
+const reasonSchema = z.object({ reason });
 
 const row = z.object({
   id: z.uuid(),
@@ -91,32 +90,6 @@ document({
   data: detail,
   errors: { 404: 'User not found' },
 });
-document({
-  ...shared,
-  method: 'post',
-  path: '/admin/users/:id/suspend',
-  summary: 'Suspend and log out everywhere',
-  params: idParams,
-  body: suspendSchema,
-  data: detail,
-  errors: wrong,
-});
-document({
-  ...shared,
-  method: 'post',
-  path: '/admin/users/:id/restore',
-  summary: 'End a suspension',
-  params: idParams,
-  body: restoreSchema,
-  data: detail,
-  errors: wrong,
-});
-
-const actor = (req: Request, res: Response) => ({
-  id: (res.locals.admin as PublicAdmin).id,
-  ip: req.ip,
-});
-
 const router = express.Router();
 const canRead = adminAuth('MODERATOR', 'SUPPORT', 'FINANCE');
 const canModerate = adminAuth('MODERATOR');
@@ -130,27 +103,37 @@ router.get('/', canRead, async (req, res) => {
 router.get('/:id', canRead, async (req, res) => {
   respond(res, await AdminUsersService.get(idParams.parse(req.params).id));
 });
-router.post('/:id/suspend', canModerate, async (req, res) => {
-  const { id } = idParams.parse(req.params);
-  respond(
-    res,
-    await AdminUsersService.suspend(
-      id,
-      actor(req, res),
-      suspendSchema.parse(req.body),
-    ),
-  );
-});
-router.post('/:id/restore', canModerate, async (req, res) => {
-  const { id } = idParams.parse(req.params);
-  respond(
-    res,
-    await AdminUsersService.restore(
-      id,
-      actor(req, res),
-      restoreSchema.parse(req.body),
-    ),
-  );
-});
+const actions = {
+  warn: ['WARN', 'Send a warning by email', reasonSchema],
+  suspend: ['SUSPEND', 'Suspend and log out everywhere', suspendSchema],
+  ban: ['BAN', 'Close the account until it is restored', reasonSchema],
+  restore: ['RESTORE', 'End a suspension or a ban', reasonSchema],
+} as const;
+for (const [name, [action, summary, body]] of Object.entries(actions)) {
+  const path = `/:id/${name}`;
+  document({
+    ...shared,
+    method: 'post',
+    path: `/admin/users${path}`,
+    summary,
+    params: idParams,
+    body,
+    data: detail,
+    errors: wrong,
+  });
+  router.post(path, canModerate, async (req, res) => {
+    const { id } = idParams.parse(req.params);
+    const input = body.parse(req.body);
+    respond(
+      res,
+      await AdminUsersService.sanction(
+        id,
+        currentAdmin(req, res),
+        action,
+        input,
+      ),
+    );
+  });
+}
 
 export const AdminUsersRoutes = router;

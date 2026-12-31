@@ -4,6 +4,13 @@ import { AdminRoutes } from '../app/modules/admin/admin.route';
 import { AuthRoutes } from '../app/modules/auth/auth.route';
 import { MediaRoutes } from '../app/modules/media/media.route';
 import { PlacesRoutes } from '../app/modules/places/places.route';
+import {
+  ProfileRoutes,
+  RequestRoutes,
+} from '../app/modules/profiles/profiles.route';
+import { ReportRoutes } from '../app/modules/reports/reports.route';
+import { SearchRoutes } from '../app/modules/search/search.route';
+import { BlockRoutes } from '../app/modules/social/blocks.route';
 import { DevRoutes } from '../app/modules/system/system.route';
 import { MeRoutes } from '../app/modules/users/me.route';
 
@@ -13,6 +20,11 @@ router.use('/auth', AuthRoutes);
 router.use('/me', MeRoutes);
 router.use('/media', MediaRoutes);
 router.use('/places', PlacesRoutes);
+router.use('/profiles', ProfileRoutes);
+router.use('/requests', RequestRoutes);
+router.use('/search', SearchRoutes);
+router.use('/reports', ReportRoutes);
+router.use('/blocks', BlockRoutes);
 router.use('/admin', AdminRoutes);
 if (!config.is_production) router.use('/dev', DevRoutes);
 
