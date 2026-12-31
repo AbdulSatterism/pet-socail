@@ -27,7 +27,11 @@ Future<void> pumpWidgets(WidgetTester tester, Widget child) => tester.pumpWidget
 Future<void> runCheck(WidgetTester tester) async {
   await tester.tap(findTab('Profile'));
   await tester.pumpAndSettle();
-  await tester.ensureVisible(find.text('Run check'));
+  await tester.scrollUntilVisible(
+    find.text('Run check'),
+    200,
+    scrollable: find.byType(Scrollable).last,
+  );
   await tester.pumpAndSettle();
   await tester.tap(find.text('Run check'));
   await tester.pumpAndSettle();
@@ -42,7 +46,7 @@ void main() {
       ('Events', 'No events yet'),
       ('Pet Hub', 'No listings yet'),
       ('Reels', 'No reels yet'),
-      ('Profile', '@milo'),
+      ('Profile', 'Edit profile'),
       ('Home', 'No posts yet'),
     ]) {
       await tester.tap(findTab(tab));

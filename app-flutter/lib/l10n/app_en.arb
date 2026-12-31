@@ -157,5 +157,190 @@
         "type": "String"
       }
     }
-  }
+  },
+  "errorPageLimit": "You have the most pages one account can have.",
+  "errorNotFound": "This is not available.",
+  "errorProfileHidden": "A moderator has hidden this profile. It cannot do this.",
+  "errorPasswordWrong": "The password is wrong.",
+  "noticeDeletion": "Your account is hidden now and will be deleted in 14 days. Log in before then to keep it.",
+  "search": "Search",
+  "searchHint": "Search pets, pages and owners",
+  "searchRecent": "Recent",
+  "searchClear": "Clear",
+  "searchSuggested": "Suggested for you",
+  "searchPets": "Pets",
+  "searchPages": "Pages",
+  "searchEmptyTitle": "Nothing found",
+  "searchEmptyBody": "Try another name or @handle.",
+  "posts": "posts",
+  "followers": "followers",
+  "following": "following",
+  "friends": "friends",
+  "titleFollowers": "Followers",
+  "titleFollowing": "Following",
+  "titleFriends": "Friends",
+  "listEmptyTitle": "Nobody here yet",
+  "listEmptyBody": "Profiles will show up here.",
+  "follow": "Follow",
+  "followingButton": "Following",
+  "requested": "Requested",
+  "unfollow": "Unfollow",
+  "followCancel": "Cancel follow request",
+  "followsYou": "Follows you",
+  "addFriend": "Add friend",
+  "friendSent": "Request sent",
+  "friendAccept": "Accept request",
+  "friendsButton": "Friends",
+  "friendCancel": "Cancel friend request",
+  "unfriend": "Unfriend",
+  "friendDecline": "Decline request",
+  "mute": "Mute",
+  "unmute": "Unmute",
+  "muted": "Muted",
+  "mutedNote": "You will not see their posts and stories. They are not told.",
+  "block": "Block",
+  "blockOwner": "Block {name}?",
+  "@blockOwner": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "blockBody": "This blocks the owner with all their pets and pages. You will not find each other any more, and follows and friendships end.",
+  "blockedDone": "Blocked. You can undo this in Settings.",
+  "report": "Report",
+  "reportTitle": "Why do you report this?",
+  "reportReason": "{reason, select, SPAM{Spam} HARASSMENT{Harassment} ANIMAL_CRUELTY{Animal cruelty} ILLEGAL_WILDLIFE{Illegal wildlife} SCAM{Scam} NUDITY_OR_VIOLENCE{Nudity or violence} IMPERSONATION{Pretends to be someone else} other{Something else}}",
+  "@reportReason": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "reportDetails": "Details (optional)",
+  "reportDetailsHint": "What happened?",
+  "reportSend": "Send report",
+  "reportDone": "Thank you. Our team will look at it.",
+  "reportNeedsReason": "Choose a reason.",
+  "moreActions": "More actions",
+  "petProfile": "Pet profile",
+  "pageProfile": "Page",
+  "privateTitle": "This profile is private",
+  "privateBody": "Follow it to see posts and friends.",
+  "noPostsTitle": "No posts yet",
+  "noPostsBody": "Photos and videos will show up here.",
+  "hiddenNote": "A moderator has hidden this profile. Only you can see it.",
+  "yearsOld": "{count, plural, =1{1 year old} other{{count} years old}}",
+  "@yearsOld": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "monthsOld": "{count, plural, =0{Newborn} =1{1 month old} other{{count} months old}}",
+  "@monthsOld": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "requestsTitle": "Requests",
+  "requestsFriends": "Friends",
+  "requestsFollowers": "Followers",
+  "requestsSent": "Sent",
+  "requestsEmptyTitle": "No requests",
+  "requestsEmptyBody": "New requests will show up here.",
+  "accept": "Accept",
+  "decline": "Decline",
+  "switchProfile": "Switch profile",
+  "addPet": "Add a pet",
+  "createPage": "Create a page",
+  "editProfile": "Edit profile",
+  "actingAs": "You are {name} now",
+  "@actingAs": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "save": "Save",
+  "saved": "Saved",
+  "create": "Create",
+  "traits": "Traits (optional)",
+  "traitsHint": "Friendly with cats",
+  "traitsAdd": "Add",
+  "traitRemove": "Remove {trait}",
+  "@traitRemove": {
+    "placeholders": {
+      "trait": {
+        "type": "String"
+      }
+    }
+  },
+  "pageName": "Page name",
+  "pageNameHint": "Enter the name of your page",
+  "pageNameInvalid": "Enter a name.",
+  "pagePhoto": "Page picture",
+  "pageBio": "About",
+  "pageBioHint": "What do you offer? (optional)",
+  "category": "Category",
+  "categoryHint": "Select a category",
+  "categoryInvalid": "Select a category.",
+  "categoryName": "{category, select, PET_SHOP{Pet shop} FOOD_SELLER{Food seller} VET_CLINIC{Vet clinic} SHELTER{Shelter} GROOMER{Groomer} TRAINER{Trainer} other{Other}}",
+  "@categoryName": {
+    "placeholders": {
+      "category": {
+        "type": "String"
+      }
+    }
+  },
+  "birthDateClear": "Remove the birth date",
+  "settings": "Settings",
+  "settingsOwner": "Your details",
+  "settingsSessions": "Logged-in phones",
+  "settingsPrivacy": "Privacy",
+  "settingsBlocked": "Blocked owners",
+  "settingsDelete": "Delete account",
+  "privacyFor": "For {name}",
+  "@privacyFor": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "privateSwitch": "Private profile",
+  "privateSwitchBody": "New followers wait for your answer, and only followers see posts and friends.",
+  "blockedEmptyTitle": "Nobody is blocked",
+  "blockedEmptyBody": "Owners you block will show up here.",
+  "unblock": "Unblock",
+  "unnamedOwner": "Owner",
+  "sessionThis": "This phone",
+  "sessionOther": "Another phone",
+  "sessionLast": "Last used {date}",
+  "@sessionLast": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "deleteTitle": "Delete your account",
+  "deleteBody": "Your account and all your pets and pages are hidden at once. After 14 days everything is deleted for good. Log in before then to keep your account.",
+  "deleteButton": "Delete my account",
+  "restoreTitle": "Your account is being deleted",
+  "restoreBody": "It will be gone for good after {date}. Nobody can see your pets until then.",
+  "@restoreBody": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "restoreButton": "Keep my account"
 }

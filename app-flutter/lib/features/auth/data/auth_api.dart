@@ -60,6 +60,19 @@ class AuthApi {
 
   Future<void> addPet(Json pet) => _client.post<Json>('/me/pets', body: pet);
 
+  Future<void> addPage(Json page) => _client.post<Json>('/me/pages', body: page);
+
+  Future<void> editProfile(String id, Json changes) =>
+      _client.patch<Json>('/me/profiles/$id', body: changes);
+
+  Future<Json> activate(String profileId) =>
+      _client.put('/me/active-profile', body: {'profileId': profileId});
+
+  Future<void> requestDeletion(String? password) =>
+      _client.post('/me/deletion', body: {'password': ?password});
+
+  Future<Json> cancelDeletion() => _client.delete('/me/deletion');
+
   Future<List<Place>> cities() async => [
     for (final city in await _client.get<List<dynamic>>('/places/cities'))
       Place.fromJson(city as Json),

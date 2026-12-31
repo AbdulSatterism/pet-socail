@@ -744,6 +744,696 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Owner: {name}'**
   String petOwner(String name);
+
+  /// No description provided for @errorPageLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'You have the most pages one account can have.'**
+  String get errorPageLimit;
+
+  /// No description provided for @errorNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'This is not available.'**
+  String get errorNotFound;
+
+  /// No description provided for @errorProfileHidden.
+  ///
+  /// In en, this message translates to:
+  /// **'A moderator has hidden this profile. It cannot do this.'**
+  String get errorProfileHidden;
+
+  /// No description provided for @errorPasswordWrong.
+  ///
+  /// In en, this message translates to:
+  /// **'The password is wrong.'**
+  String get errorPasswordWrong;
+
+  /// No description provided for @noticeDeletion.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account is hidden now and will be deleted in 14 days. Log in before then to keep it.'**
+  String get noticeDeletion;
+
+  /// No description provided for @search.
+  ///
+  /// In en, this message translates to:
+  /// **'Search'**
+  String get search;
+
+  /// No description provided for @searchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search pets, pages and owners'**
+  String get searchHint;
+
+  /// No description provided for @searchRecent.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent'**
+  String get searchRecent;
+
+  /// No description provided for @searchClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get searchClear;
+
+  /// No description provided for @searchSuggested.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggested for you'**
+  String get searchSuggested;
+
+  /// No description provided for @searchPets.
+  ///
+  /// In en, this message translates to:
+  /// **'Pets'**
+  String get searchPets;
+
+  /// No description provided for @searchPages.
+  ///
+  /// In en, this message translates to:
+  /// **'Pages'**
+  String get searchPages;
+
+  /// No description provided for @searchEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing found'**
+  String get searchEmptyTitle;
+
+  /// No description provided for @searchEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Try another name or @handle.'**
+  String get searchEmptyBody;
+
+  /// No description provided for @posts.
+  ///
+  /// In en, this message translates to:
+  /// **'posts'**
+  String get posts;
+
+  /// No description provided for @followers.
+  ///
+  /// In en, this message translates to:
+  /// **'followers'**
+  String get followers;
+
+  /// No description provided for @following.
+  ///
+  /// In en, this message translates to:
+  /// **'following'**
+  String get following;
+
+  /// No description provided for @friends.
+  ///
+  /// In en, this message translates to:
+  /// **'friends'**
+  String get friends;
+
+  /// No description provided for @titleFollowers.
+  ///
+  /// In en, this message translates to:
+  /// **'Followers'**
+  String get titleFollowers;
+
+  /// No description provided for @titleFollowing.
+  ///
+  /// In en, this message translates to:
+  /// **'Following'**
+  String get titleFollowing;
+
+  /// No description provided for @titleFriends.
+  ///
+  /// In en, this message translates to:
+  /// **'Friends'**
+  String get titleFriends;
+
+  /// No description provided for @listEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Nobody here yet'**
+  String get listEmptyTitle;
+
+  /// No description provided for @listEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Profiles will show up here.'**
+  String get listEmptyBody;
+
+  /// No description provided for @follow.
+  ///
+  /// In en, this message translates to:
+  /// **'Follow'**
+  String get follow;
+
+  /// No description provided for @followingButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Following'**
+  String get followingButton;
+
+  /// No description provided for @requested.
+  ///
+  /// In en, this message translates to:
+  /// **'Requested'**
+  String get requested;
+
+  /// No description provided for @unfollow.
+  ///
+  /// In en, this message translates to:
+  /// **'Unfollow'**
+  String get unfollow;
+
+  /// No description provided for @followCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel follow request'**
+  String get followCancel;
+
+  /// No description provided for @followsYou.
+  ///
+  /// In en, this message translates to:
+  /// **'Follows you'**
+  String get followsYou;
+
+  /// No description provided for @addFriend.
+  ///
+  /// In en, this message translates to:
+  /// **'Add friend'**
+  String get addFriend;
+
+  /// No description provided for @friendSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Request sent'**
+  String get friendSent;
+
+  /// No description provided for @friendAccept.
+  ///
+  /// In en, this message translates to:
+  /// **'Accept request'**
+  String get friendAccept;
+
+  /// No description provided for @friendsButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Friends'**
+  String get friendsButton;
+
+  /// No description provided for @friendCancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel friend request'**
+  String get friendCancel;
+
+  /// No description provided for @unfriend.
+  ///
+  /// In en, this message translates to:
+  /// **'Unfriend'**
+  String get unfriend;
+
+  /// No description provided for @friendDecline.
+  ///
+  /// In en, this message translates to:
+  /// **'Decline request'**
+  String get friendDecline;
+
+  /// No description provided for @mute.
+  ///
+  /// In en, this message translates to:
+  /// **'Mute'**
+  String get mute;
+
+  /// No description provided for @unmute.
+  ///
+  /// In en, this message translates to:
+  /// **'Unmute'**
+  String get unmute;
+
+  /// No description provided for @muted.
+  ///
+  /// In en, this message translates to:
+  /// **'Muted'**
+  String get muted;
+
+  /// No description provided for @mutedNote.
+  ///
+  /// In en, this message translates to:
+  /// **'You will not see their posts and stories. They are not told.'**
+  String get mutedNote;
+
+  /// No description provided for @block.
+  ///
+  /// In en, this message translates to:
+  /// **'Block'**
+  String get block;
+
+  /// No description provided for @blockOwner.
+  ///
+  /// In en, this message translates to:
+  /// **'Block {name}?'**
+  String blockOwner(String name);
+
+  /// No description provided for @blockBody.
+  ///
+  /// In en, this message translates to:
+  /// **'This blocks the owner with all their pets and pages. You will not find each other any more, and follows and friendships end.'**
+  String get blockBody;
+
+  /// No description provided for @blockedDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Blocked. You can undo this in Settings.'**
+  String get blockedDone;
+
+  /// No description provided for @report.
+  ///
+  /// In en, this message translates to:
+  /// **'Report'**
+  String get report;
+
+  /// No description provided for @reportTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Why do you report this?'**
+  String get reportTitle;
+
+  /// No description provided for @reportReason.
+  ///
+  /// In en, this message translates to:
+  /// **'{reason, select, SPAM{Spam} HARASSMENT{Harassment} ANIMAL_CRUELTY{Animal cruelty} ILLEGAL_WILDLIFE{Illegal wildlife} SCAM{Scam} NUDITY_OR_VIOLENCE{Nudity or violence} IMPERSONATION{Pretends to be someone else} other{Something else}}'**
+  String reportReason(String reason);
+
+  /// No description provided for @reportDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Details (optional)'**
+  String get reportDetails;
+
+  /// No description provided for @reportDetailsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'What happened?'**
+  String get reportDetailsHint;
+
+  /// No description provided for @reportSend.
+  ///
+  /// In en, this message translates to:
+  /// **'Send report'**
+  String get reportSend;
+
+  /// No description provided for @reportDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Thank you. Our team will look at it.'**
+  String get reportDone;
+
+  /// No description provided for @reportNeedsReason.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a reason.'**
+  String get reportNeedsReason;
+
+  /// No description provided for @moreActions.
+  ///
+  /// In en, this message translates to:
+  /// **'More actions'**
+  String get moreActions;
+
+  /// No description provided for @petProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Pet profile'**
+  String get petProfile;
+
+  /// No description provided for @pageProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Page'**
+  String get pageProfile;
+
+  /// No description provided for @privateTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'This profile is private'**
+  String get privateTitle;
+
+  /// No description provided for @privateBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Follow it to see posts and friends.'**
+  String get privateBody;
+
+  /// No description provided for @noPostsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No posts yet'**
+  String get noPostsTitle;
+
+  /// No description provided for @noPostsBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Photos and videos will show up here.'**
+  String get noPostsBody;
+
+  /// No description provided for @hiddenNote.
+  ///
+  /// In en, this message translates to:
+  /// **'A moderator has hidden this profile. Only you can see it.'**
+  String get hiddenNote;
+
+  /// No description provided for @yearsOld.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 year old} other{{count} years old}}'**
+  String yearsOld(int count);
+
+  /// No description provided for @monthsOld.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Newborn} =1{1 month old} other{{count} months old}}'**
+  String monthsOld(int count);
+
+  /// No description provided for @requestsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Requests'**
+  String get requestsTitle;
+
+  /// No description provided for @requestsFriends.
+  ///
+  /// In en, this message translates to:
+  /// **'Friends'**
+  String get requestsFriends;
+
+  /// No description provided for @requestsFollowers.
+  ///
+  /// In en, this message translates to:
+  /// **'Followers'**
+  String get requestsFollowers;
+
+  /// No description provided for @requestsSent.
+  ///
+  /// In en, this message translates to:
+  /// **'Sent'**
+  String get requestsSent;
+
+  /// No description provided for @requestsEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'No requests'**
+  String get requestsEmptyTitle;
+
+  /// No description provided for @requestsEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'New requests will show up here.'**
+  String get requestsEmptyBody;
+
+  /// No description provided for @accept.
+  ///
+  /// In en, this message translates to:
+  /// **'Accept'**
+  String get accept;
+
+  /// No description provided for @decline.
+  ///
+  /// In en, this message translates to:
+  /// **'Decline'**
+  String get decline;
+
+  /// No description provided for @switchProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Switch profile'**
+  String get switchProfile;
+
+  /// No description provided for @addPet.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a pet'**
+  String get addPet;
+
+  /// No description provided for @createPage.
+  ///
+  /// In en, this message translates to:
+  /// **'Create a page'**
+  String get createPage;
+
+  /// No description provided for @editProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit profile'**
+  String get editProfile;
+
+  /// No description provided for @actingAs.
+  ///
+  /// In en, this message translates to:
+  /// **'You are {name} now'**
+  String actingAs(String name);
+
+  /// No description provided for @save.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get save;
+
+  /// No description provided for @saved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved'**
+  String get saved;
+
+  /// No description provided for @create.
+  ///
+  /// In en, this message translates to:
+  /// **'Create'**
+  String get create;
+
+  /// No description provided for @traits.
+  ///
+  /// In en, this message translates to:
+  /// **'Traits (optional)'**
+  String get traits;
+
+  /// No description provided for @traitsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Friendly with cats'**
+  String get traitsHint;
+
+  /// No description provided for @traitsAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get traitsAdd;
+
+  /// No description provided for @traitRemove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {trait}'**
+  String traitRemove(String trait);
+
+  /// No description provided for @pageName.
+  ///
+  /// In en, this message translates to:
+  /// **'Page name'**
+  String get pageName;
+
+  /// No description provided for @pageNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the name of your page'**
+  String get pageNameHint;
+
+  /// No description provided for @pageNameInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a name.'**
+  String get pageNameInvalid;
+
+  /// No description provided for @pagePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Page picture'**
+  String get pagePhoto;
+
+  /// No description provided for @pageBio.
+  ///
+  /// In en, this message translates to:
+  /// **'About'**
+  String get pageBio;
+
+  /// No description provided for @pageBioHint.
+  ///
+  /// In en, this message translates to:
+  /// **'What do you offer? (optional)'**
+  String get pageBioHint;
+
+  /// No description provided for @category.
+  ///
+  /// In en, this message translates to:
+  /// **'Category'**
+  String get category;
+
+  /// No description provided for @categoryHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Select a category'**
+  String get categoryHint;
+
+  /// No description provided for @categoryInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Select a category.'**
+  String get categoryInvalid;
+
+  /// No description provided for @categoryName.
+  ///
+  /// In en, this message translates to:
+  /// **'{category, select, PET_SHOP{Pet shop} FOOD_SELLER{Food seller} VET_CLINIC{Vet clinic} SHELTER{Shelter} GROOMER{Groomer} TRAINER{Trainer} other{Other}}'**
+  String categoryName(String category);
+
+  /// No description provided for @birthDateClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove the birth date'**
+  String get birthDateClear;
+
+  /// No description provided for @settings.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get settings;
+
+  /// No description provided for @settingsOwner.
+  ///
+  /// In en, this message translates to:
+  /// **'Your details'**
+  String get settingsOwner;
+
+  /// No description provided for @settingsSessions.
+  ///
+  /// In en, this message translates to:
+  /// **'Logged-in phones'**
+  String get settingsSessions;
+
+  /// No description provided for @settingsPrivacy.
+  ///
+  /// In en, this message translates to:
+  /// **'Privacy'**
+  String get settingsPrivacy;
+
+  /// No description provided for @settingsBlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Blocked owners'**
+  String get settingsBlocked;
+
+  /// No description provided for @settingsDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete account'**
+  String get settingsDelete;
+
+  /// No description provided for @privacyFor.
+  ///
+  /// In en, this message translates to:
+  /// **'For {name}'**
+  String privacyFor(String name);
+
+  /// No description provided for @privateSwitch.
+  ///
+  /// In en, this message translates to:
+  /// **'Private profile'**
+  String get privateSwitch;
+
+  /// No description provided for @privateSwitchBody.
+  ///
+  /// In en, this message translates to:
+  /// **'New followers wait for your answer, and only followers see posts and friends.'**
+  String get privateSwitchBody;
+
+  /// No description provided for @blockedEmptyTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Nobody is blocked'**
+  String get blockedEmptyTitle;
+
+  /// No description provided for @blockedEmptyBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Owners you block will show up here.'**
+  String get blockedEmptyBody;
+
+  /// No description provided for @unblock.
+  ///
+  /// In en, this message translates to:
+  /// **'Unblock'**
+  String get unblock;
+
+  /// No description provided for @unnamedOwner.
+  ///
+  /// In en, this message translates to:
+  /// **'Owner'**
+  String get unnamedOwner;
+
+  /// No description provided for @sessionThis.
+  ///
+  /// In en, this message translates to:
+  /// **'This phone'**
+  String get sessionThis;
+
+  /// No description provided for @sessionOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Another phone'**
+  String get sessionOther;
+
+  /// No description provided for @sessionLast.
+  ///
+  /// In en, this message translates to:
+  /// **'Last used {date}'**
+  String sessionLast(String date);
+
+  /// No description provided for @deleteTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete your account'**
+  String get deleteTitle;
+
+  /// No description provided for @deleteBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account and all your pets and pages are hidden at once. After 14 days everything is deleted for good. Log in before then to keep your account.'**
+  String get deleteBody;
+
+  /// No description provided for @deleteButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete my account'**
+  String get deleteButton;
+
+  /// No description provided for @restoreTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Your account is being deleted'**
+  String get restoreTitle;
+
+  /// No description provided for @restoreBody.
+  ///
+  /// In en, this message translates to:
+  /// **'It will be gone for good after {date}. Nobody can see your pets until then.'**
+  String restoreBody(String date);
+
+  /// No description provided for @restoreButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep my account'**
+  String get restoreButton;
 }
 
 class _AppLocalizationsDelegate

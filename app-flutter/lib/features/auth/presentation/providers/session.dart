@@ -5,6 +5,7 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../../../core/services/api_exception.dart';
 import '../../../core/services/app_storage.dart';
+import '../../../core/services/dio_client.dart';
 import '../../../core/services/tokens.dart';
 import '../../data/auth_api.dart';
 import '../../data/models.dart';
@@ -41,6 +42,12 @@ class Session extends _$Session {
   static const _welcomedKey = 'welcomed';
   static const _draftKey = 'auth_draft';
   static const _meKey = 'me';
+
+  /// Profiles opened from the search page.
+  static const recentKey = 'recent_profiles';
+
+  /// Reason of a logout that the user asked for.
+  static const deletionRequested = 'DELETION_REQUESTED';
   static const _draftLifetime = Duration(hours: 24);
 
   AppStorage get _storage => ref.read(appStorageProvider);
@@ -59,7 +66,7 @@ class Session extends _$Session {
     if (saved != null) {
       // Opens at once, also without network, and updates in the background.
       Timer.run(refresh);
-      return SignedIn(Me.fromJson(jsonDecode(saved) as Json));
+      return SignedIn(_read(jsonDecode(saved) as Json));
     }
     try {
       return SignedIn(await _loadMe());
@@ -84,11 +91,23 @@ class Session extends _$Session {
 
   Future<Me> _saveMe(Json json) async {
     await _storage.write(_meKey, jsonEncode(json));
-    return Me.fromJson(json);
+    return _read(json);
+  }
+
+  Me _read(Json json) {
+    final me = Me.fromJson(json);
+    ref.read(actingProfileProvider).id = me.active?.id;
+    return me;
+  }
+
+  Future<void> _forgetUser() async {
+    ref.read(actingProfileProvider).id = null;
+    await _storage.write(_meKey, null);
+    await _storage.write(recentKey, null);
   }
 
   Future<void> _onEnded(String code) async {
-    await _storage.write(_meKey, null);
+    await _forgetUser();
     if (state.hasValue) state = AsyncData(await _signedOut(reason: code));
   }
 
@@ -183,10 +202,51 @@ class Session extends _$Session {
     state = await AsyncValue.guard(() async => SignedIn(await _loadMe()));
   }
 
-  Future<void> logOut() async {
-    await _storage.write(_meKey, null);
+  /// Adds a pet or page and acts as it from now on.
+  Future<void> addProfile(Json profile, {required bool isPage}) async {
+    final known = {for (final p in _me.profiles) p.id};
+    isPage ? await _api.addPage(profile) : await _api.addPet(profile);
+    final me = await _loadMe();
+    final added = me.profiles.where((p) => !known.contains(p.id)).firstOrNull;
+    state = AsyncData(SignedIn(me));
+    if (added != null) await switchTo(added.id);
+  }
+
+  Future<void> editProfile(String id, Json changes) async {
+    await _api.editProfile(id, changes);
+    state = AsyncData(SignedIn(await _loadMe()));
+  }
+
+  Future<void> switchTo(String profileId) async {
+    state = AsyncData(SignedIn(await _saveMe(await _api.activate(profileId))));
+  }
+
+  Me get _me => (state.requireValue as SignedIn).me;
+
+  Future<void> requestDeletion(String? password) async {
+    await _api.requestDeletion(password);
+    await logOut(reason: deletionRequested);
+  }
+
+  Future<void> cancelDeletion() async {
+    state = AsyncData(SignedIn(await _saveMe(await _api.cancelDeletion())));
+  }
+
+  Future<void> logOut({String? reason}) async {
+    await _forgetUser();
     final done = _tokens.logOut();
-    state = AsyncData(await _signedOut());
+    state = AsyncData(await _signedOut(reason: reason));
     await done;
   }
 }
+
+/// The logged-in owner, or null.
+@riverpod
+Me? me(Ref ref) => switch (ref.watch(sessionProvider).value) {
+  SignedIn(:final me) => me,
+  _ => null,
+};
+
+/// Id of the acting profile. Whatever depends on who acts watches this and loads again.
+@riverpod
+String? activeProfileId(Ref ref) => ref.watch(meProvider)?.active?.id;

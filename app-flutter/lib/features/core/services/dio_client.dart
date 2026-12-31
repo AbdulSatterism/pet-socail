@@ -24,6 +24,21 @@ class DioClient {
   Future<T> patch<T>(String path, {Object? body}) =>
       _send(() => _dio.patch<dynamic>(path, data: body));
 
+  Future<T> put<T>(String path, {Object? body}) => _send(() => _dio.put<dynamic>(path, data: body));
+
+  Future<T> delete<T>(String path) => _send(() => _dio.delete<dynamic>(path));
+
+  /// One page of a list, with the cursor of the next one.
+  Future<PageOf<Map<String, dynamic>>> getPage(String path, {String? cursor}) async {
+    String? next;
+    final items = await _send<List<dynamic>>(() async {
+      final response = await _dio.get<dynamic>(path, queryParameters: {'cursor': ?cursor});
+      if (response.data case {'meta': {'nextCursor': final String value}}) next = value;
+      return response;
+    });
+    return PageOf(items.cast<Map<String, dynamic>>(), next);
+  }
+
   /// Sends a file to an address from the server, which may be a storage service.
   Future<void> upload(String url, Uint8List bytes) => _send<void>(
     () => _dio.put<dynamic>(
@@ -52,21 +67,38 @@ class DioClient {
   }
 }
 
-/// Adds the access token. After a 401 it renews the token once and sends again.
+class PageOf<T> {
+  const PageOf(this.items, this.nextCursor);
+
+  final List<T> items;
+  final String? nextCursor;
+}
+
+/// The profile that acts. Sent with every request; the server checks that it is ours.
+class ActingProfile {
+  String? id;
+}
+
+@Riverpod(keepAlive: true)
+ActingProfile actingProfile(Ref ref) => ActingProfile();
+
+/// Adds the access token and the acting profile. After a 401 it renews the token once and sends again.
 class TokenInterceptor extends Interceptor {
-  TokenInterceptor(this._tokens, this._dio);
+  TokenInterceptor(this._tokens, this._acting, this._dio);
 
   static const skip = 'skipToken';
   static const _retried = 'retried';
   static const _header = 'Authorization';
 
   final Tokens _tokens;
+  final ActingProfile _acting;
   final Dio _dio;
 
   @override
   void onRequest(RequestOptions options, RequestInterceptorHandler handler) {
     if (_tokens.access case final access? when options.extra[skip] != true) {
       options.headers[_header] = 'Bearer $access';
+      if (_acting.id case final id?) options.headers['X-Profile-Id'] = id;
     }
     handler.next(options);
   }
@@ -101,7 +133,9 @@ class TokenInterceptor extends Interceptor {
 @Riverpod(keepAlive: true)
 DioClient dioClient(Ref ref) {
   final dio = Dio(apiOptions());
-  dio.interceptors.add(TokenInterceptor(ref.watch(tokensProvider), dio));
+  dio.interceptors.add(
+    TokenInterceptor(ref.watch(tokensProvider), ref.watch(actingProfileProvider), dio),
+  );
   ref.onDispose(dio.close);
   return DioClient(dio);
 }

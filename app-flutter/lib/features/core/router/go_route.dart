@@ -9,6 +9,7 @@ import '../../auth/presentation/pages/login_page.dart';
 import '../../auth/presentation/pages/owner_setup_page.dart';
 import '../../auth/presentation/pages/password_page.dart';
 import '../../auth/presentation/pages/pet_setup_page.dart';
+import '../../auth/presentation/pages/restore_page.dart';
 import '../../auth/presentation/pages/splash_page.dart';
 import '../../auth/presentation/pages/start_page.dart';
 import '../../auth/presentation/pages/welcome_page.dart';
@@ -18,6 +19,16 @@ import '../../home/presentation/pages/home_page.dart';
 import '../../pethub/presentation/pages/pet_hub_page.dart';
 import '../../profile/presentation/pages/profile_page.dart';
 import '../../reels/presentation/pages/reels_page.dart';
+import '../../settings/presentation/pages/blocked_page.dart';
+import '../../settings/presentation/pages/delete_account_page.dart';
+import '../../settings/presentation/pages/privacy_page.dart';
+import '../../settings/presentation/pages/sessions_page.dart';
+import '../../settings/presentation/pages/settings_page.dart';
+import '../../social/presentation/pages/other_profile_page.dart';
+import '../../social/presentation/pages/profile_form_page.dart';
+import '../../social/presentation/pages/requests_page.dart';
+import '../../social/presentation/pages/search_page.dart';
+import '../../social/presentation/pages/ties_page.dart';
 import '../presentation/widgets/app_shell.dart';
 import 'routes.dart';
 
@@ -29,15 +40,18 @@ String? redirectFor(AsyncValue<SessionState> session, String path) {
   if (session.hasError || !session.hasValue) return path == Routes.splash ? null : Routes.splash;
 
   final inAuth = path.startsWith(Routes.start);
-  final inSetup = path.startsWith(Routes.ownerSetup);
+  final inSetup = path == Routes.ownerSetup || path == Routes.petSetup;
   switch (session.requireValue) {
     case SignedIn(:final me):
+      if (me.deleteAfter != null) return path == Routes.restore ? null : Routes.restore;
       return switch (me.nextStep) {
         SetupStep.owner => path == Routes.ownerSetup ? null : Routes.ownerSetup,
         // Going back to the first setup page is fine.
         SetupStep.pet => inSetup ? null : Routes.petSetup,
         SetupStep.done =>
-          inAuth || inSetup || path == Routes.splash || path == Routes.welcome
+          inAuth ||
+                  inSetup ||
+                  {Routes.splash, Routes.welcome, Routes.restore}.contains(path)
               ? Routes.home
               : null,
       };
@@ -66,6 +80,11 @@ GoRouter router(Ref ref) {
   // to another page the old one may build once more; it then shows the splash page.
   AuthDraft? draft() => switch (session().value) {
     SignedOut(:final draft) => draft,
+    _ => null,
+  };
+
+  OwnProfile? own(String? id) => switch (session().value) {
+    SignedIn(:final me) => me.profiles.where((p) => p.id == id).firstOrNull,
     _ => null,
   };
 
@@ -118,6 +137,57 @@ GoRouter router(Ref ref) {
           _ => const SplashPage(),
         },
         routes: [GoRoute(path: 'pet', builder: (_, _) => const PetSetupPage())],
+      ),
+      GoRoute(path: Routes.restore, builder: (_, _) => const RestorePage()),
+      GoRoute(path: Routes.search, builder: (_, _) => const SearchPage()),
+      GoRoute(path: Routes.requests, builder: (_, _) => const RequestsPage()),
+      GoRoute(
+        path: Routes.newPet,
+        builder: (_, _) => const ProfileFormPage.create(isPage: false),
+      ),
+      GoRoute(
+        path: Routes.newPage,
+        builder: (_, _) => const ProfileFormPage.create(isPage: true),
+      ),
+      GoRoute(
+        path: '/p/:id',
+        builder: (_, state) => OtherProfilePage(id: state.pathParameters['id']!),
+        routes: [
+          GoRoute(
+            path: ':list',
+            redirect: (_, state) => TiesPage.lists.contains(state.pathParameters['list'])
+                ? null
+                : Routes.profileOf(state.pathParameters['id']!),
+            builder: (_, state) => TiesPage(
+              id: state.pathParameters['id']!,
+              list: state.pathParameters['list']!,
+            ),
+          ),
+        ],
+      ),
+      GoRoute(
+        path: '/edit/:id',
+        builder: (_, state) => switch (own(state.pathParameters['id'])) {
+          final profile? => ProfileFormPage.edit(profile),
+          null => const SplashPage(),
+        },
+      ),
+      GoRoute(
+        path: Routes.settings,
+        builder: (_, _) => const SettingsPage(),
+        routes: [
+          GoRoute(
+            path: 'owner',
+            builder: (_, _) => switch (session().value) {
+              SignedIn(:final me) => OwnerSetupPage(me: me, editing: true),
+              _ => const SplashPage(),
+            },
+          ),
+          GoRoute(path: 'privacy', builder: (_, _) => const PrivacyPage()),
+          GoRoute(path: 'blocked', builder: (_, _) => const BlockedPage()),
+          GoRoute(path: 'sessions', builder: (_, _) => const SessionsPage()),
+          GoRoute(path: 'delete', builder: (_, _) => const DeleteAccountPage()),
+        ],
       ),
       StatefulShellRoute.indexedStack(
         builder: (_, _, shell) => AppShell(shell: shell),

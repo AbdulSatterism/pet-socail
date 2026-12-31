@@ -10,6 +10,8 @@ abstract final class Env {
   /// Files from the API may have an address without a host.
   static String resolve(String url) => Uri.parse(apiUrl).resolve(url).toString();
 
+  static String? resolveOrNull(String? url) => url == null ? null : resolve(url);
+
   /// Base address of the API, without a slash at the end.
   ///
   /// Debug builds fall back to the computer that runs the emulator. A real phone

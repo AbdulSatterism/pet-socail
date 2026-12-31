@@ -13,6 +13,7 @@ import 'support.dart';
 class _Server implements HttpClientAdapter {
   int generation = 0;
   int refreshes = 0;
+  final profiles = <Object?>[];
   String? refuse;
   bool offline = false;
 
@@ -46,6 +47,7 @@ class _Server implements HttpClientAdapter {
         'error': {'code': ApiException.unauthenticated},
       });
     }
+    profiles.add(options.headers['X-Profile-Id']);
     return _json(200, {'data': 'ok'});
   }
 
@@ -73,7 +75,7 @@ void main() {
     tokens = Tokens(storage, Dio(apiOptions())..httpClientAdapter = server);
     await tokens.load();
     final dio = Dio(apiOptions())..httpClientAdapter = server;
-    dio.interceptors.add(TokenInterceptor(tokens, dio));
+    dio.interceptors.add(TokenInterceptor(tokens, ActingProfile()..id = 'p1', dio));
     client = DioClient(dio);
   });
 
@@ -81,6 +83,7 @@ void main() {
     final answers = await Future.wait([for (var i = 0; i < 5; i++) client.get<String>('/x')]);
     expect(answers, everyElement('ok'));
     expect(server.refreshes, 1);
+    expect(server.profiles, everyElement('p1'));
     expect(storage.values, {'access_token': 'a1', 'refresh_token': 'r1'});
   });
 

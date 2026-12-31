@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../l10n/app_localizations.dart';
 import '../../data/constants/color_constants.dart';
+import '../../router/routes.dart';
 
 /// The five main tabs. Each tab keeps its own page stack.
 class AppShell extends StatelessWidget {
@@ -42,14 +43,31 @@ class AppShell extends StatelessWidget {
 
 /// App bar and soft background shared by the main tabs.
 class TabScaffold extends StatelessWidget {
-  const TabScaffold({required this.body, super.key});
+  const TabScaffold({required this.body, this.title, this.actions = const [], super.key});
 
   final Widget body;
+
+  /// In place of the app name.
+  final Widget? title;
+
+  /// After the search button.
+  final List<Widget> actions;
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('BarkSocial')),
+      appBar: AppBar(
+        title: title ?? const Text('BarkSocial'),
+        titleSpacing: title == null ? null : 4,
+        actions: [
+          IconButton(
+            tooltip: AppLocalizations.of(context).search,
+            onPressed: () => context.push(Routes.search),
+            icon: const Icon(Iconsax.search_normal_copy),
+          ),
+          ...actions,
+        ],
+      ),
       body: DecoratedBox(
         decoration: const BoxDecoration(
           gradient: LinearGradient(

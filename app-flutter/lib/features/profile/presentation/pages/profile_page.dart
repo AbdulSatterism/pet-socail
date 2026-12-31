@@ -1,103 +1,55 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:iconsax_flutter/iconsax_flutter.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../../app/config/env.dart';
 import '../../../../l10n/app_localizations.dart';
-import '../../../auth/data/models.dart';
 import '../../../auth/presentation/providers/session.dart';
-import '../../../auth/presentation/widgets/log_out_button.dart';
-import '../../../core/data/constants/color_constants.dart';
-import '../../../core/presentation/widgets/app_avatar.dart';
-import '../../../core/presentation/widgets/app_button.dart';
 import '../../../core/presentation/widgets/app_shell.dart';
-import '../../../core/theme/app_theme.dart';
+import '../../../core/router/routes.dart';
+import '../../../social/presentation/widgets/profile_view.dart';
+import '../../../social/presentation/widgets/switch_profile_sheet.dart';
 import '../widgets/connection_check_card.dart';
 
+/// The acting pet or page, as the owner sees it.
 class ProfilePage extends ConsumerWidget {
   const ProfilePage({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
-    final me = switch (ref.watch(sessionProvider).value) {
-      SignedIn(:final me) => me,
-      _ => null,
-    };
+    final active = ref.watch(meProvider)?.active;
     return TabScaffold(
-      body: ListView(
-        padding: const EdgeInsets.all(AppSizes.sidePadding),
-        children: [
-          if (me?.activePet case final pet?) _PetHeader(me: me!, pet: pet),
-          const SizedBox(height: 24),
-          AppButton(
-            label: l10n.logOut,
-            kind: AppButtonKind.secondary,
-            onPressed: () => confirmLogOut(context, ref),
-          ),
-          const SizedBox(height: 24),
-          if (kDebugMode) const ConnectionCheckCard(),
-        ],
+      title: TextButton.icon(
+        onPressed: () => showSwitchProfile(context, ref),
+        iconAlignment: IconAlignment.end,
+        icon: Icon(Iconsax.arrow_down_1_copy, size: 18, semanticLabel: l10n.switchProfile),
+        label: Text(
+          active?.name ?? '',
+          overflow: TextOverflow.ellipsis,
+          style: Theme.of(context).appBarTheme.titleTextStyle,
+        ),
       ),
-    );
-  }
-}
-
-class _PetHeader extends StatelessWidget {
-  const _PetHeader({required this.me, required this.pet});
-
-  final Me me;
-  final PetProfile pet;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final text = Theme.of(context).textTheme;
-    final place = [me.area?.name, me.city?.name].nonNulls.join(', ');
-    final facts = [
-      if (pet.species case final species?) l10n.speciesName(species),
-      ?pet.breed,
-      if (pet.gender case final gender? when gender != PetGender.unknown.code)
-        l10n.genderName(gender),
-    ];
-    return Column(
-      spacing: 4,
-      children: [
-        AppAvatar(
-          name: pet.name,
-          size: 112,
-          imageUrl: switch (pet.avatarUrl) {
-            final url? => Env.resolve(url),
-            null => null,
-          },
+      actions: [
+        IconButton(
+          tooltip: l10n.requestsTitle,
+          onPressed: () => context.push(Routes.requests),
+          icon: const Icon(Iconsax.user_add_copy),
         ),
-        const SizedBox(height: 8),
-        Text(pet.name, style: text.titleLarge, textAlign: TextAlign.center),
-        Text('@${pet.handle}', style: text.bodySmall),
-        if (me.fullName case final name?) Text(l10n.petOwner(name), textAlign: TextAlign.center),
-        if (place.isNotEmpty) Text(place, style: text.bodySmall),
-        const SizedBox(height: 8),
-        Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          alignment: WrapAlignment.center,
-          children: [
-            for (final fact in facts)
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                decoration: const ShapeDecoration(
-                  color: AppColors.primary100,
-                  shape: StadiumBorder(),
-                ),
-                child: Text(fact, style: text.labelSmall),
-              ),
-          ],
+        IconButton(
+          tooltip: l10n.settings,
+          onPressed: () => context.push(Routes.settings),
+          icon: const Icon(Iconsax.setting_2_copy),
         ),
-        if (pet.bio case final bio?) ...[
-          const SizedBox(height: 8),
-          Text(bio, textAlign: TextAlign.center),
-        ],
       ],
+      body: active == null
+          ? const SizedBox.shrink()
+          : ProfileView(
+              key: ValueKey(active.id),
+              id: active.id,
+              footer: kDebugMode ? const ConnectionCheckCard() : null,
+            ),
     );
   }
 }

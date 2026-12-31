@@ -16,9 +16,27 @@ abstract final class Routes {
   static const ownerSetup = '/setup';
   static const petSetup = '/setup/pet';
 
+  /// While the account waits for deletion.
+  static const restore = '/restore';
+
   static const home = '/home';
   static const events = '/events';
   static const petHub = '/pet-hub';
   static const reels = '/reels';
   static const profile = '/profile';
+
+  static const search = '/search';
+  static const requests = '/requests';
+  static const newPet = '/new/pet';
+  static const newPage = '/new/page';
+  static String profileOf(String id) => '/p/$id';
+  static String listOf(String id, String list) => '/p/$id/$list';
+  static String editProfile(String id) => '/edit/$id';
+
+  static const settings = '/settings';
+  static const editOwner = '/settings/owner';
+  static const privacy = '/settings/privacy';
+  static const blocked = '/settings/blocked';
+  static const sessions = '/settings/sessions';
+  static const deleteAccount = '/settings/delete';
 }

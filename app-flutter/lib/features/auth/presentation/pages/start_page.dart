@@ -44,9 +44,15 @@ class _StartPageState extends ConsumerState<StartPage> with FormAction {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final reason = switch (ref.watch(sessionProvider).value) {
-      SignedOut(:final reason?) => apiErrorText(l10n, ApiException(reason)),
+      SignedOut(:final reason) => reason,
       _ => null,
     };
+    final byChoice = reason == Session.deletionRequested;
+    final notice = byChoice
+        ? l10n.noticeDeletion
+        : reason == null
+        ? null
+        : apiErrorText(l10n, ApiException(reason));
     return AuthScaffold(
       title: l10n.signUp,
       subtitle: AuthLink(
@@ -55,7 +61,7 @@ class _StartPageState extends ConsumerState<StartPage> with FormAction {
         onTap: () => context.go(Routes.login),
       ),
       children: [
-        FormMessage(message ?? reason),
+        FormMessage(message ?? notice, isError: message != null || !byChoice),
         if (Env.googleClientId.isNotEmpty) ...[
           AppButton(
             label: l10n.continueWithGoogle,

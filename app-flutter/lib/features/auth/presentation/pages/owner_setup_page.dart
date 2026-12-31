@@ -6,6 +6,8 @@ import '../../../../app/config/env.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../core/presentation/widgets/app_button.dart';
 import '../../../core/presentation/widgets/app_text_field.dart';
+import '../../../core/presentation/widgets/form_page.dart';
+import '../../../core/presentation/widgets/run_action.dart';
 import '../../../core/presentation/widgets/state_views.dart';
 import '../../../core/router/routes.dart';
 import '../../data/auth_api.dart';
@@ -18,10 +20,14 @@ import '../widgets/photo_picker.dart';
 import '../widgets/select_field.dart';
 import '../widgets/setup_scaffold.dart';
 
+/// The owner's details: the first setup step, and later a page in Settings.
 class OwnerSetupPage extends ConsumerStatefulWidget {
-  const OwnerSetupPage({required this.me, super.key});
+  const OwnerSetupPage({required this.me, this.editing = false, super.key});
 
   final Me me;
+
+  /// Opened from Settings in place of the sign-up.
+  final bool editing;
 
   @override
   ConsumerState<OwnerSetupPage> createState() => _OwnerSetupPageState();
@@ -56,7 +62,13 @@ class _OwnerSetupPageState extends ConsumerState<OwnerSetupPage> with FormAction
         'avatarMediaId': ?_photo.mediaId,
       }),
     );
-    if (saved && mounted) context.go(Routes.petSetup);
+    if (!saved || !mounted) return;
+    if (widget.editing) {
+      showNotice(context, AppLocalizations.of(context).saved);
+      context.pop();
+    } else {
+      context.go(Routes.petSetup);
+    }
   }
 
   @override
@@ -70,7 +82,7 @@ class _OwnerSetupPageState extends ConsumerState<OwnerSetupPage> with FormAction
 
     if (cities.hasError && !cities.hasValue && !cities.isLoading) {
       return Scaffold(
-        appBar: AppBar(actions: [logOut]),
+        appBar: AppBar(actions: [if (!widget.editing) logOut]),
         body: ErrorView(error: cities.error!, onRetry: () => ref.invalidate(citiesProvider)),
       );
     }
@@ -78,82 +90,83 @@ class _OwnerSetupPageState extends ConsumerState<OwnerSetupPage> with FormAction
     final city = places.where((c) => c.id == _cityId).firstOrNull;
     final area = city?.areas.where((a) => a.id == _areaId).firstOrNull;
 
-    return SetupScaffold(
-      title: l10n.ownerSetupTitle,
-      step: 1,
-      action: logOut,
-      button: ListenableBuilder(
-        listenable: _photo,
-        builder: (_, _) => AppButton(
-          label: l10n.next,
-          loading: busy || cities.isLoading,
-          onPressed: _photo.uploading ? null : () => _save(city),
-        ),
+    final button = ListenableBuilder(
+      listenable: _photo,
+      builder: (_, _) => AppButton(
+        label: widget.editing ? l10n.save : l10n.next,
+        loading: busy || cities.isLoading,
+        onPressed: _photo.uploading ? null : () => _save(city),
       ),
-      children: [
-        PhotoPicker(
-          label: l10n.ownerPhoto,
-          controller: _photo,
-          currentUrl: switch (widget.me.avatarUrl) {
-            final url? => Env.resolve(url),
-            null => null,
-          },
-        ),
-        AppTextField(
-          label: l10n.fullName,
-          hint: l10n.fullNameHint,
-          controller: _name,
-          maxLength: 80,
-          errorText: _checked && _name.text.trim().length < 2 ? l10n.fullNameInvalid : null,
-          textCapitalization: TextCapitalization.words,
-          textInputAction: TextInputAction.done,
-          autofillHints: const [AutofillHints.name],
-        ),
+    );
+    final children = [
+      PhotoPicker(
+        label: l10n.ownerPhoto,
+        controller: _photo,
+        currentUrl: Env.resolveOrNull(widget.me.avatarUrl),
+      ),
+      AppTextField(
+        label: l10n.fullName,
+        hint: l10n.fullNameHint,
+        controller: _name,
+        maxLength: 80,
+        errorText: _checked && _name.text.trim().length < 2 ? l10n.fullNameInvalid : null,
+        textCapitalization: TextCapitalization.words,
+        textInputAction: TextInputAction.done,
+        autofillHints: const [AutofillHints.name],
+      ),
+      SelectField(
+        label: l10n.city,
+        hint: l10n.cityHint,
+        value: city?.name,
+        errorText: _checked && city == null ? l10n.cityInvalid : null,
+        onTap: () async {
+          final chosen = await showOptions(
+            context,
+            title: l10n.city,
+            options: places,
+            nameOf: (place) => place.name,
+          );
+          if (chosen == null || chosen.id == _cityId || !mounted) return;
+          setState(() {
+            _cityId = chosen.id;
+            _areaId = null;
+          });
+        },
+      ),
+      if (city != null && city.areas.isNotEmpty)
         SelectField(
-          label: l10n.city,
-          hint: l10n.cityHint,
-          value: city?.name,
-          errorText: _checked && city == null ? l10n.cityInvalid : null,
+          label: l10n.area,
+          hint: l10n.areaHint,
+          value: area?.name,
+          errorText: _checked && area == null ? l10n.areaInvalid : null,
           onTap: () async {
             final chosen = await showOptions(
               context,
-              title: l10n.city,
-              options: places,
+              title: l10n.area,
+              options: city.areas,
               nameOf: (place) => place.name,
             );
-            if (chosen == null || chosen.id == _cityId || !mounted) return;
-            setState(() {
-              _cityId = chosen.id;
-              _areaId = null;
-            });
+            if (chosen != null && mounted) setState(() => _areaId = chosen.id);
           },
         ),
-        if (city != null && city.areas.isNotEmpty)
-          SelectField(
-            label: l10n.area,
-            hint: l10n.areaHint,
-            value: area?.name,
-            errorText: _checked && area == null ? l10n.areaInvalid : null,
-            onTap: () async {
-              final chosen = await showOptions(
-                context,
-                title: l10n.area,
-                options: city.areas,
-                nameOf: (place) => place.name,
-              );
-              if (chosen != null && mounted) setState(() => _areaId = chosen.id);
-            },
-          ),
-        AppTextField(
-          label: l10n.bio,
-          hint: l10n.ownerBioHint,
-          controller: _bio,
-          maxLines: 4,
-          maxLength: 300,
-          textCapitalization: TextCapitalization.sentences,
-        ),
-        FormMessage(message),
-      ],
-    );
+      AppTextField(
+        label: l10n.bio,
+        hint: l10n.ownerBioHint,
+        controller: _bio,
+        maxLines: 4,
+        maxLength: 300,
+        textCapitalization: TextCapitalization.sentences,
+      ),
+      FormMessage(message),
+    ];
+    return widget.editing
+        ? FormPage(title: l10n.settingsOwner, button: button, children: children)
+        : SetupScaffold(
+            title: l10n.ownerSetupTitle,
+            step: 1,
+            action: logOut,
+            button: button,
+            children: children,
+          );
   }
 }

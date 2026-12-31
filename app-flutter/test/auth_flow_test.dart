@@ -94,7 +94,7 @@ void main() {
 
     await restart();
     expect(find.text('No posts yet'), findsOneWidget);
-    final pet = server.sent.lastWhere((r) => r.$1 == '/me/pets').$2! as Map;
+    final pet = server.sent.lastWhere((r) => r.$1 == 'POST /me/pets').$2! as Map;
     expect(pet, containsPair('species', 'CAT'));
     expect(pet.containsKey('avatarMediaId'), isFalse);
   });
@@ -167,9 +167,11 @@ void main() {
   });
 
   testWidgets('log out asks first and removes everything about the user', (tester) async {
-    final storage = signedInStorage();
+    final storage = signedInStorage()..values['recent_profiles'] = '["p9"]';
     final container = await pumpApp(tester, storage: storage);
     await tester.tap(findTab('Profile'));
+    await tester.pumpAndSettle();
+    await tester.tap(findTab('Settings'));
     await tester.pumpAndSettle();
     await tapText(tester, 'Log out');
     expect(container.read(sessionProvider).value, isA<SignedIn>());

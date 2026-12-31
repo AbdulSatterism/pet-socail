@@ -370,4 +370,408 @@ class AppLocalizationsEn extends AppLocalizations {
   String petOwner(String name) {
     return 'Owner: $name';
   }
+
+  @override
+  String get errorPageLimit => 'You have the most pages one account can have.';
+
+  @override
+  String get errorNotFound => 'This is not available.';
+
+  @override
+  String get errorProfileHidden =>
+      'A moderator has hidden this profile. It cannot do this.';
+
+  @override
+  String get errorPasswordWrong => 'The password is wrong.';
+
+  @override
+  String get noticeDeletion =>
+      'Your account is hidden now and will be deleted in 14 days. Log in before then to keep it.';
+
+  @override
+  String get search => 'Search';
+
+  @override
+  String get searchHint => 'Search pets, pages and owners';
+
+  @override
+  String get searchRecent => 'Recent';
+
+  @override
+  String get searchClear => 'Clear';
+
+  @override
+  String get searchSuggested => 'Suggested for you';
+
+  @override
+  String get searchPets => 'Pets';
+
+  @override
+  String get searchPages => 'Pages';
+
+  @override
+  String get searchEmptyTitle => 'Nothing found';
+
+  @override
+  String get searchEmptyBody => 'Try another name or @handle.';
+
+  @override
+  String get posts => 'posts';
+
+  @override
+  String get followers => 'followers';
+
+  @override
+  String get following => 'following';
+
+  @override
+  String get friends => 'friends';
+
+  @override
+  String get titleFollowers => 'Followers';
+
+  @override
+  String get titleFollowing => 'Following';
+
+  @override
+  String get titleFriends => 'Friends';
+
+  @override
+  String get listEmptyTitle => 'Nobody here yet';
+
+  @override
+  String get listEmptyBody => 'Profiles will show up here.';
+
+  @override
+  String get follow => 'Follow';
+
+  @override
+  String get followingButton => 'Following';
+
+  @override
+  String get requested => 'Requested';
+
+  @override
+  String get unfollow => 'Unfollow';
+
+  @override
+  String get followCancel => 'Cancel follow request';
+
+  @override
+  String get followsYou => 'Follows you';
+
+  @override
+  String get addFriend => 'Add friend';
+
+  @override
+  String get friendSent => 'Request sent';
+
+  @override
+  String get friendAccept => 'Accept request';
+
+  @override
+  String get friendsButton => 'Friends';
+
+  @override
+  String get friendCancel => 'Cancel friend request';
+
+  @override
+  String get unfriend => 'Unfriend';
+
+  @override
+  String get friendDecline => 'Decline request';
+
+  @override
+  String get mute => 'Mute';
+
+  @override
+  String get unmute => 'Unmute';
+
+  @override
+  String get muted => 'Muted';
+
+  @override
+  String get mutedNote =>
+      'You will not see their posts and stories. They are not told.';
+
+  @override
+  String get block => 'Block';
+
+  @override
+  String blockOwner(String name) {
+    return 'Block $name?';
+  }
+
+  @override
+  String get blockBody =>
+      'This blocks the owner with all their pets and pages. You will not find each other any more, and follows and friendships end.';
+
+  @override
+  String get blockedDone => 'Blocked. You can undo this in Settings.';
+
+  @override
+  String get report => 'Report';
+
+  @override
+  String get reportTitle => 'Why do you report this?';
+
+  @override
+  String reportReason(String reason) {
+    String _temp0 = intl.Intl.selectLogic(reason, {
+      'SPAM': 'Spam',
+      'HARASSMENT': 'Harassment',
+      'ANIMAL_CRUELTY': 'Animal cruelty',
+      'ILLEGAL_WILDLIFE': 'Illegal wildlife',
+      'SCAM': 'Scam',
+      'NUDITY_OR_VIOLENCE': 'Nudity or violence',
+      'IMPERSONATION': 'Pretends to be someone else',
+      'other': 'Something else',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get reportDetails => 'Details (optional)';
+
+  @override
+  String get reportDetailsHint => 'What happened?';
+
+  @override
+  String get reportSend => 'Send report';
+
+  @override
+  String get reportDone => 'Thank you. Our team will look at it.';
+
+  @override
+  String get reportNeedsReason => 'Choose a reason.';
+
+  @override
+  String get moreActions => 'More actions';
+
+  @override
+  String get petProfile => 'Pet profile';
+
+  @override
+  String get pageProfile => 'Page';
+
+  @override
+  String get privateTitle => 'This profile is private';
+
+  @override
+  String get privateBody => 'Follow it to see posts and friends.';
+
+  @override
+  String get noPostsTitle => 'No posts yet';
+
+  @override
+  String get noPostsBody => 'Photos and videos will show up here.';
+
+  @override
+  String get hiddenNote =>
+      'A moderator has hidden this profile. Only you can see it.';
+
+  @override
+  String yearsOld(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count years old',
+      one: '1 year old',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String monthsOld(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count months old',
+      one: '1 month old',
+      zero: 'Newborn',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get requestsTitle => 'Requests';
+
+  @override
+  String get requestsFriends => 'Friends';
+
+  @override
+  String get requestsFollowers => 'Followers';
+
+  @override
+  String get requestsSent => 'Sent';
+
+  @override
+  String get requestsEmptyTitle => 'No requests';
+
+  @override
+  String get requestsEmptyBody => 'New requests will show up here.';
+
+  @override
+  String get accept => 'Accept';
+
+  @override
+  String get decline => 'Decline';
+
+  @override
+  String get switchProfile => 'Switch profile';
+
+  @override
+  String get addPet => 'Add a pet';
+
+  @override
+  String get createPage => 'Create a page';
+
+  @override
+  String get editProfile => 'Edit profile';
+
+  @override
+  String actingAs(String name) {
+    return 'You are $name now';
+  }
+
+  @override
+  String get save => 'Save';
+
+  @override
+  String get saved => 'Saved';
+
+  @override
+  String get create => 'Create';
+
+  @override
+  String get traits => 'Traits (optional)';
+
+  @override
+  String get traitsHint => 'Friendly with cats';
+
+  @override
+  String get traitsAdd => 'Add';
+
+  @override
+  String traitRemove(String trait) {
+    return 'Remove $trait';
+  }
+
+  @override
+  String get pageName => 'Page name';
+
+  @override
+  String get pageNameHint => 'Enter the name of your page';
+
+  @override
+  String get pageNameInvalid => 'Enter a name.';
+
+  @override
+  String get pagePhoto => 'Page picture';
+
+  @override
+  String get pageBio => 'About';
+
+  @override
+  String get pageBioHint => 'What do you offer? (optional)';
+
+  @override
+  String get category => 'Category';
+
+  @override
+  String get categoryHint => 'Select a category';
+
+  @override
+  String get categoryInvalid => 'Select a category.';
+
+  @override
+  String categoryName(String category) {
+    String _temp0 = intl.Intl.selectLogic(category, {
+      'PET_SHOP': 'Pet shop',
+      'FOOD_SELLER': 'Food seller',
+      'VET_CLINIC': 'Vet clinic',
+      'SHELTER': 'Shelter',
+      'GROOMER': 'Groomer',
+      'TRAINER': 'Trainer',
+      'other': 'Other',
+    });
+    return '$_temp0';
+  }
+
+  @override
+  String get birthDateClear => 'Remove the birth date';
+
+  @override
+  String get settings => 'Settings';
+
+  @override
+  String get settingsOwner => 'Your details';
+
+  @override
+  String get settingsSessions => 'Logged-in phones';
+
+  @override
+  String get settingsPrivacy => 'Privacy';
+
+  @override
+  String get settingsBlocked => 'Blocked owners';
+
+  @override
+  String get settingsDelete => 'Delete account';
+
+  @override
+  String privacyFor(String name) {
+    return 'For $name';
+  }
+
+  @override
+  String get privateSwitch => 'Private profile';
+
+  @override
+  String get privateSwitchBody =>
+      'New followers wait for your answer, and only followers see posts and friends.';
+
+  @override
+  String get blockedEmptyTitle => 'Nobody is blocked';
+
+  @override
+  String get blockedEmptyBody => 'Owners you block will show up here.';
+
+  @override
+  String get unblock => 'Unblock';
+
+  @override
+  String get unnamedOwner => 'Owner';
+
+  @override
+  String get sessionThis => 'This phone';
+
+  @override
+  String get sessionOther => 'Another phone';
+
+  @override
+  String sessionLast(String date) {
+    return 'Last used $date';
+  }
+
+  @override
+  String get deleteTitle => 'Delete your account';
+
+  @override
+  String get deleteBody =>
+      'Your account and all your pets and pages are hidden at once. After 14 days everything is deleted for good. Log in before then to keep your account.';
+
+  @override
+  String get deleteButton => 'Delete my account';
+
+  @override
+  String get restoreTitle => 'Your account is being deleted';
+
+  @override
+  String restoreBody(String date) {
+    return 'It will be gone for good after $date. Nobody can see your pets until then.';
+  }
+
+  @override
+  String get restoreButton => 'Keep my account';
 }

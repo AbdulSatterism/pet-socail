@@ -42,9 +42,11 @@ class Place {
   final List<Place> areas;
 }
 
-class PetProfile {
-  const PetProfile({
+/// A pet or page of the logged-in owner.
+class OwnProfile {
+  const OwnProfile({
     required this.id,
+    required this.isPage,
     required this.handle,
     required this.name,
     this.avatarUrl,
@@ -52,10 +54,16 @@ class PetProfile {
     this.species,
     this.breed,
     this.gender,
+    this.birthDate,
+    this.traits = const [],
+    this.category,
+    this.isPrivate = false,
+    this.hidden = false,
   });
 
-  factory PetProfile.fromJson(Json json) => PetProfile(
+  factory OwnProfile.fromJson(Json json) => OwnProfile(
     id: json['id'] as String,
+    isPage: json['kind'] == 'PAGE',
     handle: json['handle'] as String,
     name: json['name'] as String,
     avatarUrl: json['avatarUrl'] as String?,
@@ -63,9 +71,15 @@ class PetProfile {
     species: json['species'] as String?,
     breed: json['breed'] as String?,
     gender: json['gender'] as String?,
+    birthDate: json['birthDate'] as String?,
+    traits: [...?(json['traits'] as List?)?.cast<String>()],
+    category: json['pageCategory'] as String?,
+    isPrivate: json['isPrivate'] as bool? ?? false,
+    hidden: json['hidden'] as bool? ?? false,
   );
 
   final String id;
+  final bool isPage;
   final String handle;
   final String name;
   final String? avatarUrl;
@@ -73,6 +87,15 @@ class PetProfile {
   final String? species;
   final String? breed;
   final String? gender;
+
+  /// Year, month and day, as the API sends it.
+  final String? birthDate;
+  final List<String> traits;
+  final String? category;
+  final bool isPrivate;
+
+  /// Hidden by a moderator.
+  final bool hidden;
 }
 
 enum SetupStep {
@@ -96,7 +119,9 @@ class Me {
     this.city,
     this.area,
     this.activeProfileId,
-    this.pets = const [],
+    this.profiles = const [],
+    this.hasPassword = true,
+    this.deleteAfter,
   });
 
   factory Me.fromJson(Json json) {
@@ -111,7 +136,11 @@ class Me {
       city: place('city'),
       area: place('area'),
       activeProfileId: json['activeProfileId'] as String?,
-      pets: [for (final pet in json['profiles'] as List) PetProfile.fromJson(pet as Json)],
+      profiles: [
+        for (final profile in json['profiles'] as List) OwnProfile.fromJson(profile as Json),
+      ],
+      hasPassword: json['hasPassword'] as bool? ?? true,
+      deleteAfter: DateTime.tryParse(json['deleteAfter'] as String? ?? ''),
     );
   }
 
@@ -123,10 +152,30 @@ class Me {
   final Place? city;
   final Place? area;
   final String? activeProfileId;
-  final List<PetProfile> pets;
+  final List<OwnProfile> profiles;
+  final bool hasPassword;
 
-  PetProfile? get activePet =>
-      pets.where((pet) => pet.id == activeProfileId).firstOrNull ?? pets.firstOrNull;
+  /// Set while the account waits for deletion.
+  final DateTime? deleteAfter;
+
+  /// The profile that acts. Everything social is done as this one.
+  OwnProfile? get active =>
+      profiles.where((p) => p.id == activeProfileId).firstOrNull ?? profiles.firstOrNull;
+}
+
+/// The names match the API.
+enum PageCategory {
+  petShop('PET_SHOP'),
+  foodSeller('FOOD_SELLER'),
+  vetClinic('VET_CLINIC'),
+  shelter('SHELTER'),
+  groomer('GROOMER'),
+  trainer('TRAINER'),
+  other('OTHER');
+
+  const PageCategory(this.code);
+
+  final String code;
 }
 
 enum CodeFlow { signUp, reset }

@@ -54,6 +54,8 @@ class FakeServer implements DioClient {
       return {'requestId': 'job-1'};
     });
     on('/places/cities', (_) => cities);
+    on('/search/suggested', (_) => <Object>[]);
+    on('/profiles/p1', (_) => profileJson('p1', 'Milo', isOwn: true));
     on('/me', (body) {
       if (body is Map<String, dynamic>) {
         me = {
@@ -80,11 +82,48 @@ class FakeServer implements DioClient {
 
   static const milo = {
     'id': 'p1',
+    'kind': 'PET',
     'handle': 'milo',
     'name': 'Milo',
     'species': 'CAT',
     'breed': 'Persian',
   };
+  /// A profile as the API sends it.
+  static Map<String, dynamic> profileJson(
+    String id,
+    String name, {
+    bool isOwn = false,
+    bool isPrivate = false,
+    String kind = 'PET',
+    String follow = 'NONE',
+    String friend = 'NONE',
+    bool muted = false,
+    int followers = 3,
+  }) => {
+    'id': id,
+    'kind': kind,
+    'handle': name.toLowerCase(),
+    'name': name,
+    'ownerName': '$name Owner',
+    'species': kind == 'PET' ? 'CAT' : null,
+    'pageCategory': kind == 'PAGE' ? 'PET_SHOP' : null,
+    'verified': false,
+    'isPrivate': isPrivate,
+    'canSeeContent': isOwn || !isPrivate || follow == 'FOLLOWING',
+    'postCount': 0,
+    'followerCount': followers,
+    'followingCount': 2,
+    'friendCount': 1,
+    'traits': ['Playful'],
+    'relation': {
+      'isOwn': isOwn,
+      'follow': follow,
+      'followsMe': false,
+      'friend': friend,
+      'muted': muted,
+    },
+  };
+
   static const cities = [
     {
       'id': 1,
@@ -115,11 +154,15 @@ class FakeServer implements DioClient {
   final _handlers = <String, Handler>{};
   Map<String, dynamic> me = doneUser;
 
+  /// [path] alone answers every method; `PUT /x` answers only that one.
   void on(String path, Handler handler) => _handlers[path] = handler;
 
-  Future<T> _answer<T>(String path, Object? body) async {
-    sent.add((path, body));
-    final handler = _handlers[path] ?? (throw StateError('No fake answer for $path'));
+  /// The next cursor for a page of a list, by path and the cursor that was sent.
+  final cursors = <(String, String?), String>{};
+
+  Future<T> _answer<T>(String path, Object? body, [String method = 'GET']) async {
+    sent.add((method == 'GET' ? path : '$method $path', body));
+    final handler = _handlers['$method $path'] ?? _handlers[path] ?? (throw StateError('No fake answer for $path'));
     final answer = handler(body);
     await Future<void>.delayed(const Duration(milliseconds: 5));
     // As decoded from JSON.
@@ -130,10 +173,23 @@ class FakeServer implements DioClient {
   Future<T> get<T>(String path, {Map<String, dynamic>? query}) => _answer(path, null);
 
   @override
-  Future<T> post<T>(String path, {Object? body}) => _answer(path, body);
+  Future<T> post<T>(String path, {Object? body}) => _answer(path, body, 'POST');
 
   @override
-  Future<T> patch<T>(String path, {Object? body}) => _answer(path, body);
+  Future<T> patch<T>(String path, {Object? body}) => _answer(path, body, 'PATCH');
+
+  @override
+  Future<T> put<T>(String path, {Object? body}) => _answer(path, body, 'PUT');
+
+  @override
+  Future<T> delete<T>(String path) => _answer(path, null, 'DELETE');
+
+  /// The handler of a list gets the cursor.
+  @override
+  Future<PageOf<Map<String, dynamic>>> getPage(String path, {String? cursor}) async {
+    final items = await _answer<List<dynamic>>(path, cursor);
+    return PageOf(items.cast<Map<String, dynamic>>(), cursors[(path, cursor)]);
+  }
 
   @override
   Future<void> upload(String url, Uint8List bytes) => _answer(url, bytes);
