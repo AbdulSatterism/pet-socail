@@ -198,20 +198,24 @@ describe('block', () => {
 
     await ana.as(1)('post', `/profiles/${b1}/block`).expect(204);
 
+    const handles = new Map(
+      (await prisma.profile.findMany()).map(p => [p.id, p.handle] as const),
+    );
     for (const [viewer, others] of [[ana, ben], [ben, ana]] as const) {
       for (const pet of [0, 1]) {
         const call = viewer.as(pet);
-        for (const id of others.pets) {
-          await call('get', `/profiles/${id}`).expect(404);
-          await call('get', `/profiles/${id}/followers`).expect(404);
-          await call('put', `/profiles/${id}/follow`).expect(404);
-          await call('put', `/profiles/${id}/friend`).expect(404);
-          await call('post', '/reports')
-            .send({ target: 'PROFILE', targetId: id, reason: 'SPAM' })
-            .expect(404);
-          const { handle } = await prisma.profile.findUniqueOrThrow({ where: { id } });
-          await call('get', `/profiles/${handle}`).expect(404);
-        }
+        await Promise.all(
+          others.pets.flatMap(id => [
+            call('get', `/profiles/${id}`).expect(404),
+            call('get', `/profiles/${handles.get(id)}`).expect(404),
+            call('get', `/profiles/${id}/followers`).expect(404),
+            call('put', `/profiles/${id}/follow`).expect(404),
+            call('put', `/profiles/${id}/friend`).expect(404),
+            call('post', '/reports')
+              .send({ target: 'PROFILE', targetId: id, reason: 'SPAM' })
+              .expect(404),
+          ]),
+        );
         const ids = others.pets.join();
         expect((await call('get', `/profiles?ids=${ids}`)).body.data).toEqual([]);
         const q = others === ben ? 'ben' : 'ana';

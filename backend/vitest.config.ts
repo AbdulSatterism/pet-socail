@@ -13,6 +13,8 @@ export default defineConfig({
     globalSetup: ['tests/globalSetup.ts'],
     setupFiles: ['tests/workerEnv.ts'],
     maxWorkers: 4,
+    // Password hashing is slow on purpose, and more so on a busy computer.
+    testTimeout: 15_000,
     env: {
       NODE_ENV: 'test',
       LOG_LEVEL: 'silent',
