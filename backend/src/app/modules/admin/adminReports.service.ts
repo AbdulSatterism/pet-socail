@@ -5,9 +5,12 @@ import {
   type ReportReason,
   type ReportStatus,
 } from '@/util/db';
-import { fileUrl } from '@/util/storage';
 import AppError from '../../errors/AppError';
-import { setHidden } from './adminProfiles.service';
+import {
+  type HideTarget,
+  previewsOf,
+  setTargetHidden,
+} from './adminContent.service';
 import { afterSanction, applySanction } from './adminUsers.service';
 import { type AdminActor, audit } from './audit';
 
@@ -36,36 +39,9 @@ type ListQuery = {
   pageSize: number;
 };
 
-const targetsOf = async (reports: Report[]) => {
-  const profiles = await prisma.profile.findMany({
-    where: {
-      id: {
-        in: reports.filter(r => r.target === 'PROFILE').map(r => r.targetId),
-      },
-    },
-    include: {
-      owner: {
-        select: { id: true, email: true, fullName: true, status: true },
-      },
-    },
-  });
-  return (report: Report) => {
-    const p = profiles.find(profile => profile.id === report.targetId);
-    return (
-      p && {
-        name: p.name,
-        handle: p.handle,
-        avatarUrl: fileUrl(p.avatarKey),
-        text: p.bio,
-        hidden: Boolean(p.hiddenAt),
-        owner: p.owner,
-      }
-    );
-  };
-};
-type Target = Awaited<ReturnType<typeof targetsOf>>;
+type Previews = Awaited<ReturnType<typeof previewsOf>>;
 
-const toRow = (r: Report, target: Target) => ({
+const toRow = (r: Report, previews: Previews) => ({
   id: r.id,
   target: r.target,
   targetId: r.targetId,
@@ -76,7 +52,7 @@ const toRow = (r: Report, target: Target) => ({
   createdAt: r.createdAt.toISOString(),
   resolvedAt: r.resolvedAt?.toISOString() ?? null,
   /** Null when it was deleted meanwhile. */
-  preview: target(r) ?? null,
+  preview: previews.get(r.targetId) ?? null,
 });
 
 const list = async ({ status, reason, page, pageSize }: ListQuery) => {
@@ -93,10 +69,10 @@ const list = async ({ status, reason, page, pageSize }: ListQuery) => {
   const found = await prisma.report.findMany({
     where: { id: { in: ids.map(r => r.id) } },
   });
-  const target = await targetsOf(found);
+  const previews = await previewsOf(found);
   return {
     reports: ids.flatMap(({ id }) =>
-      found.filter(r => r.id === id).map(r => toRow(r, target)),
+      found.filter(r => r.id === id).map(r => toRow(r, previews)),
     ),
     meta: { page, pageSize, total },
   };
@@ -119,7 +95,7 @@ const get = async (id: string) => {
     },
   });
   return {
-    ...toRow(report, await targetsOf([report])),
+    ...toRow(report, await previewsOf([report])),
     reporter: report.reporter,
     resolvedBy: report.assignedTo?.name ?? null,
     otherReports: others,
@@ -140,11 +116,9 @@ const resolve = async (
 ) => {
   const report = await prisma.report.findUnique({ where: { id } });
   if (!report) throw new AppError(404, 'Report not found');
-  const profile = await prisma.profile.findUnique({
-    where: { id: report.targetId },
-  });
-  if (!profile && decision !== 'DISMISS') {
-    throw new AppError(409, 'The reported profile is gone', 'TARGET_GONE');
+  const preview = (await previewsOf([report])).get(report.targetId);
+  if (!preview && decision !== 'DISMISS') {
+    throw new AppError(409, 'The reported thing is gone', 'TARGET_GONE');
   }
 
   await prisma.$transaction(async tx => {
@@ -166,13 +140,12 @@ const resolve = async (
         'This report was handled already',
         'WRONG_STATUS',
       );
-    if (profile && decision === 'HIDE')
-      await setHidden(tx, profile.id, actor, true, reason);
-    else if (profile && decision !== 'DISMISS' && decision !== 'HIDE') {
-      await applySanction(tx, profile.ownerId, actor, decision, {
-        reason,
-        days,
-      });
+    if (preview && decision === 'HIDE') {
+      const target = report.target as HideTarget;
+      await setTargetHidden(tx, target, report.targetId, actor, true, reason);
+    } else if (preview && decision !== 'DISMISS' && decision !== 'HIDE') {
+      const input = { reason, days };
+      await applySanction(tx, preview.owner.id, actor, decision, input);
     }
     await audit(tx, actor, {
       action: 'REPORT_RESOLVE',
@@ -181,8 +154,8 @@ const resolve = async (
       after: { decision, reason, reports: count },
     });
   });
-  if (profile && decision !== 'DISMISS' && decision !== 'HIDE') {
-    await afterSanction(profile.ownerId, decision, reason);
+  if (preview && decision !== 'DISMISS' && decision !== 'HIDE') {
+    await afterSanction(preview.owner.id, decision, reason);
   }
   return get(id);
 };

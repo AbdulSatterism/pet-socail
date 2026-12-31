@@ -114,6 +114,7 @@ describe('config', () => {
     const result = envSchema.safeParse({
       ...process.env,
       NODE_ENV: 'production',
+      PUBLIC_URL: 'https://api.example.test',
       JWT_ADMIN_SECRET: 'change-me-admin-session-secret-0123456789',
     });
     expect(result.error?.issues.map(i => i.path[0])).toEqual(['JWT_ADMIN_SECRET']);

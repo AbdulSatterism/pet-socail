@@ -2,9 +2,9 @@ import argon2 from 'argon2';
 import { emailQueue } from '@/queues';
 import { prisma, type User } from '@/util/db';
 import { getSetting } from '@/util/settings';
-import { storage } from '@/util/storage';
 import AppError from '../../errors/AppError';
 import { SessionService } from '../auth/session.service';
+import { MediaService } from '../media/media.service';
 import { recount } from '../social/counters';
 
 /** Hides the account at once, logs out everywhere and starts the wait. */
@@ -81,6 +81,17 @@ const purge = async (now = new Date()) => {
       const friends = await tx.friendship.findMany({
         where: { OR: [{ profileAId: ids }, { profileBId: ids }] },
       });
+      // Keeps the rows of the files, which would go with the posts and stories.
+      await tx.media.updateMany({
+        where: { uploaderId: id },
+        data: {
+          postId: null,
+          storyId: null,
+          listingId: null,
+          eventId: null,
+          messageId: null,
+        },
+      });
       await tx.profile.deleteMany({ where: { ownerId: id } });
       await tx.session.deleteMany({ where: { userId: id } });
       await tx.deviceToken.deleteMany({ where: { userId: id } });
@@ -100,15 +111,11 @@ const purge = async (now = new Date()) => {
     where: { status: 'DELETED' },
     select: { id: true },
   });
-  const media = await prisma.media.findMany({
-    where: { uploaderId: { in: deleted.map(u => u.id) } },
-  });
-  for (const { id, key, thumbKey } of media) {
-    await storage.remove('private', key);
-    await storage.remove('public', key);
-    if (thumbKey) await storage.remove('public', thumbKey);
-    await prisma.media.delete({ where: { id } });
-  }
+  await MediaService.destroy(
+    await prisma.media.findMany({
+      where: { uploaderId: { in: deleted.map(u => u.id) } },
+    }),
+  );
 };
 
 export const DeletionService = { cancel, purge, request };

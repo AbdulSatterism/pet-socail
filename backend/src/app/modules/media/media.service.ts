@@ -1,7 +1,7 @@
 import config from '@/config';
 import { jwtHelper } from '@/helpers/jwtHelper';
 import { mediaQueue } from '@/queues';
-import { type Media, prisma } from '@/util/db';
+import { type Media, type Prisma, prisma } from '@/util/db';
 import { fileUrl, storage } from '@/util/storage';
 import AppError from '../../errors/AppError';
 
@@ -94,7 +94,50 @@ const avatarKey = async (userId: string, id: string) => {
   return media.thumbKey;
 };
 
+/** Gives finished pictures of this user to one post or story, in the given order. */
+const attach = async (
+  tx: Prisma.TransactionClient,
+  userId: string,
+  ids: string[],
+  parent: { postId: string } | { storyId: string },
+) => {
+  for (const [position, id] of ids.entries()) {
+    const { count } = await tx.media.updateMany({
+      where: {
+        id,
+        uploaderId: userId,
+        status: 'READY',
+        postId: null,
+        storyId: null,
+        listingId: null,
+        eventId: null,
+        messageId: null,
+      },
+      data: { ...parent, position },
+    });
+    if (!count) {
+      throw new AppError(
+        409,
+        'A picture is not ready or already used',
+        'MEDIA_NOT_READY',
+      );
+    }
+  }
+};
+
+/** Removes the rows with all their files. A file that is gone already is fine. */
+const destroy = async (media: Media[]) => {
+  for (const { id, key, thumbKey } of media) {
+    await storage.remove('private', key);
+    await storage.remove('public', key);
+    if (thumbKey) await storage.remove('public', thumbKey);
+    await prisma.media.deleteMany({ where: { id } });
+  }
+};
+
 export const MediaService = {
+  attach,
+  destroy,
   avatarKey,
   complete,
   get: async (userId: string, id: string) => toMedia(await own(userId, id)),

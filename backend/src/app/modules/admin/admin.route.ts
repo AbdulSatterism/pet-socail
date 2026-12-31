@@ -9,6 +9,7 @@ import rateLimit from '../../middlewares/rateLimit';
 import { systemStatusSchema } from '../system/system.route';
 import { SystemService } from '../system/system.service';
 import { ADMIN_SESSION_HOURS, AdminAuthService } from './adminAuth.service';
+import { AdminContentRoutes } from './adminContent.route';
 import { AdminProfilesRoutes } from './adminProfiles.route';
 import { AdminReportsRoutes } from './adminReports.route';
 import { AdminUsersRoutes } from './adminUsers.route';
@@ -123,5 +124,6 @@ router.get('/system', adminAuth(), async (_req, res) =>
 router.use('/users', AdminUsersRoutes);
 router.use('/profiles', AdminProfilesRoutes);
 router.use('/reports', AdminReportsRoutes);
+router.use('/content', AdminContentRoutes);
 
 export const AdminRoutes = router;

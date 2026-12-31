@@ -369,6 +369,7 @@ model Post {
   pinnedAt       DateTime? // up to 3 for Premium
   publishedAt    DateTime?
   editedAt       DateTime?
+  deletedAt      DateTime? // the nightly job removes it for good later
   createdAt      DateTime       @default(now())
   author         Profile        @relation(fields: [authorId], references: [id], onDelete: Cascade)
   media          Media[]
@@ -379,6 +380,7 @@ model Post {
 
   @@index([authorId, status, publishedAt(sort: Desc)])
   @@index([kind, status, publishedAt(sort: Desc)])
+  @@index([caption(ops: raw("gin_trgm_ops"))], type: Gin)
 }
 
 // Exactly one parent id is set. Enforce it in the service and with a CHECK constraint.
@@ -441,6 +443,7 @@ model PostReaction {
 
   @@id([postId, profileId])
   @@index([profileId, createdAt])
+  @@index([postId, createdAt])
 }
 
 model Comment {
@@ -480,6 +483,8 @@ model SavedPost {
   post      Post     @relation(fields: [postId], references: [id], onDelete: Cascade)
 
   @@id([profileId, postId])
+  @@index([profileId, createdAt])
+  @@index([postId])
 }
 
 model Story {

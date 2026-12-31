@@ -38,6 +38,11 @@ export const envSchema = z
       .regex(/^[0-9a-f]{64}$/i, 'must be 64 hex characters'),
     // Empty turns Google login off
     GOOGLE_CLIENT_IDS: list,
+    // Address of this API as people outside see it; used in share links
+    PUBLIC_URL: z
+      .url()
+      .default('http://localhost:4000')
+      .transform(v => v.replace(/\/+$/, '')),
     // Folder of the local storage driver
     UPLOAD_DIR: z.string().min(1).default('uploads'),
     SMTP_HOST: z.string().min(1),
@@ -56,6 +61,13 @@ export const envSchema = z
           message: 'still has the sample value',
         });
       }
+    }
+    if (!env.PUBLIC_URL.startsWith('https://')) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['PUBLIC_URL'],
+        message: 'must be the public https address',
+      });
     }
     if (/^0+$/.test(env.ENCRYPTION_KEY)) {
       ctx.addIssue({

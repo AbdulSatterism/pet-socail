@@ -2,13 +2,9 @@ import express from 'express';
 import { z } from 'zod';
 import { document, pageMeta } from '@/openapi/registry';
 import { respond } from '@/shared/respond';
-import {
-  ReportReason,
-  ReportStatus,
-  ReportTarget,
-  UserStatus,
-} from '@/util/db';
+import { ReportReason, ReportStatus, ReportTarget } from '@/util/db';
 import adminAuth, { currentAdmin } from '../../middlewares/adminAuth';
+import { previewSchema } from './adminContent.route';
 import { AdminReportsService } from './adminReports.service';
 
 const listQuery = z.object({
@@ -39,16 +35,7 @@ const row = z.object({
   status: z.enum(ReportStatus),
   createdAt: z.string(),
   resolvedAt: z.string().nullable(),
-  preview: z
-    .object({
-      name: z.string(),
-      handle: z.string(),
-      avatarUrl: z.string().nullable(),
-      text: z.string().nullable(),
-      hidden: z.boolean(),
-      owner: person.extend({ status: z.enum(UserStatus) }),
-    })
-    .nullable(),
+  preview: previewSchema.nullable(),
 });
 const detail = row.extend({
   reporter: person,

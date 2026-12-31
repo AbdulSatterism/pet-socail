@@ -6,6 +6,7 @@ import { prisma } from '@/util/db';
 import { redis } from '@/util/redis';
 import { seedAdmins, seedPlaces } from '.';
 import { seedDemo } from './demo';
+import { seedDemoPosts, seedDemoStories } from './demoContent';
 
 const input = z
   .object({
@@ -27,7 +28,9 @@ const created = await seedAdmins({
   allRoles: !config.is_production,
 });
 const demoOwners = config.is_production ? 0 : await seedDemo();
-logger.info({ adminsCreated: created, demoOwners }, 'seed finished');
+const demoPosts = config.is_production ? 0 : await seedDemoPosts();
+if (!config.is_production) await seedDemoStories();
+logger.info({ adminsCreated: created, demoOwners, demoPosts }, 'seed finished');
 await closeQueues();
 redis.disconnect();
 await prisma.$disconnect();

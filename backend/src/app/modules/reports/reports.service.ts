@@ -1,25 +1,50 @@
 import { Prisma, prisma, type ReportReason } from '@/util/db';
 import AppError from '../../errors/AppError';
+import type { Actor } from '../../middlewares/actAs';
+import { CommentsService } from '../comments/comments.service';
+import { PostsService } from '../posts/posts.service';
 import { visibilityFilter } from '../profiles/visibility';
+import { StoriesService } from '../stories/stories.service';
 
+type Target = 'PROFILE' | 'POST' | 'COMMENT' | 'STORY';
 type Input = {
-  target: 'PROFILE';
+  target: Target;
   targetId: string;
   reason: ReportReason;
   details?: string;
 };
 
+/** The profile behind the target. Throws when the reporter may not see it. */
+const authorOf = async (actor: Actor, target: Target, id: string) => {
+  switch (target) {
+    case 'PROFILE':
+      return id;
+    case 'POST':
+      return (await PostsService.visible(actor, id)).authorId;
+    case 'COMMENT':
+      return (await CommentsService.visible(actor, id)).authorId;
+    case 'STORY':
+      return (await StoriesService.visible(actor, id)).authorId;
+  }
+};
+
 /** One report per person and target. Reporting again after a decision opens it again. */
 const create = async (
-  reporterId: string,
+  actor: Actor,
   { target, targetId, reason, details }: Input,
 ) => {
-  const profile = await prisma.profile.findFirst({
-    where: { AND: [{ id: targetId }, visibilityFilter(reporterId)] },
+  const reporterId = actor.userId;
+  const author = await prisma.profile.findFirst({
+    where: {
+      AND: [
+        { id: await authorOf(actor, target, targetId) },
+        visibilityFilter(reporterId),
+      ],
+    },
   });
-  if (!profile) throw new AppError(404, 'Profile not found');
-  if (profile.ownerId === reporterId) {
-    throw new AppError(400, 'This is your own profile', 'OWN_PROFILE');
+  if (!author) throw new AppError(404, 'Not found');
+  if (author.ownerId === reporterId) {
+    throw new AppError(400, 'This is your own', 'OWN_PROFILE');
   }
   try {
     await prisma.report.create({

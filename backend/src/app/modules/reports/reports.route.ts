@@ -9,7 +9,7 @@ import { ReportsService } from './reports.service';
 
 const schema = z.object({
   // The other targets are added with the features that make them.
-  target: z.literal('PROFILE'),
+  target: z.enum(['PROFILE', 'POST', 'COMMENT', 'STORY']),
   targetId: z.uuid(),
   reason: z.enum(ReportReason),
   details: z
@@ -42,10 +42,7 @@ router.post(
     key: (_req, res) => currentAuth(res).user.id,
   }),
   async (req, res) => {
-    await ReportsService.create(
-      currentActor(res).userId,
-      schema.parse(req.body),
-    );
+    await ReportsService.create(currentActor(res), schema.parse(req.body));
     res.status(204).end();
   },
 );

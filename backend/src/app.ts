@@ -6,6 +6,7 @@ import swaggerUi from 'swagger-ui-express';
 import globalErrorHandler from './app/middlewares/globalErrorHandler';
 import notFoundRoute from './app/middlewares/notFoundRoute';
 import { HealthRoutes } from './app/modules/system/system.route';
+import { ShareRoutes } from './app/modules/share/share.route';
 import config from './config';
 import { buildOpenApi } from './openapi/registry';
 import router from './routes';
@@ -25,6 +26,7 @@ app.use(cookieParser());
 
 app.use(HealthRoutes);
 app.use('/api/v1', router);
+app.use('/share', ShareRoutes);
 // Finished pictures never change, and the admin site loads them from another address.
 app.use(
   FILES_PATH,
