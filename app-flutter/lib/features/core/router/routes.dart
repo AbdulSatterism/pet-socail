@@ -27,6 +27,8 @@ abstract final class Routes {
 
   static const newPost = '/new/post';
   static const newStory = '/new/story';
+  static const newReel = '/new/reel';
+  static const reelView = '/reels/view';
   static const saved = '/saved';
   static String post(String id) => '/post/$id';
   static String editPost(String id) => '/post/$id/edit';

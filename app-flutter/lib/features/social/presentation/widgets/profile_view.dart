@@ -16,6 +16,7 @@ import '../../../core/presentation/widgets/state_views.dart';
 import '../../../core/router/routes.dart';
 import '../../../core/theme/app_theme.dart';
 import '../../../posts/presentation/widgets/post_grid.dart';
+import '../../../reels/presentation/widgets/reel_grid.dart';
 import '../../../stories/data/models.dart';
 import '../../../stories/presentation/pages/story_viewer.dart';
 import '../../../stories/presentation/providers/stories.dart';
@@ -29,7 +30,7 @@ bool canBeFriends(WidgetRef ref, ProfileSummary profile) =>
     !profile.isPage && !(ref.watch(meProvider)?.active?.isPage ?? false);
 
 /// The page of a pet or page: the own one with "Edit", any other with follow and friend.
-class ProfileView extends ConsumerWidget {
+class ProfileView extends ConsumerStatefulWidget {
   const ProfileView({required this.id, this.onGone, this.footer, super.key});
 
   final String id;
@@ -39,7 +40,17 @@ class ProfileView extends ConsumerWidget {
   final Widget? footer;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<ProfileView> createState() => _ProfileViewState();
+}
+
+class _ProfileViewState extends ConsumerState<ProfileView> {
+  bool _reels = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final id = widget.id;
+    final onGone = widget.onGone;
+    final footer = widget.footer;
     final l10n = AppLocalizations.of(context);
     final provider = profileDetailProvider(id);
     final detail = ref.watch(provider);
@@ -79,6 +90,10 @@ class ProfileView extends ConsumerWidget {
         ),
       ),
       const Divider(color: AppColors.field),
+      _Tabs(
+        reels: _reels,
+        onChanged: (value) => setState(() => _reels = value),
+      ),
     ];
     void refresh() => ref
       ..invalidate(provider)
@@ -94,11 +109,54 @@ class ProfileView extends ConsumerWidget {
         ),
       );
     }
-    return PostGrid(
-      path: '/profiles/$id/posts',
-      header: header,
-      footer: footer,
-      onRefresh: refresh,
+    return _reels
+        ? ReelGrid(
+            path: '/profiles/$id/reels',
+            header: header,
+            footer: footer,
+            onRefresh: refresh,
+          )
+        : PostGrid(
+            path: '/profiles/$id/posts',
+            header: header,
+            footer: footer,
+            onRefresh: refresh,
+          );
+  }
+}
+
+/// The Posts / Reels switch above the grid.
+class _Tabs extends StatelessWidget {
+  const _Tabs({required this.reels, required this.onChanged});
+
+  final bool reels;
+  final ValueChanged<bool> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    Widget tab(IconData icon, String label, bool isReels) {
+      final selected = reels == isReels;
+      return Expanded(
+        child: InkWell(
+          onTap: () => onChanged(isReels),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 10),
+            child: Icon(
+              icon,
+              color: selected ? AppColors.primary : AppColors.textMuted,
+              semanticLabel: label,
+            ),
+          ),
+        ),
+      );
+    }
+
+    return Row(
+      children: [
+        tab(reels ? Iconsax.gallery_copy : Iconsax.gallery, l10n.posts, false),
+        tab(reels ? Iconsax.video_square : Iconsax.video_square_copy, l10n.tabReels, true),
+      ],
     );
   }
 }

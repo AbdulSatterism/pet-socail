@@ -138,7 +138,7 @@ class _Author extends StatelessWidget {
     final under = [
       if (!author.isPage)
         if (author.ownerName case final name?) l10n.petOwner(name),
-      timeAgo(context, post.publishedAt),
+      timeAgo(context, post.publishedAt ?? DateTime.now()),
     ].join(' • ');
     return InkWell(
       onTap: () => context.push(Routes.profileOf(author.id)),

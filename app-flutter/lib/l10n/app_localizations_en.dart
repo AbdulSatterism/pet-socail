@@ -50,6 +50,52 @@ class AppLocalizationsEn extends AppLocalizations {
   String get reelsEmptyBody => 'Short pet videos will show up here.';
 
   @override
+  String get reelNew => 'New reel';
+
+  @override
+  String get reelFromGallery => 'Gallery';
+
+  @override
+  String get reelRecord => 'Record';
+
+  @override
+  String get reelCover => 'Cover';
+
+  @override
+  String get reelShare => 'Share reel';
+
+  @override
+  String get reelMute => 'Mute';
+
+  @override
+  String get reelUnmute => 'Unmute';
+
+  @override
+  String get reelProcessing => 'Processing your reel…';
+
+  @override
+  String get reelProcessingShort => 'Processing';
+
+  @override
+  String get reelStillProcessing => 'This reel is still processing.';
+
+  @override
+  String get reelUploadFailed => 'Your reel could not be uploaded.';
+
+  @override
+  String get reelKeepUploading => 'Keep uploading in the background';
+
+  @override
+  String reelTooLong(int count) {
+    return 'Reels can be at most $count seconds.';
+  }
+
+  @override
+  String reelUploading(int percent) {
+    return 'Uploading… $percent%';
+  }
+
+  @override
   String get retry => 'Try again';
 
   @override

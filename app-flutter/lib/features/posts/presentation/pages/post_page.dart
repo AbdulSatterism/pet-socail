@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../l10n/app_localizations.dart';
 import '../../../core/presentation/widgets/state_views.dart';
 import '../../../core/services/api_exception.dart';
+import '../../../reels/presentation/widgets/reel_feed.dart';
 import '../providers/posts.dart';
 import '../widgets/comments_view.dart';
 import '../widgets/post_card.dart';
@@ -48,6 +49,19 @@ class _PostPageState extends ConsumerState<PostPage> {
     });
     final error = _error;
     final gone = error is ApiException && error.status == 404;
+    // A shared reel opens in the full-screen player, with its comments on the sheet.
+    if (post != null && post.isReel) {
+      return Scaffold(
+        backgroundColor: Colors.black,
+        body: ReelFeed(
+          ids: [widget.id],
+          onTop: BackButton(
+            color: Colors.white,
+            onPressed: () => Navigator.of(context).maybePop(),
+          ),
+        ),
+      );
+    }
     return Scaffold(
       appBar: AppBar(
         title: Text(l10n.postOne),

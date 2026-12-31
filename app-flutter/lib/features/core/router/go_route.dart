@@ -27,6 +27,8 @@ import '../../posts/presentation/pages/post_grid_page.dart';
 import '../../posts/presentation/pages/post_page.dart';
 import '../../posts/presentation/providers/posts.dart';
 import '../../profile/presentation/pages/profile_page.dart';
+import '../../reels/presentation/pages/reel_composer_page.dart';
+import '../../reels/presentation/pages/reel_viewer_page.dart';
 import '../../reels/presentation/pages/reels_page.dart';
 import '../../settings/presentation/pages/blocked_page.dart';
 import '../../settings/presentation/pages/delete_account_page.dart';
@@ -183,6 +185,17 @@ GoRouter router(Ref ref) {
       GoRoute(path: Routes.notifications, builder: (_, _) => const NotificationsPage()),
       GoRoute(path: Routes.newPost, builder: (_, _) => const ComposerPage()),
       GoRoute(path: Routes.newStory, builder: (_, _) => const StoryComposerPage()),
+      GoRoute(path: Routes.newReel, builder: (_, _) => const ReelComposerPage()),
+      GoRoute(
+        path: Routes.reelView,
+        builder: (_, state) => switch (state.extra) {
+          final ReelViewerArgs args => ReelViewerPage(
+            path: args.path,
+            initialIndex: args.initialIndex,
+          ),
+          _ => const SplashPage(),
+        },
+      ),
       GoRoute(
         path: Routes.saved,
         builder: (context, _) {

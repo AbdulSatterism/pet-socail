@@ -35,6 +35,26 @@ class PostStore extends _$PostStore {
   Future<void> load(String id) async =>
       put([Post.fromJson(await _client.get<Json>('/posts/$id'))]);
 
+  /// Counts that the user watched a reel. The server counts it once per viewer.
+  Future<void> recordReelView(String id) async {
+    try {
+      put([Post.fromJson(await _client.post<Json>('/reels/$id/view'))]);
+    } on Exception {
+      // A missed view count is not worth bothering the user about.
+    }
+  }
+
+  /// Processes a reel's failed video again and follows it until it is ready or fails.
+  Future<void> retryReelMedia(String postId, String mediaId) async {
+    await _client.post<Json>('/media/$mediaId/retry');
+    for (var i = 0; i < 90; i++) {
+      final media = await _client.get<Json>('/media/$mediaId');
+      if (media['status'] != 'PROCESSING') break;
+      await Future<void>.delayed(const Duration(seconds: 1));
+    }
+    await load(postId);
+  }
+
   Future<void> setPaw(String id, bool on) =>
       _switch(id, 'paw', on, (post, on) => post.withPaw(on), (post) => post.pawed);
 

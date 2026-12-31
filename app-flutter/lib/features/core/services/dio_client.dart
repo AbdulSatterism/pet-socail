@@ -58,6 +58,28 @@ class DioClient {
     ),
   );
 
+  /// Streams a large file (a reel video) so it never sits whole in memory, and reports
+  /// progress from 0 to 1.
+  Future<void> uploadStream(
+    String url,
+    Stream<List<int>> data,
+    int length, {
+    void Function(double progress)? onProgress,
+  }) => _send<void>(
+    () => _dio.put<dynamic>(
+      Env.resolve(url),
+      data: data,
+      onSendProgress: (sent, total) =>
+          onProgress?.call(total > 0 ? sent / total : sent / length),
+      options: Options(
+        contentType: 'application/octet-stream',
+        headers: {'content-length': length},
+        sendTimeout: const Duration(minutes: 5),
+        extra: {TokenInterceptor.skip: true},
+      ),
+    ),
+  );
+
   Future<T> _send<T>(Future<Response<dynamic>> Function() request) async {
     final Response<dynamic> response;
     try {

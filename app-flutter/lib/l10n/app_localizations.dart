@@ -169,6 +169,90 @@ abstract class AppLocalizations {
   /// **'Short pet videos will show up here.'**
   String get reelsEmptyBody;
 
+  /// No description provided for @reelNew.
+  ///
+  /// In en, this message translates to:
+  /// **'New reel'**
+  String get reelNew;
+
+  /// No description provided for @reelFromGallery.
+  ///
+  /// In en, this message translates to:
+  /// **'Gallery'**
+  String get reelFromGallery;
+
+  /// No description provided for @reelRecord.
+  ///
+  /// In en, this message translates to:
+  /// **'Record'**
+  String get reelRecord;
+
+  /// No description provided for @reelCover.
+  ///
+  /// In en, this message translates to:
+  /// **'Cover'**
+  String get reelCover;
+
+  /// No description provided for @reelShare.
+  ///
+  /// In en, this message translates to:
+  /// **'Share reel'**
+  String get reelShare;
+
+  /// No description provided for @reelMute.
+  ///
+  /// In en, this message translates to:
+  /// **'Mute'**
+  String get reelMute;
+
+  /// No description provided for @reelUnmute.
+  ///
+  /// In en, this message translates to:
+  /// **'Unmute'**
+  String get reelUnmute;
+
+  /// No description provided for @reelProcessing.
+  ///
+  /// In en, this message translates to:
+  /// **'Processing your reel…'**
+  String get reelProcessing;
+
+  /// No description provided for @reelProcessingShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Processing'**
+  String get reelProcessingShort;
+
+  /// No description provided for @reelStillProcessing.
+  ///
+  /// In en, this message translates to:
+  /// **'This reel is still processing.'**
+  String get reelStillProcessing;
+
+  /// No description provided for @reelUploadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Your reel could not be uploaded.'**
+  String get reelUploadFailed;
+
+  /// No description provided for @reelKeepUploading.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep uploading in the background'**
+  String get reelKeepUploading;
+
+  /// No description provided for @reelTooLong.
+  ///
+  /// In en, this message translates to:
+  /// **'Reels can be at most {count} seconds.'**
+  String reelTooLong(int count);
+
+  /// No description provided for @reelUploading.
+  ///
+  /// In en, this message translates to:
+  /// **'Uploading… {percent}%'**
+  String reelUploading(int percent);
+
   /// No description provided for @retry.
   ///
   /// In en, this message translates to:

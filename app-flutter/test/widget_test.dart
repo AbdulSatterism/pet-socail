@@ -27,10 +27,12 @@ Future<void> pumpWidgets(WidgetTester tester, Widget child) => tester.pumpWidget
 Future<void> runCheck(WidgetTester tester) async {
   await tester.tap(findTab('Profile'));
   await tester.pumpAndSettle();
+  // "Run check" lives in the profile grid's footer, so scroll that grid — not the
+  // empty-state's own inner scroll view, which may be last in the tree.
   await tester.scrollUntilVisible(
     find.text('Run check'),
     200,
-    scrollable: find.byType(Scrollable).last,
+    scrollable: find.byType(Scrollable).first,
   );
   await tester.pumpAndSettle();
   await tester.tap(find.text('Run check'));

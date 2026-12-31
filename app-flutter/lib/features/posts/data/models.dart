@@ -37,18 +37,76 @@ enum Audience {
   final String code;
 }
 
+enum PostKind {
+  post('POST'),
+  reel('REEL');
+
+  const PostKind(this.code);
+
+  factory PostKind.of(String code) =>
+      values.firstWhere((k) => k.code == code, orElse: () => PostKind.post);
+
+  final String code;
+}
+
+enum MediaStatus { uploading, processing, ready, failed }
+
+MediaStatus _mediaStatus(String code) => switch (code) {
+  'READY' => MediaStatus.ready,
+  'FAILED' => MediaStatus.failed,
+  'PROCESSING' => MediaStatus.processing,
+  _ => MediaStatus.uploading,
+};
+
+/// A reel's video. [url] and [poster] are null until the server has processed it.
+class Video {
+  const Video({
+    required this.mediaId,
+    required this.status,
+    required this.url,
+    required this.poster,
+    required this.width,
+    required this.height,
+    required this.durationMs,
+  });
+
+  factory Video.fromJson(Json json) => Video(
+    mediaId: json['mediaId'] as String,
+    status: _mediaStatus(json['status'] as String),
+    url: json['url'] as String?,
+    poster: json['poster'] as String?,
+    width: json['width'] as int?,
+    height: json['height'] as int?,
+    durationMs: json['durationMs'] as int?,
+  );
+
+  final String mediaId;
+  final MediaStatus status;
+  final String? url;
+  final String? poster;
+  final int? width;
+  final int? height;
+  final int? durationMs;
+
+  bool get isReady => status == MediaStatus.ready && url != null;
+  bool get isFailed => status == MediaStatus.failed;
+}
+
 class Post {
   const Post({
     required this.id,
+    required this.kind,
     required this.author,
     required this.audience,
     required this.pictures,
     required this.publishedAt,
+    this.video,
     this.breed,
     this.caption,
     this.commentsLocked = false,
     this.reactionCount = 0,
     this.commentCount = 0,
+    this.viewCount = 0,
     this.pawed = false,
     this.saved = false,
     this.edited = false,
@@ -57,48 +115,65 @@ class Post {
 
   factory Post.fromJson(Json json) => Post(
     id: json['id'] as String,
+    kind: PostKind.of(json['kind'] as String? ?? 'POST'),
     author: ProfileSummary.fromJson(json['author'] as Json),
     breed: (json['author'] as Json)['breed'] as String?,
     caption: json['caption'] as String?,
     audience: Audience.of(json['visibility'] as String),
     commentsLocked: json['commentsLocked'] as bool,
     pictures: [for (final p in json['pictures'] as List) Picture.fromJson(p as Json)],
+    video: json['video'] == null ? null : Video.fromJson(json['video'] as Json),
     reactionCount: json['reactionCount'] as int,
     commentCount: json['commentCount'] as int,
+    viewCount: json['viewCount'] as int? ?? 0,
     pawed: json['pawed'] as bool,
     saved: json['saved'] as bool,
-    publishedAt: DateTime.parse(json['publishedAt'] as String),
+    publishedAt: (json['publishedAt'] as String?) == null
+        ? null
+        : DateTime.parse(json['publishedAt'] as String),
     edited: json['edited'] as bool,
     shareUrl: json['shareUrl'] as String?,
   );
 
   final String id;
+  final PostKind kind;
   final ProfileSummary author;
   final String? breed;
   final String? caption;
   final Audience audience;
   final bool commentsLocked;
   final List<Picture> pictures;
+
+  /// Set for a reel, null for a picture post.
+  final Video? video;
   final int reactionCount;
   final int commentCount;
+  final int viewCount;
   final bool pawed;
   final bool saved;
-  final DateTime publishedAt;
+
+  /// Null while a reel's video is still processing.
+  final DateTime? publishedAt;
   final bool edited;
+
+  bool get isReel => kind == PostKind.reel;
 
   /// Null when people outside the app may not see it.
   final String? shareUrl;
 
   Post copyWith({int? reactionCount, int? commentCount, bool? pawed, bool? saved}) => Post(
     id: id,
+    kind: kind,
     author: author,
     breed: breed,
     caption: caption,
     audience: audience,
     commentsLocked: commentsLocked,
     pictures: pictures,
+    video: video,
     reactionCount: reactionCount ?? this.reactionCount,
     commentCount: commentCount ?? this.commentCount,
+    viewCount: viewCount,
     pawed: pawed ?? this.pawed,
     saved: saved ?? this.saved,
     publishedAt: publishedAt,

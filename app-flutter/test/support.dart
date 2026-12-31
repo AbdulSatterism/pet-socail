@@ -117,6 +117,7 @@ class FakeServer implements DioClient {
     on('/places/cities', (_) => cities);
     on('/search/suggested', (_) => <Object>[]);
     on('/feed', (_) => <Object>[]);
+    on('/reels', (_) => <Object>[]);
     on('/stories', (_) => <Object>[]);
     on('/counters', (_) => {'notifications': 0, 'profiles': <Object>[]});
     on('/profiles/p1', (_) => profileJson('p1', 'Milo', isOwn: true));
@@ -262,6 +263,21 @@ class FakeServer implements DioClient {
 
   @override
   Future<void> upload(String url, Uint8List bytes) => _answer(url, bytes);
+
+  @override
+  Future<void> uploadStream(
+    String url,
+    Stream<List<int>> data,
+    int length, {
+    void Function(double progress)? onProgress,
+  }) async {
+    final bytes = <int>[];
+    await for (final chunk in data) {
+      bytes.addAll(chunk);
+    }
+    onProgress?.call(1);
+    await _answer<void>(url, Uint8List.fromList(bytes));
+  }
 }
 
 MemoryStorage signedInStorage([Map<String, dynamic>? me]) => MemoryStorage({

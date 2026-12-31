@@ -13,6 +13,26 @@
   "petHubEmptyBody": "Adopt, sell, lost pets, help and playdates will show up here.",
   "reelsEmptyTitle": "No reels yet",
   "reelsEmptyBody": "Short pet videos will show up here.",
+  "reelNew": "New reel",
+  "reelFromGallery": "Gallery",
+  "reelRecord": "Record",
+  "reelCover": "Cover",
+  "reelShare": "Share reel",
+  "reelMute": "Mute",
+  "reelUnmute": "Unmute",
+  "reelProcessing": "Processing your reel…",
+  "reelProcessingShort": "Processing",
+  "reelStillProcessing": "This reel is still processing.",
+  "reelUploadFailed": "Your reel could not be uploaded.",
+  "reelKeepUploading": "Keep uploading in the background",
+  "reelTooLong": "Reels can be at most {count} seconds.",
+  "@reelTooLong": {
+    "placeholders": { "count": { "type": "int" } }
+  },
+  "reelUploading": "Uploading… {percent}%",
+  "@reelUploading": {
+    "placeholders": { "percent": { "type": "int" } }
+  },
   "retry": "Try again",
   "errorNetwork": "Cannot reach the server. Check your connection.",
   "errorRateLimited": "Too many attempts. Please wait a little.",
