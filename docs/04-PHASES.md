@@ -66,10 +66,10 @@ Read: 01 §4; 03 §6, §7. Pictures 05 to 07, 09, 10.
 - Admin: Content page with hide and restore.
 
 **Done when**
-- [ ] A 10-photo post uploads, survives a dropped connection, and appears in a follower's feed
-- [ ] Paw, comment, reply and save work at once and are correct after a refresh
-- [ ] Uploaded photos contain no GPS data (test)
-- [ ] A story disappears after it expires; hidden posts vanish from every list
+- [x] A 10-photo post uploads, survives a dropped connection, and appears in a follower's feed
+- [x] Paw, comment, reply and save work at once and are correct after a refresh
+- [x] Uploaded photos contain no GPS data (test)
+- [x] A story disappears after it expires; hidden posts vanish from every list
 
 ---
 

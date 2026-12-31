@@ -5,8 +5,8 @@
 | 0 Foundation | done, 30 Dec 2026 | Branch `phase-0`. All four "Done when" lines tested on this computer. iOS not tested (needs a Mac) |
 | 1 Sign-up and login | done, 30 Dec 2026 | Branch `phase-1`. All four "Done when" lines tested on the Android emulator and in Chrome. Google login and iOS not tested |
 | 2 Social graph | done, 31 Dec 2026 | Branch `phase-2`. All four "Done when" lines tested with two accounts on the Android emulator, and in Chrome. iOS not tested |
-| 3 Feed and stories | next | |
-| 4 Chat and notifications | not started | |
+| 3 Feed and stories | done, 31 Dec 2026 | Branch `phase-3`. All four "Done when" lines tested on the Android emulator and in Chrome. iOS not tested |
+| 4 Chat and notifications | next | |
 | 5 Reels | not started | |
 | 6 Pet Hub | not started | |
 | 7 Events | not started | |
@@ -107,6 +107,16 @@ Keep these folder names. Where the docs say `mobile/` or `admin/`, read `app-flu
 - Phase 2: there is no "delete one pet" yet; the plan does not list it.
 - Phase 2: after the 14 days an empty user row stays, because payments and moderation records point to it. All personal data and files are removed.
 - Phase 2: search uses the PostgreSQL extension `pg_trgm`; the migration creates it. The production database user must be allowed to.
+- Phase 3: posts and stories hold pictures only. Video, with its processing job, comes with Reels in Phase 5.
+- Phase 3: the app uploads and waits for every picture before it publishes, so a post is never half ready. The status `PROCESSING` is kept for video.
+- Phase 3: the app makes the id of a post, comment or story. Sending it again after a lost answer returns the same one.
+- Phase 3: an upload goes on while the app is open, on any page. It is not kept when the app is closed by force.
+- Phase 3: the feed ranks up to 300 posts of follows and friends and 300 of others, and keeps that order for 30 minutes per scroll. Weights are in `AppSetting` (`feed.*`).
+- Phase 3: friends see all posts of a friend, also when one of them stopped following. A post hidden by a moderator is hidden from its author too.
+- Phase 3: deleted posts are removed for good after 30 days (`content.purgeDays`), stories one day after they end. Reported ones wait until the report is decided.
+- Phase 3: answering a story by message comes with chat in Phase 4, so the viewer has only the paw for now.
+- Phase 3: share links open a public page of the API (`PUBLIC_URL/share/p/<id>`) with an "Open in the app" button (`barksocial://`). Links that open the app directly need the owner's domain (Phase 10).
+- Phase 3: the demo pictures are drawings made by the seed, so they need no licence.
 
 ## Needs the owner
 

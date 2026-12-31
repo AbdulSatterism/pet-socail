@@ -203,6 +203,7 @@ void main() {
 
     await tapText(tester, 'Reply');
     expect(find.text('Replying to Quill'), findsOneWidget);
+    expect(tester.testTextInput.isVisible, isTrue);
     await tester.enterText(find.byType(TextField), 'Thank you');
     await tester.pump();
     await tester.tap(findTab('Send'));
@@ -372,6 +373,40 @@ void main() {
     expect(find.text('Text s3'), findsNothing);
     final seen = server.sent.map((r) => r.$1).where((path) => path.endsWith('/view'));
     expect(seen, ['POST /stories/s1/view', 'POST /stories/s2/view', 'POST /stories/s3/view']);
+  });
+
+  testWidgets('a tap on the own story plays it, and only the plus adds one', (tester) async {
+    final server = FakeServer()
+      ..on(
+        '/stories',
+        (_) => [
+          {
+            'author': FakeServer.profileJson('p1', 'Milo', isOwn: true),
+            'stories': [
+              {
+                'id': 's1',
+                'picture': _picture(1),
+                'caption': 'Mine',
+                'createdAt': DateTime.now().toIso8601String(),
+                'expiresAt': DateTime.now().add(const Duration(hours: 3)).toIso8601String(),
+                'seen': false,
+                'pawed': false,
+                'viewCount': 2,
+              },
+            ],
+          },
+        ],
+      );
+    await _start(tester, server);
+    await tester.tap(find.bySemanticsLabel('Your story'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(find.text('Seen by 2'), findsOneWidget);
+    await tester.tap(findTab('Close'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.bySemanticsLabel('Add to your story'));
+    await tester.pumpAndSettle();
+    expect(find.text('New story'), findsOneWidget);
   });
 
   testWidgets('a shared link opens the post after the start', (tester) async {

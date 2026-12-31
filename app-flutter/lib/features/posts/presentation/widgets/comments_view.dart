@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:iconsax_flutter/iconsax_flutter.dart';
@@ -55,6 +56,8 @@ class _CommentsViewState extends ConsumerState<CommentsView> {
 
   void _answer(Comment comment) {
     setState(() => _answered = comment);
+    // The input may have the focus while its keyboard was closed with the back button.
+    if (_focus.hasFocus) SystemChannels.textInput.invokeMethod<void>('TextInput.show');
     _focus.requestFocus();
   }
 
@@ -139,6 +142,8 @@ class _CommentsViewState extends ConsumerState<CommentsView> {
           )
         else if (me != null)
           Padding(
+            // Keeps the input, and its keyboard, when the row above appears.
+            key: const ValueKey('input'),
             padding: const EdgeInsets.fromLTRB(16, 8, 4, 8),
             child: Row(
               spacing: 8,

@@ -80,14 +80,23 @@ class StoryRowView extends ConsumerWidget {
               ),
               Positioned(
                 right: 0,
-                top: _size - 30,
-                child: IconButton(
-                  tooltip: l10n.storyAdd,
-                  visualDensity: VisualDensity.compact,
-                  onPressed: () => context.push(Routes.newStory),
-                  icon: const DecoratedBox(
-                    decoration: BoxDecoration(color: Colors.white, shape: BoxShape.circle),
-                    child: Icon(Iconsax.add_circle, color: AppColors.primary, size: 24),
+                top: _size - 32,
+                // Small on purpose: the rest of the picture opens the story.
+                child: Semantics(
+                  button: true,
+                  label: l10n.storyAdd,
+                  excludeSemantics: true,
+                  onTap: () => context.push(Routes.newStory),
+                  child: GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onTap: () => context.push(Routes.newStory),
+                    child: const Padding(
+                      padding: EdgeInsets.all(4),
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(color: Colors.white, shape: BoxShape.circle),
+                        child: Icon(Iconsax.add_circle, color: AppColors.primary, size: 24),
+                      ),
+                    ),
                   ),
                 ),
               ),
